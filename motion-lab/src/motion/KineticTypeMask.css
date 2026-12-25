@@ -1,0 +1,84 @@
+.ktm-root {
+  --ktm-bg: #ffffff;
+  --ktm-ink: #0f172a;
+  --ktm-accent: #0f4c81;
+  --ktm-border: rgba(15, 23, 42, 0.12);
+
+  position: relative;
+  width: 100%;
+  background: var(--ktm-bg);
+  border: 1px solid var(--ktm-border);
+  border-radius: 16px;
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1.1rem, 3vw, 2.25rem);
+  overflow: hidden;
+  box-sizing: border-box;
+  color: var(--ktm-ink);
+}
+
+.ktm-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ktm-line-clip {
+  overflow: hidden;
+  padding: 0.1em 0;
+}
+
+.ktm-line {
+  display: block;
+  margin: 0;
+  font-size: clamp(1.45rem, 4.4vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--ktm-ink);
+  will-change: transform, opacity, clip-path;
+}
+
+.ktm-line--accent {
+  color: var(--ktm-accent);
+}
+
+.ktm-root[data-reduced-motion="false"] .ktm-line--1 {
+  clip-path: inset(0 calc((1 - var(--ktm-r1, 0)) * 100%) 0 0);
+  transform: translate3d(var(--ktm-x1, 0px), calc((1 - var(--ktm-r1, 0)) * 22px), 0);
+  opacity: calc(0.25 + var(--ktm-r1, 0) * 0.75);
+}
+
+.ktm-root[data-reduced-motion="false"] .ktm-line--2 {
+  clip-path: inset(0 0 0 calc((1 - var(--ktm-r2, 0)) * 100%));
+  transform: translate3d(var(--ktm-x2, 0px), calc((1 - var(--ktm-r2, 0)) * 24px), 0);
+  opacity: calc(0.25 + var(--ktm-r2, 0) * 0.75);
+}
+
+.ktm-root[data-reduced-motion="false"] .ktm-line--3 {
+  clip-path: inset(0 calc((1 - var(--ktm-r3, 0)) * 100%) 0 0);
+  transform: translate3d(var(--ktm-x3, 0px), calc((1 - var(--ktm-r3, 0)) * 26px), 0);
+  opacity: calc(0.25 + var(--ktm-r3, 0) * 0.75);
+}
+
+.ktm-root[data-reduced-motion="true"] .ktm-line {
+  clip-path: inset(0 0 0 0);
+  transform: none;
+  opacity: 1;
+  will-change: auto;
+}
+
+.ktm-note {
+  margin: 1.25rem 0 0;
+  font-size: 0.875rem;
+  color: #475569;
+  max-width: 60ch;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ktm-line {
+    clip-path: inset(0 0 0 0) !important;
+    transform: none !important;
+    opacity: 1 !important;
+    will-change: auto;
+  }
+}

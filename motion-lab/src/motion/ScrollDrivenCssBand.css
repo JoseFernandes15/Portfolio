@@ -1,0 +1,243 @@
+.sdcb-root {
+  --sdcb-surface: #ffffff;
+  --sdcb-bg: #f4f6f9;
+  --sdcb-ink: #0f172a;
+  --sdcb-muted: #475569;
+  --sdcb-border: rgba(15, 23, 42, 0.12);
+  --sdcb-accent: #0f4c81;
+  --sdcb-accent-2: #0284c7;
+
+  position: relative;
+  width: 100%;
+  background: var(--sdcb-bg);
+  border: 1px solid var(--sdcb-border);
+  border-radius: 16px;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  overflow: hidden;
+  box-sizing: border-box;
+  color: var(--sdcb-ink);
+}
+
+.sdcb-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.sdcb-heading {
+  margin: 0;
+  font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.sdcb-engine-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--sdcb-border);
+  background: var(--sdcb-surface);
+  color: var(--sdcb-muted);
+}
+
+.sdcb-horizon {
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--sdcb-accent), var(--sdcb-accent-2), transparent);
+  transform-origin: left center;
+  margin-bottom: 1.5rem;
+}
+
+.sdcb-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.sdcb-card {
+  position: relative;
+  background: var(--sdcb-surface);
+  border: 1px solid var(--sdcb-border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  will-change: transform, opacity, clip-path;
+}
+
+.sdcb-card-index {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--sdcb-accent);
+}
+
+.sdcb-card-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 620;
+  color: var(--sdcb-ink);
+}
+
+.sdcb-card-summary {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--sdcb-muted);
+  flex: 1;
+}
+
+.sdcb-card-stack {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  color: var(--sdcb-accent);
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+/* Camada 1: CSS Scroll-Driven Animations nativo (compositor-thread) */
+@supports (animation-timeline: view()) {
+  @keyframes sdcb-horizon-grow {
+    from {
+      transform: scaleX(0.15);
+      opacity: 0.4;
+    }
+    to {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes sdcb-card-unveil {
+    from {
+      opacity: 0.18;
+      clip-path: inset(16% 0% 16% 0% round 12px);
+      transform: translate3d(0, 34px, 0) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0% 0% 0% 0% round 12px);
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  @keyframes sdcb-card-parallax {
+    from {
+      transform: translate3d(0, var(--sdcb-shift, 14px), 0);
+    }
+    to {
+      transform: translate3d(0, calc(var(--sdcb-shift, 14px) * -1), 0);
+    }
+  }
+
+  .sdcb-root[data-engine="css-native"][data-reduced-motion="false"] .sdcb-horizon {
+    animation-name: sdcb-horizon-grow;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: view();
+    animation-range: entry 5% cover 45%;
+  }
+
+  .sdcb-root[data-engine="css-native"][data-reduced-motion="false"] .sdcb-card {
+    animation-name: sdcb-card-unveil;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 36%;
+  }
+
+  .sdcb-root[data-engine="css-native"][data-reduced-motion="false"] .sdcb-card:nth-child(2) {
+    animation-range: entry 8% cover 44%;
+  }
+
+  .sdcb-root[data-engine="css-native"][data-reduced-motion="false"] .sdcb-card:nth-child(3) {
+    animation-range: entry 16% cover 52%;
+  }
+
+  .sdcb-root[data-engine="css-native"][data-reduced-motion="false"] .sdcb-card-inner {
+    --sdcb-shift: 10px;
+    animation-name: sdcb-card-parallax;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: view();
+    animation-range: entry 0% exit 100%;
+  }
+
+  .sdcb-root[data-engine="css-native"][data-reduced-motion="false"]
+    .sdcb-card:nth-child(2)
+    .sdcb-card-inner {
+    --sdcb-shift: 18px;
+  }
+
+  .sdcb-root[data-engine="css-native"][data-reduced-motion="false"]
+    .sdcb-card:nth-child(3)
+    .sdcb-card-inner {
+    --sdcb-shift: 12px;
+  }
+}
+
+/* Camada 2: Fallback JS (requestAnimationFrame + IntersectionObserver) */
+.sdcb-root[data-engine="js-fallback"][data-reduced-motion="false"] .sdcb-horizon {
+  transform: scaleX(calc(0.15 + var(--sdcb-reveal, 1) * 0.85));
+  opacity: calc(0.4 + var(--sdcb-reveal, 1) * 0.6);
+}
+
+.sdcb-root[data-engine="js-fallback"][data-reduced-motion="false"] .sdcb-card {
+  --card-r: var(--sdcb-reveal, 1);
+  --card-inset: calc((1 - var(--card-r)) * 16%);
+  opacity: calc(0.18 + var(--card-r) * 0.82);
+  clip-path: inset(var(--card-inset) 0% var(--card-inset) 0% round 12px);
+  transform: translate3d(
+      0,
+      calc((1 - var(--card-r)) * 30px + var(--sdcb-parallax, 0) * var(--sdcb-depth, 10px)),
+      0
+    )
+    scale(calc(0.95 + var(--card-r) * 0.05));
+}
+
+.sdcb-root[data-engine="js-fallback"][data-reduced-motion="false"] .sdcb-card:nth-child(1) {
+  --sdcb-depth: -8px;
+}
+
+.sdcb-root[data-engine="js-fallback"][data-reduced-motion="false"] .sdcb-card:nth-child(2) {
+  --sdcb-depth: -15px;
+}
+
+.sdcb-root[data-engine="js-fallback"][data-reduced-motion="false"] .sdcb-card:nth-child(3) {
+  --sdcb-depth: -10px;
+}
+
+/* Camada 3: Fallback estático rigoroso em prefers-reduced-motion */
+.sdcb-root[data-reduced-motion="true"] .sdcb-horizon,
+.sdcb-root[data-reduced-motion="true"] .sdcb-card,
+.sdcb-root[data-reduced-motion="true"] .sdcb-card-inner {
+  animation: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+  clip-path: inset(0% 0% 0% 0% round 12px) !important;
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sdcb-horizon,
+  .sdcb-card,
+  .sdcb-card-inner {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    clip-path: inset(0% 0% 0% 0% round 12px) !important;
+    will-change: auto;
+  }
+}
+
+@media (max-width: 820px) {
+  .sdcb-cards {
+    grid-template-columns: 1fr;
+  }
+}

@@ -8,9 +8,9 @@
 
 | Fase | Estado | Resumo | Commit |
 | --- | --- | --- | --- |
-| Fase 0 — Setup e Extração | Concluída | Branch `redesign/swarm-v1-v2` criado, `.gitignore` atualizado (`node_modules/`, `dist/`, `.wrangler/`, `qa-screenshots/`), `CONTENT.md` (262 linhas) e `AUDIT_OLD.md` (206 linhas) gerados por `@extrator` com leitura integral do legado e inspeção visual das 12 imagens. Zero ficheiros legados alterados. | *a registar neste commit* |
-| Fase 1 — Direção Criativa + Motion Lab | Pendente | `@diretor-design` (`DESIGN_V1.md`, `DESIGN_V2.md`, `DECISIONS.md` em 2 passos) e `@motion-lab` (sandbox + 4 protótipos) | — |
-| Fase 2 — Construção Inicial V1 e V2 | Pendente | `@motion-lab` (`MOTION_NOTES.md`), `@builder-v1` (`versions/v1/`), `@builder-v2` (`versions/v2/`) | — |
+| Fase 0 — Setup e Extração | Concluída | Branch `redesign/swarm-v1-v2` criado, `.gitignore` atualizado (`node_modules/`, `dist/`, `.wrangler/`, `qa-screenshots/`), `CONTENT.md` (262 linhas) e `AUDIT_OLD.md` (206 linhas) gerados por `@extrator` com leitura integral do legado e inspeção visual das 12 imagens. Zero ficheiros legados alterados. | `6746212` |
+| Fase 1 — Direção Criativa + Motion Lab | Concluída | `@diretor-design` entregou `DESIGN_V1.md` («Planta & Cantaria», claro arquitetónico), `DESIGN_V2.md` («Estúdio de Precisão Abissal», escuro atmosférico) e `DECISIONS.md` com Passo 2 anti-cliché auditado (`APROVADO PARA BUILDERS`). `@motion-lab` construiu `motion-lab/` (5 protótipos independentes + sandbox, `tsc` + `build` limpos: 268,9 kB raw / 81,3 kB gz; módulos `src/motion/` 11,67 kB gz) e `MOTION_NOTES.md`. | *a registar neste commit* |
+| Fase 2 — Construção Inicial V1 e V2 | Em curso | `@builder-v1` (`versions/v1/`), `@builder-v2` (`versions/v2/`) e alinhamento V2 de `MOTION_NOTES.md` | — |
 | Fase 3 — QA Ronda 1 | Pendente | `scripts/serve-compare.mjs`, `compare.html`, `QA_REPORT.md`, `qa-screenshots/ronda-1/` | — |
 | Fase 4 — Gatekeeper Ronda 1 | Pendente | `REVIEWS.md` (>= 10 tickets por versão) | — |
 | Fase 5 — Refação, QA e Crítica (Rondas 2 e 3) | Pendente | Rondas obrigatórias 2 e 3 + `SUMMARY.md` | — |
