@@ -1,0 +1,348 @@
+# REVIEWS.md — Avaliação Gatekeeper e Tickets de Revisão
+
+> **Avaliador:** `@diretor-critico` (Gatekeeper Final)  
+> **Repositório:** `JoseFernandes15/Portfolio` (branch `redesign/swarm-v1-v2`)  
+> **Âmbito:** `versions/v1/` («Planta & Cantaria»), `versions/v2/` («Estúdio de Precisão Abissal») e `motion-lab/`  
+> **Fontes inspecionadas:** `CONTENT.md`, `DESIGN_V1.md`, `DESIGN_V2.md`, `DECISIONS.md`, `MOTION_NOTES.md`, `QA_REPORT.md`, `qa-screenshots/ronda-1/qa-results.json`, código-fonte integral (`versions/v1/`, `versions/v2/`, `motion-lab/`) e inspeção visual direta de todas as 37 capturas PNG em `qa-screenshots/ronda-1/`.
+
+---
+
+## Ronda 1 — Decisão Gatekeeper (`2026-12-25`)
+
+**Veredito Ronda 1:**
+- **V1 («Planta & Cantaria»):** **REJEITADA** — Média **6,30 / 10** (11 tickets abertos: 1 Crítica, 3 Alta, 6 Média, 1 Baixa)
+- **V2 («Estúdio de Precisão Abissal»):** **REJEITADA** — Média **6,05 / 10** (11 tickets abertos: 2 Crítica, 4 Alta, 4 Média, 1 Baixa)
+- **Motion Lab (`motion-lab/`):** **CORREÇÕES OBRIGATÓRIAS** — 3 tickets abertos (2 Média, 1 Baixa)
+
+Ambas as versões têm direções identitárias genuinamente distintas, polaridade oposta real, boa fidelidade global a `CONTENT.md` e builds limpos sem dependências pesadas. Contudo, **nenhuma das duas está em condições de aprovação**: a V1 apresenta defeitos visuais graves nos SVGs e na coreografia `sticky` (colisão de texto, sobreposição fantasma, vazio morto, foco inicial de teclado quebrado), e a V2 falha em produção sob a sua própria CSP (`30` erros de consola por `data:font/*`), abre um vazio preto de ~580 px no `home-1440-75.png` por quebra da pista `sticky`, exibe `"28%"` a `scrollY = 0` em `768px` e tem o Worker `/api/contact` e `sitemap.xml` incompletos.
+
+---
+
+### 1. Tabela de Pontuação Rigorosa — Ronda 1 (Escala 0–10)
+
+| # | Critério de Avaliação | V1 (Claro) | V2 (Escuro) | Notas Críticas Comparadas |
+| :--- | :--- | :---: | :---: | :--- |
+| 1 | **Originalidade e anti-cliché** | **7,0** | **7,8** | V2 tem silhueta mais autoral (calha lateral + `Syne` + Canvas fosco), mas duplica dados no canto inferior e repete `"Conhecimentos extra"`. V1 evita creme/serifa e cartões SaaS, mas reintroduz mini-eyebrows redundantes em `ScrollDrivenCssBand` e `/projetos`. |
+| 2 | **Tipografia e hierarquia** | **6,8** | **6,6** | Acentos PT-PT nítidos em ambas (`José`, `Competências`, `Guimarães`, `Programação`, `Informáticos`, `Portfólio`, `Soluções`). Porém, V1 sofre clipping/colisão tipográfica nos SVGs e contraste `~2,77:1` em capítulos inativos; V2 parte `Front-\nEnd` / `Back-\nEnd` em `Syne 700` e baixa contraste para `~3,84:1` nos capítulos inativos. |
+| 3 | **Coreografia de scroll e impacto visual** | **4,5** | **4,8** | Ponto mais fraco em ambas. V1 tem colisão de texto no SVG hero, sopa de camadas fantasma a `25%`, corte sob header + vazio branco a `50%`, e `BlueprintPathDiagram` colado a `100%` antes do scroll. V2 tem vazio preto de ~580 px em `home-1440-75.png`, `"28%"` a `scrollY = 0` em `768px`, anéis quase invisíveis a `25%` e corte de Canvas na rota `404`. |
+| 4 | **Consistência entre rotas e micro-interações** | **6,5** | **6,4** | Ambas têm condição de corrida em `ScrollToTop` com rotas `React.lazy` ao navegar para `#hash`. V1 tem desalinhamento dos CTAs finais de `/` e discrepância `(3 colunas)` vs `62/38` na Oficina. V2 dessincroniza filtro/URL com `history.replaceState`, deixa `tabIndex={0}` em `<li>` estáticos e tem fuga de timer/falso positivo na cópia de email. |
+| 5 | **Mobile, acessibilidade e higiene React** | **5,8** | **4,4** | V2 sofre penalização severa pelos **30 erros CSP** (`data:font/*` bloqueadas por `font-src 'self'`), `<Suspense fallback={null}>`, `tabIndex={0}` indevido e SVG ilegível a `390px`. V1 falha gravemente no foco inicial de teclado (`ScrollToTop` salta o skip-link e toda a navbar no 1.º `Tab`), falha WCAG AA em capítulos inativos (`opacity: 0.58`), tem ARIA `tablist` incompleto e excede o orçamento WOFF2 (`115,9 KB > 90 KB`). |
+| 6 | **Copy PT-PT, fidelidade factual e Cloudflare Workers** | **7,2** | **6,3** | PT-PT natural e limpo em ambas. V1 tem Worker mais sólido (`Allow: POST`, `mailto_fallback` em `502`, 18 testes), mas falta `sitemap.xml`, `og-image.png`, porta `4171` (`4174` colide com V3) e validação `415`. V2 omite `Allow: POST` no `405`, omite `mailto_fallback` em `502`, referencia `sitemap.xml` inexistente no `robots.txt`, omite `twitter:*`, tem `$schema` órfão, poucos testes de Worker e menciona `"autenticação de fluxos"` (não documentado). |
+| — | **Média Global Ronda 1** | **6,30** | **6,05** | **Ambas REJEITADAS na Ronda 1.** Meta mínima para aprovação na Ronda 2: `>= 8,5` sem tickets Críticos/Altos abertos. |
+
+---
+
+### 2. Diagnóstico Visual e Técnico Sintético
+
+#### 2.1 V1 — «Planta & Cantaria» (`versions/v1/`)
+- **O que funciona bem:** Polaridade clara mineral genuína (`#F2F4F7` / `#FFFFFF` / `#E4E9F0` / `#1446A0`), `0` violações CSP reais, `0` overflow horizontal, `18/18` testes Vitest (incluindo `worker.test.ts`), copy PT-PT fiel e Worker `/api/contact` com `Allow: POST` e fallback coerente.
+- **Os 3 defeitos mais graves:**
+  1. **`StickyChapterMorph` quebrado visual e funcionalmente (`V1-R1-01`):** em `v1/home-1440-25.png`, rótulos fantasma de lajes futuras sobrepõem-se atrás de `MySQL`/`MariaDB`/`PostgreSQL`, o capítulo centrado (`Base de Dados relacional`) aparece esmaecido (`opacity: 0.58` → contraste `~2,77:1`, reprovado em WCAG AA) enquanto o painel sticky ainda anuncia `"Planeamento e requisitos — 22%"`; em `v1/home-1440-50.png`, `.track` (`250vh`) excede `.columns`/`.chapters` (`220vh`), soltando o painel sticky cedo (cortado sob o cabeçalho) com ~350 px de vazio branco morto.
+  2. **Colisão geométrica no Hero SVG e clipping em `/competencias` (`V1-R1-02`, `V1-R1-04`):** em `v1/home-1440-00.png` e `v1/home-768.png`, `"Lógica Back-End"` e `"PHP, Laravel, Node.js, ExpressJS"` atravessam as arestas diagonais da laje inferior e o eixo azul; em `v1/competencias-1440.png`, `"Laravel, Node.js, ExpressJS"` extravasa a caixa central azul de `BlueprintPathDiagram`, que ainda por cima arranca em `"Traçado 100%"` antes de qualquer scroll por bug em `useScrollProgress`.
+  3. **Regressão de acessibilidade de teclado na carga inicial (`V1-R1-03`):** `ScrollToTop.tsx` foca `<main>` no primeiro render, fazendo o 1.º `Tab` aterrar em `"Explorar competências"` e saltar completamente o skip-link e toda a navegação do cabeçalho (confirmado em `qa-results.json`).
+
+#### 2.2 V2 — «Estúdio de Precisão Abissal» (`versions/v2/`)
+- **O que funciona bem:** Identidade escura autoral sem neon nem glows, `Syne 800` + `Hanken Grotesk` de leitura confortável, calha lateral distinta da V1, `ScrollToTop` com `isFirstRender` correto (1.º `Tab` no skip-link), `profileMetrics.ts` limpo com `Europe/Lisbon` e modo `prefers-reduced-motion` claro (`"Estático"`).
+- **Os 3 defeitos mais graves:**
+  1. **Quebra crítica de CSP em produção (`V2-R1-01`):** o Vite faz inline de 6 ficheiros `data:font/woff*` (`hanken-grotesk-cyrillic-ext`) em `dist/assets/index-*.css`, gerando **30 erros de consola** (6 por rota) sob o próprio `font-src 'self'` de `public/_headers` e quase estourando o teto CSS gzip de `18 KB` (`17,940 B`).
+  2. **Vazio preto de ~580 px em `home-1440-75.png` e bug `"28%"` em `home-768.png` (`V2-R1-02`, `V2-R1-03`):** `.v2-topology` fixa `min-height: 270vh` mas `.v2-topology__layout` termina aos `~1200px`, fazendo o Canvas sticky sair do ecrã e deixando mais de metade da viewport em preto vazio antes de `"O que desenvolvo"`; em `768px`, `useScrollProgress` dispara `onProgress(0.5)` no mount estando `disabled`, saltando para a etapa `2021` (`"28%"`) a `scrollY = 0`.
+  3. **Contraste WCAG AA violado, quebra tipográfica em `/competencias` e lacunas de produção (`V2-R1-04`, `V2-R1-05`, `V2-R1-06`):** capítulos inativos a `opacity: 0.62` descem para `~3,84:1`; `Syne 700` parte `Front-\nEnd` e `Back-\nEnd` a meio do hífen; `worker.ts` omite `Allow: POST` no `405` e `mode: "mailto_fallback"` no `502`; `robots.txt` aponta para um `sitemap.xml` inexistente.
+
+---
+
+### 3. Tickets Abertos — V1 (`@builder-v1`) — 11 Tickets
+
+#### `V1-R1-01` — Colisão de camadas fantasma, dessincronização de capítulo, contraste `< 4.5:1` e vazio morto em `StickyChapterMorph`
+- **Severidade:** Crítica
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/src/motion/StickyChapterMorph.tsx` (linhas 100–156, 334–450), `versions/v1/src/motion/StickyChapterMorph.module.css` (linhas 63–120)
+- **Problema concreto observado:**
+  1. Em `qa-screenshots/ronda-1/v1/home-1440-25.png`, as lajes futuras (`backSlabRef` com `opacity` base `0.08` e `frontSlabRef` com `0.06`) ficam semi-visíveis empilhadas sobre `dbSlabRef`, provocando colisão direta dos textos fantasma (`Interface Front-End`, `PHP, Laravel, Node.js, ExpressJS, Jest`, `Lógica Back-End e APIs`, `Base de Dados`) por trás das caixas `MySQL`/`MariaDB`/`PostgreSQL`.
+  2. Em `StickyChapterMorph.module.css:65,90`, `.track` impõe `min-height: 250vh`, mas os 4 `.chapter` (`min-height: 55vh`) somam apenas `220vh`. Como `.stickyCol` só fixa dentro de `.columns`, o painel sticky descola prematuramente (aparece cortado sob o cabeçalho em `v1/home-1440-50.png`) e deixa um vazio branco morto de ~350 px acima de `"Competências"`.
+  3. Em `v1/home-1440-25.png`, o capítulo centrado na viewport é `"Base de Dados relacional"`, mas o painel sticky continua em `"Planeamento e requisitos — 22%"` e o capítulo surge esmaecido (`opacity: 0.58`, reduzindo `#465567` sobre `#FFFFFF` para `~2,77:1`, violando WCAG AA `4.5:1`).
+- **Critério mensurável de aceitação:**
+  - Lajes ainda não ativadas permanecem ocultas (`opacity: 0` até à sua janela de entrada) e, quando todas convergem (`75%–100%`), nenhum `<text>` cruza outro `<text>` ou retângulo de tecnologia.
+  - Remover o desajuste entre `.track` e `.columns`/`.chapters`: a altura da pista decorre diretamente das 4 etapas (`columns` ocupa 100% de `.track`), garantindo 0 corte prematuro do painel sticky e margem inferior normal (`<= 120px`) antes de `"Competências"` em `home-1440-25/50/75.png`.
+  - Sincronizar `activeIndex` com a posição real dos capítulos (ou recalibrar limiares + altura dos capítulos) para que o capítulo centrado na viewport coincida com o título do painel sticky.
+  - Eliminar `opacity: 0.58` no texto dos capítulos inativos (diferenciar o estado ativo pela barra vertical `#1446A0` e cor/peso do título mantendo contraste computado `>= 4.5:1` em todos os capítulos inativos).
+
+#### `V1-R1-02` — Sobreposição de texto sobre arestas do losango no SVG do Hero e desalinhamento em `768px`
+- **Severidade:** Alta
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/src/components/HeroAxonometricSvg.tsx` (linhas 45–124), `versions/v1/src/pages/HomePage.module.css` (linhas 49–53, 109–118)
+- **Problema concreto observado:** Em `qa-screenshots/ronda-1/v1/home-1440-00.png`, `v1/home-1280.png` e `v1/home-768.png`, as etiquetas `<text x="64" y="294">Lógica Back-End</text>` e `<text x="356" y="294">PHP, Laravel, Node.js, ExpressJS</text>` estão posicionadas em `y="294"`, cruzando diretamente as arestas superiores do losango inferior (`y = 272..324`) e o eixo vertical central em cobalto (`x = 210`). Adicionalmente, em `v1/home-768.png`, `.heroDiagram` usa `justify-self: start; max-width: 24rem`, deixando toda a metade direita do ecrã tablet vazia.
+- **Critério mensurável de aceitação:**
+  - Reposicionar a geometria/legendas do `HeroAxonometricSvg` (por exemplo, aumentando o espaçamento vertical do `viewBox` ou usando coluna lateral de legendas com linhas de chamada horizontais) com folga mínima `>= 10px` entre qualquer `<text>` e qualquer `<path>`/`<line>`/`<polygon>`.
+  - Em `768px` (`<= 1023px`), centrar ou ajustar a proporção de `.heroDiagram` para eliminar o bloco morto à direita em `home-768.png`.
+  - Verificação visual positiva nos screenshots `home-1440-00.png`, `home-1280.png`, `home-768.png` e `home-390.png`.
+
+#### `V1-R1-03` — Foco inicial em `<main>` salta o skip-link e a barra de navegação + condição de corrida em âncoras `#hash` com `React.lazy`
+- **Severidade:** Alta
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/src/components/ScrollToTop.tsx` (linhas 15–43), `versions/v1/src/App.tsx` (linhas 6–17)
+- **Problema concreto observado:** Conforme comprovado em `qa-screenshots/ronda-1/qa-results.json` (linhas 176–198), o 1.º `Tab` ao abrir `/` cai diretamente em `"Explorar competências"` (e em `/contacto` cai em `"geral@josefernandes.dev"`), porque `ScrollToTop` executa `mainEl.focus()` também no primeiro render, anulando o skip-link `"Saltar para o conteúdo principal"` e toda a navegação do cabeçalho. Adicionalmente, ao clicar em `/competencias#back-end` a partir de `/`, `SkillsPage` é carregada via `React.lazy`, pelo que `document.getElementById(targetId)` devolve `null` no `useEffect` imediato e o utilizador fica preso no topo da página.
+- **Critério mensurável de aceitação:**
+  - Guardar `isFirstRender = useRef(true)` em `ScrollToTop.tsx` para não mover foco para `<main>` na carga inicial (apenas em mudanças subsequentes de `pathname`); no teste Playwright de `Tab`, a 1.ª paragem em `/` e `/contacto` tem de ser `"Saltar para o conteúdo principal"`, seguida da marca e dos links da navbar.
+  - Resolver âncoras `#hash` em rotas `lazy` (observando a montagem do elemento alvo com cleanup seguro no unmount/mudança de rota) para que navegar de `/` para `/competencias#back-end` desloque efetivamente para `#back-end`.
+  - Adicionar teste unitário em `versions/v1/src/__tests__/routes.test.tsx` validando a preservação do foco inicial e a resolução de `#hash`.
+
+#### `V1-R1-04` — Clipping horizontal na caixa central, arranque falso em `"Traçado 100%"` e ilegibilidade mobile em `BlueprintPathDiagram`
+- **Severidade:** Alta
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/src/motion/BlueprintPathDiagram.tsx` (linhas 42–73, 154–160, 291–296), `versions/v1/src/motion/useScrollProgress.ts` (linhas 83–92)
+- **Problema concreto observado:**
+  1. Em `qa-screenshots/ronda-1/v1/competencias-1440.png` e `v1/competencias-390.png`, o texto `"Laravel, Node.js, ExpressJS"` extravasa horizontalmente ambos os lados do retângulo azul `"Lógica Back-End"` (`MORPH_SHAPES` tem largura máxima `136px`, de `x=352` a `488`), além de omitir `PHP` e `Jest`.
+  2. Em `BlueprintPathDiagram.tsx:154-160`, `disabled: isReduced || !inViewport` combinado com `useScrollProgress.ts:84-92` faz o hook disparar `onProgress(fallbackProgress = 1)` assim que o diagrama nasce fora da viewport — fazendo a página `/competencias` exibir `"Traçado 100%"` antes de qualquer scroll.
+  3. Em `v1/competencias-390.png`, o SVG horizontal `840×300` encolhe o texto interno para pixels praticamente ilegíveis.
+- **Critério mensurável de aceitação:**
+  - Alargar o polígono central (ex.: largura mínima útil `>= 180px`) e dividir a legenda técnica em duas linhas completas (`"PHP, Laravel"` / `"Node.js, ExpressJS, Jest"`) com folga horizontal `>= 12px` em todos os estados (`0%`, `50%`, `100%`).
+  - Separar em `useScrollProgress.ts` a prop `paused` (fora da viewport — suspende listeners sem sobrescrever o progresso) de `disabled` (`prefers-reduced-motion` — aplica `fallbackProgress: 1`), garantindo que `BlueprintPathDiagram` só chega a `100%` com scroll real (ou `prefers-reduced-motion: reduce`).
+  - Em `<= 640px`, garantir legibilidade do diagrama (ex.: versão vertical SVG ou escala tipográfica adequada sem clipping em `competencias-390.png`).
+
+#### `V1-R1-05` — Excesso de peso nas fontes (`662 KB` / 48 ficheiros em `dist/`; `115,9 KB` `latin` `.woff2` > orçamento `90 KB`)
+- **Severidade:** Média
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/src/main.tsx` (linhas 1–5), `versions/v1/vite.config.ts` (linhas 12–15)
+- **Problema concreto observado:** `QA_REPORT.md §2` regista 48 ficheiros de fonte em `versions/v1/dist/` (`662,220 B`, incluindo `cyrillic`, `cyrillic-ext`, `greek`, `vietnamese` e `.woff` antigos), elevando o total de `dist/` para `1,038,268 B`. Além disso, os 5 pesos `latin` `.woff2` ativos somam `115,864 B` (`113,1 KB`), excedendo o teto de **`<= 90 KB WOFF2`** fixado em `DECISIONS.md §5.4`.
+- **Critério mensurável de aceitação:**
+  - Consolidar para 4 pesos ativos (ex.: `Bricolage Grotesque 600/700` + `IBM Plex Sans 400/600` ou `Bricolage 700` + `IBM Plex Sans 400/500/600`) servidos exclusivamente em subset `latin` `.woff2` (respeitando `DECISIONS.md §5.3` — sem misturar `latin` + `latin-ext` sem `unicode-range`) e definir `build.assetsInlineLimit: 0` em `vite.config.ts`.
+  - Após `npm run build`: soma das fontes `latin` `.woff2` `<= 90 KB`, total de ficheiros de fonte `<= 8`, zero `data:font/` no CSS, `0` erros CSP e `dist/` total `< 520 KB`, mantendo todos os diacríticos PT-PT (`áàâãçéêíóôõú`, `—`, `–`) renderizados nas fontes reais.
+
+#### `V1-R1-06` — Mini-eyebrows redundantes em `ScrollDrivenCssBand` e `/projetos` + desalinhamento dos CTAs finais de `/`
+- **Severidade:** Média
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/src/motion/ScrollDrivenCssBand.tsx` (linhas 97–100), `versions/v1/src/pages/ProjectsPage.tsx` (linhas 20–28), `versions/v1/src/pages/HomePage.module.css` (linhas 87–108)
+- **Problema concreto observado:**
+  1. Em `ScrollDrivenCssBand.tsx:98-99`, `<span className={styles.discipline}>{item.discipline}</span>` cria um mini-eyebrow azul que repete literalmente `"Base de Dados"` por cima de `<h3>Base de Dados</h3>` (e `"Front-End"` por cima de `"Desenvolvimento Front-End"`), contrariando a diretriz anti-eyebrow de `DESIGN_V1.md`.
+  2. Em `qa-screenshots/ronda-1/v1/projetos-1440.png`, `"Estado atual de publicação"` funciona como mini-eyebrow sobre `"Os meus projetos ainda não estão disponíveis online."`.
+  3. Em `qa-screenshots/ronda-1/v1/home-1440-100.png`, os dois botões de encerramento (`"Ver projetos e oficina"` e `"Falar por email ou formulário"`) empilham-se à direita com larguras desiguais, criando um recorte esquerdo desequilibrado.
+- **Critério mensurável de aceitação:**
+  - Remover o `<span className={styles.discipline}>` redundante de `ScrollDrivenCssBand.tsx` (deixando o `<h3>` abrir diretamente cada faixa).
+  - Em `ProjectsPage.tsx`, promover `"Os meus projetos ainda não estão disponíveis online."` a `<h2>` direto sem mini-eyebrow acima.
+  - Em `HomePage.module.css`, dispor `.closingActions` numa única linha limpa a `1440px` (ajustando `closingGrid` ou `white-space: nowrap`) ou com largura igualada e alinhamento rigoroso.
+
+#### `V1-R1-07` — Inconsistências técnicas, omissão de stack e ilegibilidade mobile na `ArchitectureWorkshop` (`/projetos`)
+- **Severidade:** Média
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/src/components/ArchitectureWorkshop.tsx` (linhas 78–84, 157–276, 297–303), `versions/v1/src/data/portfolio.ts` (linhas 226, 233)
+- **Problema concreto observado:**
+  1. Em `ArchitectureWorkshop.tsx:79-83`, o modo `1280px` exibe `"Comportamento a 1280px (3 colunas)"` mas o texto imediatamente abaixo contradiz com `"composição assimétrica 62/38"` (2 colunas).
+  2. As caixas SVG (`linhas 185, 208`) omitem `JS` e `Blade` em Front-End e omitem `ExpressJS` e `Jest` em Back-End.
+  3. Em `qa-screenshots/ronda-1/v1/projetos-390.png`, o SVG `560×340` encolhe todas as etiquetas para texto microscópico ilegível, e o grupo `"Camada"` deixa `"Front-End"` órfão numa 2.ª linha.
+  4. `portfolio.ts:226` introduz `"Projeto formativo de consolidação Full-Stack."` (editorialização sem origem em `CONTENT.md`).
+- **Critério mensurável de aceitação:**
+  - Tornar coerentes o número de colunas anunciado, o esquema visual de `1280px` e o texto descritivo.
+  - Incluir toda a stack real (`HTML, CSS, JS, TS, Angular, Blade` e `PHP, Laravel, Node.js, ExpressJS, Jest`) nas caixas do diagrama sem clipping.
+  - Adaptar a oficina abaixo de `640px` (empilhando o esquema das camadas acima da pré-visualização responsiva ou usando um SVG/layout vertical legível a `>= 12px` efetivos em `projetos-390.png`) e alinhar os botões `"Camada"` sem órfão.
+  - Substituir `portfolio.ts:226` por redação estritamente factual a `CONTENT.md`.
+
+#### `V1-R1-08` — ARIA incompleto nas abas de `StickyChapterMorph`, erros de contacto sem `role="alert"` e gestão de foco no menu móvel
+- **Severidade:** Média
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/src/motion/StickyChapterMorph.tsx` (linhas 211–234), `versions/v1/src/pages/ContactPage.tsx` (linhas 278–320), `versions/v1/src/components/SiteHeader.tsx` (linhas 16–43)
+- **Problema concreto observado:**
+  1. `StickyChapterMorph.tsx:214-222` usa `role="tablist"` e `role="tab"` sem `aria-controls` nem `role="tabpanel"` correspondente (padrão ARIA incompleto).
+  2. Em `ContactPage.tsx:279,317`, as mensagens de erro por campo não têm `role="alert"`, e o contador (`linha 291`) mostra `mensagem.length` enquanto a validação (`linha 26`) usa `mensagem.trim().length`.
+  3. Em `SiteHeader.tsx:16-25`, fechar o menu móvel com `Escape` não devolve o foco ao botão `Menu`, e o botão não inclui `aria-label` descritivo.
+- **Critério mensurável de aceitação:**
+  - Converter o seletor de etapas em `StickyChapterMorph.tsx` para `role="group"` + `aria-pressed` (ou implementar o par completo `aria-controls` + `role="tabpanel"`).
+  - Adicionar `role="alert"` a `#contacto-email-erro` e `#contacto-mensagem-erro` e atualizar o contador para `mensagem.trim().length`.
+  - Em `SiteHeader.tsx`, guardar `menuButtonRef` e restaurar `menuButtonRef.current?.focus()` ao fechar por `Escape`, com `aria-label` acessível.
+
+#### `V1-R1-09` — Ausência de `sitemap.xml` e `og:image` em formato SVG (não suportado em redes sociais)
+- **Severidade:** Média
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/public/robots.txt`, `versions/v1/public/og-image.svg`, `versions/v1/index.html` (linhas 25, 32), `versions/v1/src/hooks/useDocumentMeta.ts` (linha 4)
+- **Problema concreto observado:** `versions/v1/public/` não contém `sitemap.xml` nem `robots.txt` declara a diretiva `Sitemap:`. Além disso, `og:image` e `twitter:image` apontam para `og-image.svg`, formato rejeitado por LinkedIn, X/Twitter, WhatsApp e Facebook na pré-visualização de ligações.
+- **Critério mensurável de aceitação:**
+  - Criar `versions/v1/public/sitemap.xml` XML válido com as 4 rotas canónicas (`/`, `/competencias`, `/projetos`, `/contacto`) e adicionar `Sitemap: https://josefernandes.dev/sitemap.xml` a `versions/v1/public/robots.txt`.
+  - Gerar `versions/v1/public/og-image.png` (`1200×630`, <= 120 KB, fiel à identidade clara V1) e atualizar `index.html` e `useDocumentMeta.ts` para referenciar `/og-image.png` com `og:image:width`, `og:image:height` e `og:image:alt`.
+
+#### `V1-R1-10` — Dobra mobile `390px` cortada no SVG do Hero e viúva isolada `"IPCA"` na ficha técnica
+- **Severidade:** Média
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/src/pages/HomePage.tsx` (linhas 41–95), `versions/v1/src/pages/HomePage.module.css` (linhas 1–93, 129–134)
+- **Problema concreto observado:** Em `qa-screenshots/ronda-1/v1/home-390.png`, a secção hero termina com o `HeroAxonometricSvg` cortado a meio na borda inferior do ecrã `390×844` e empurra a ficha técnica (`Localização / Experiência / Formação atual`) totalmente abaixo do diagrama. Em `v1/home-1440-00.png`, o valor `"CTeSP em Desenvolvimento Web e Multimédia, IPCA"` deixa `"IPCA"` sozinho numa 2.ª linha, e o link sublinhado `"Entrar em contacto"` parece desalinhado verticalmente face à base do botão cobalto.
+- **Critério mensurável de aceitação:**
+  - Em `<= 680px`, ajustar espaçamentos verticais e altura máxima do diagrama (ou apresentar a ficha técnica compacta antes do diagrama) evitando o corte abrupto do topo do SVG na dobra em `home-390.png`.
+  - Em desktop (`1440px` e `1280px`), ajustar a distribuição da 3.ª coluna de `.specSheet` (ou `minmax`) para evitar a palavra viúva `"IPCA"` isolada e harmonizar o alinhamento óptico de `.heroActions`.
+
+#### `V1-R1-11` — Porta de desenvolvimento `4174` colide com slot V3 e falta validação `415` de `Content-Type` no Worker
+- **Severidade:** Baixa
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/package.json` (linhas 7, 9), `versions/v1/src/worker.ts` (linhas 67–93), `versions/v1/src/__tests__/worker.test.ts`
+- **Problema concreto observado:** `versions/v1/package.json` configura `dev` e `preview` em `--port 4174`, colidindo com o slot reservado à V3 (`4174`) em `scripts/serve-compare.mjs` (a V1 corre em `4171`). No Worker, `handleContact` não rejeita explicitamente pedidos cujo `Content-Type` não inclua `application/json` (`415 Unsupported Media Type`).
+- **Critério mensurável de aceitação:**
+  - Alterar `--port 4174` para `--port 4171` em `versions/v1/package.json`.
+  - Validar `Content-Type` contendo `application/json` em `versions/v1/src/worker.ts` (devolvendo HTTP `415` com mensagem em PT-PT) e cobrir o caso em `versions/v1/src/__tests__/worker.test.ts`.
+
+---
+
+### 4. Tickets Abertos — V2 (`@builder-v2`) — 11 Tickets
+
+#### `V2-R1-01` — Violação crítica de CSP: 6 fontes `data:font/*` embutidas no CSS bloqueadas por `font-src 'self'` (30 erros de consola)
+- **Severidade:** Crítica
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/vite.config.ts` (linhas 12–16), `versions/v2/src/main.tsx` (linhas 3–7), `versions/v2/public/_headers` (linha 2)
+- **Problema concreto observado:** Conforme provado em `QA_REPORT.md §4–§5` e inspecionado diretamente em `versions/v2/dist/assets/index-DM58GqgK.css`, o Vite fez inline dos 6 ficheiros `< 4 KB` do subset `hanken-grotesk-cyrillic-ext` (`.woff2` e `.woff` nos pesos 400/500/600) como `data:font/*`. Sob a própria CSP de `versions/v2/public/_headers` (`font-src 'self'`), o Chromium bloqueia os 6 URIs e emite **30 erros de consola** (6 por rota nas 5 rotas), duplicando o CSS inicial gzip para `12,878 B` (total CSS `17,940 B`, no limite do orçamento de `18 KB` de `DECISIONS.md §5.4`). Além disso, `dist/` contém 30 ficheiros de fontes (`306,408 B`) incluindo subsets `greek` e `vietnamese` nunca usados.
+- **Critério mensurável de aceitação:**
+  - Configurar `build: { assetsInlineLimit: 0 }` em `versions/v2/vite.config.ts` e carregar apenas o subset `latin` `.woff2` para `Syne` (`700`, `800`) e `Hanken Grotesk` (`400`, `500`, `600`) (respeitando `DECISIONS.md §5.3` — sem misturar `latin` + `latin-ext` sem `unicode-range`).
+  - Após `npm run build`: **0** ocorrências de `data:font/` em `versions/v2/dist/assets/*.css`, **0 erros CSP** no teste Playwright com a CSP real de `public/_headers`, CSS total gzip `<= 12 KB` e apenas os 5 ficheiros `latin` `.woff2` (~`69 KB`) em `dist/assets/`.
+
+#### `V2-R1-02` — Vazio preto morto de ~580 px em `home-1440-75.png` e perda do palco `sticky` nos marcos `75%–100%`
+- **Severidade:** Crítica
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/src/motion/StickyChapterMorph.css` (linhas 49–71, 259–279), `versions/v2/src/motion/StickyChapterMorph.tsx` (linhas 254–275)
+- **Problema concreto observado:** Em `qa-screenshots/ronda-1/v2/home-1440-75.png`, os ~65% superiores da viewport (~580 px) são um vazio sólido `#0A151B` completamente em branco antes de `"O que desenvolvo"`. Causa raiz: `.v2-topology[data-reduced-motion="false"]` impõe `min-height: 270vh` (`2430px` a `1440×900`), mas o grid interno `.v2-topology__layout` só mede a altura natural dos 4 capítulos (`~1200px`). A coluna `.v2-topology__sticky-col` deixa de fixar quando `.v2-topology__layout` termina a meio da secção, saindo do ecrã enquanto restam mais de `1000px` vazios — impedindo o utilizador de ver o Canvas na fase `75%–100%` ao lado de `2023+`.
+- **Critério mensurável de aceitação:**
+  - Eliminar o `min-height: 270vh` desconectado do grid e estruturar a altura diretamente nos 4 capítulos em `>= 960px` (ex.: cada `.v2-topology__chapter` com `min-height: 48vh` a `54vh` centrado verticalmente), garantindo que `.v2-topology__layout` preenche 100% da pista scrollável.
+  - Em `home-1440-25.png`, `home-1440-50.png` e `home-1440-75.png`, a Câmara Topográfica tem de permanecer visível e sincronizada junto aos capítulos `2019–2020` → `2023+`, com **zero vazio preto morto** (folga inferior `<= 120px` antes de `"O que desenvolvo"`).
+
+#### `V2-R1-03` — Indicador de progresso exibe `"28%"` a `scrollY = 0` em `768px` por disparo indevido de `onProgress(fallbackProgress)`
+- **Severidade:** Alta
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/src/motion/StickyChapterMorph.tsx` (linhas 254–290), `versions/v2/src/motion/useScrollProgress.ts` (linhas 83–92)
+- **Problema concreto observado:** Em `qa-screenshots/ronda-1/v2/home-768.png`, no topo da página (`scrollY = 0`), a secção `"Percurso"` já exibe `"28%"` no canto direito. Causa raiz: em `< 960px`, `scrollDrivenDisabled` é `true` com `fallbackProgress = 0.5`; no mount, `useScrollProgress.ts:87` invoca `onProgress(0.5)` mesmo estando desativado, o que executa `handleScrollProgress(0.5)` → força `activeIndex = Math.floor(0.5 * 4 * 0.9999) = 1` (`2021`) → aciona o efeito compacto com `STAGE_PROGRESS_POINTS[1] = 0.28` (`28%`).
+- **Critério mensurável de aceitação:**
+  - Separar em `useScrollProgress.ts` a pausa (`paused` para `!inViewport` ou modo compacto manual, sem disparar `onProgress`) da desativação estática (`disabled` apenas para `prefers-reduced-motion`).
+  - Na carga inicial (`scrollY = 0`) em `768px` e `390px`, o capítulo selecionado tem de ser `2019–2020` (`index = 0`) e o indicador tem de mostrar `"0%"` (ou etiqueta de etapa `"Etapa 1/4"` / `"2019–2020"` em modo compacto, nunca `"28%"` sem scroll).
+  - Adicionar teste unitário em `versions/v2/src/__tests__/useScrollProgress.test.tsx` cobrindo o modo `paused` e o estado inicial compacto.
+
+#### `V2-R1-04` — Contraste WCAG AA insuficiente em capítulos inativos (`~3,84:1`) e baixa definição da câmara Canvas aos `25%`
+- **Severidade:** Alta
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/src/motion/StickyChapterMorph.css` (linhas 104–155, 266–279), `versions/v2/src/motion/ScrollReactiveCanvasField.tsx` (linhas 100–184)
+- **Problema concreto observado:**
+  1. Em `StickyChapterMorph.css:270`, `.v2-topology__chapter` aplica `opacity: 0.62`, derrubando a cor do corpo `--v2-ink-muted` (`#9BB1BC`) sobre `--v2-bg` (`#0A151B`) para `#64767F` (~`3,84:1`, abaixo do mínimo WCAG AA `4.5:1`), claramente visível em `2021` (`v2/home-1440-25.png`) e `2023+` (`v2/home-1440-50.png`).
+  2. Em `v2/home-1440-25.png`, os anéis geométricos (`--v2-rings-op: 0.22`) e a lente central quase se fundem com o fundo `#11222B`, reduzindo o impacto visual da coreografia no primeiro quarto do scroll.
+- **Critério mensurável de aceitação:**
+  - Remover `opacity: 0.62` dos capítulos inativos (manter `opacity: 1` no texto, usando a borda esquerda `#E0AB5E`, cor do ano e fundo subtil `#11222B` apenas para distinguir o capítulo ativo), garantindo contraste efetivo `>= 4.5:1` em todos os capítulos em qualquer posição de scroll.
+  - Aumentar a nitidez controlada da moldura da lente e dos anéis concêntricos aos `0%–25%` (mantendo paleta fosca `#6D8C9C` / `#E0AB5E` sem neon nem brilho difuso), verificável em `home-1440-25.png`.
+
+#### `V2-R1-05` — Quebra a meio do hífen em `Syne 700` (`Front-\nEnd`, `Back-\nEnd`), repetição `"Conhecimentos extra"` e filtro/URL dessincronizado em `/competencias`
+- **Severidade:** Alta
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/src/pages/SkillsPage.tsx` (linhas 30–53), `versions/v2/src/pages/SkillsPage.module.css` (linhas 90–110), `versions/v2/src/data/portfolio.ts` (linhas 186–200)
+- **Problema concreto observado:**
+  1. Em `qa-screenshots/ronda-1/v2/competencias-1440.png`, a coluna esquerda (`0.9fr`) força `Syne 700` a quebrar palavras compostas no hífen (`"Desenvolvimento Front-\nEnd"` e `"Desenvolvimento Back-\nEnd"`).
+  2. Na 4.ª banda, `portfolio.ts:188,196` usa `"Conhecimentos extra"` tanto no `<h2>` da esquerda como no `<h3>` da direita (duplicação literal).
+  3. `SkillsPage.tsx:48-52` altera o hash com `window.history.replaceState` contornando o React Router (`useLocation`), e o `useEffect` (`linhas 35–39`) ignora `hash === ""`, pelo que navegar de `/competencias#front-end` para `/competencias` deixa o filtro preso em `"front-end"`.
+- **Critério mensurável de aceitação:**
+  - Impedir quebras dentro de `Front-End` e `Back-End` (usando hífen inquebrável `\u2011` / `nowrap` no termo composto + largura/escala afinada em `.bandInner`) confirmando visualmente em `competencias-1440.png` e `competencias-390.png`.
+  - Alterar `domain.title` da 4.ª banda para `"Extra"` (alinhado com `DESIGN_V2.md`), preservando o subtítulo de grupo `"Conhecimentos extra"`.
+  - Sincronizar o filtro via `useNavigate({ pathname, hash }, { replace: true })` e repor `selected` para `"todas"` sempre que `location.hash` ficar vazio.
+
+#### `V2-R1-06` — Worker `/api/contact` sem `Allow: POST` no `405` e sem `mailto_fallback` no `502`, `sitemap.xml` em falta e testes do Worker insuficientes
+- **Severidade:** Alta
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/src/worker.ts` (linhas 35–43, 178–227), `versions/v2/src/pages/ContactPage.tsx` (linhas 134–152), `versions/v2/public/robots.txt` (linha 4), `versions/v2/wrangler.jsonc` (linha 2)
+- **Problema concreto observado:**
+  1. `worker.ts:220-226` devolve HTTP `405` sem cabeçalho obrigatório `Allow: POST` (RFC 9110).
+  2. Nos erros upstream `502` (`worker.ts:178-205`), o Worker não devolve `mode: "mailto_fallback"` nem `email`, pelo que `ContactPage.tsx:134-152` cai em erro genérico sem apresentar o botão `"Abrir no cliente de email"` pré-preenchido.
+  3. `versions/v2/public/robots.txt:4` declara `Sitemap: https://josefernandes.dev/sitemap.xml`, mas o ficheiro `versions/v2/public/sitemap.xml` **não existe** em `public/` nem em `dist/`.
+  4. `versions/v2/wrangler.jsonc:2` referencia `"$schema": "node_modules/wrangler/config-schema.json"`, ficheiro ausente por `wrangler` não constar em `devDependencies`.
+  5. Os testes em `versions/v2/src/__tests__/` incluem apenas 1 caso combinado de Worker (`501` + `ASSETS`), sem testar `403` (Origin inválida), `405`, `415`, `400`, honeypot `200` nem `502`.
+- **Critério mensurável de aceitação:**
+  - Suportar `extraHeaders` em `jsonResponse` e devolver `Allow: POST` no `405`; incluir `mode: "mailto_fallback"` e `email: PUBLIC_CONTACT_EMAIL` em todas as respostas `502`.
+  - Criar `versions/v2/public/sitemap.xml` válido listando as 4 rotas canónicas (`/`, `/competencias`, `/projetos`, `/contacto`).
+  - Remover o `$schema` órfão de `versions/v2/wrangler.jsonc` (ou validar que aponta para recurso existente).
+  - Criar `versions/v2/src/__tests__/worker.test.ts` testando explicitamente `405` + `Allow: POST`, `403`, `415`, `400`, honeypot silencioso `200`, `501`, `502` com `mailto_fallback`, e delegação `ASSETS`.
+
+#### `V2-R1-07` — Higiene React e acessibilidade em `ContactPage`, `ProjectsPage`, `App` e `ScrollToTop`
+- **Severidade:** Média
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/src/pages/ContactPage.tsx` (linhas 72–82), `versions/v2/src/pages/ProjectsPage.tsx` (linha 37), `versions/v2/src/App.tsx` (linha 25), `versions/v2/src/components/ScrollToTop.tsx` (linhas 14–26)
+- **Problema concreto observado:**
+  1. `ContactPage.tsx:72-82` chama `window.setTimeout(() => setCopied(false), 3200)` sem guardar nem limpar o timer no unmount (`useRef` + `useEffect`), e executa `setCopied(true)` mesmo quando `navigator.clipboard?.writeText` não existe (anunciando cópia falsa sem copiar nada).
+  2. `ProjectsPage.tsx:37` aplica `tabIndex={0}` a elementos `<li>` não interativos (criando 3 paragens de `Tab` sem ação e foco aninhado antes do link GitHub).
+  3. `App.tsx:25` define `<Suspense fallback={null}>`, deixando o ecrã vazio sem estado acessível durante carregamento de chunks `lazy`.
+  4. `ScrollToTop.tsx:14-26` falha o scroll para âncoras `#base-de-dados`/`#front-end`/`#back-end` quando vindo de `/` porque `SkillsPage` é carregada via `React.lazy`.
+- **Critério mensurável de aceitação:**
+  - Implementar fallback de cópia (`textarea` + `execCommand` ou erro honesto se falhar) e limpar `copyTimerRef` no unmount em `ContactPage.tsx`.
+  - Remover `tabIndex={0}` dos `<li>` em `ProjectsPage.tsx`, usando `:hover` e `:focus-within` em `ProjectsPage.module.css`.
+  - Substituir `fallback={null}` em `App.tsx` por um fallback acessível com `role="status" aria-live="polite"`.
+  - Aguardar a montagem do elemento `#hash` em `ScrollToTop.tsx` (com cleanup seguro) ao navegar para rotas `lazy`.
+
+#### `V2-R1-08` — Diagrama SVG ilegível em mobile `390px` no Laboratório (`/projetos`) e termo não documentado (`"autenticação de fluxos"`)
+- **Severidade:** Média
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/src/components/ArchitectureViewportLab.tsx` (linhas 113–250), `versions/v2/src/data/portfolio.ts` (linha 264)
+- **Problema concreto observado:** Em `qa-screenshots/ronda-1/v2/projetos-390.png`, o SVG horizontal `viewBox="0 0 640 240"` encolhe as 3 caixas lado a lado até que `"PHP e Laravel"`, `"Node.js e ExpressJS"`, `"APIs RESTful e Jest"` fiquem a ~6 px praticamente ilegíveis, e o grupo `"Camada ativa"` empurra `"Front-End"` isolado para uma 2.ª linha. Adicionalmente, `portfolio.ts:264` refere `"autenticação de fluxos"`, expressão pouco natural em PT-PT e sem suporte factual em `CONTENT.md`.
+- **Critério mensurável de aceitação:**
+  - Em `<= 640px`, apresentar o fluxo de camadas em disposição vertical legível (SVG vertical ou blocos vetoriais/estruturados empilhados com texto efetivo `>= 12px` em `projetos-390.png`) e ajustar os botões de camada para caberem limpos sem órfão.
+  - Reescrever `portfolio.ts:264` estritamente dentro dos factos de `CONTENT.md` (ex.: `"Regras de negócio, exposição de endpoints RESTful, validação de pedidos e testes unitários com Jest."`).
+
+#### `V2-R1-09` — Corte horizontal abrupto do Canvas na rota `404` (`notfound-1440.png`)
+- **Severidade:** Média
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/src/pages/NotFoundPage.module.css` (linhas 2–30), `versions/v2/src/components/StudioShell.module.css` (linhas 150–154)
+- **Problema concreto observado:** Em `qa-screenshots/ronda-1/v2/notfound-1440.png`, `.chamber` tem `min-height: clamp(460px, 72dvh, 680px)`, fazendo o Canvas topográfico terminar abruptamente ~170 px acima do rodapé a `1440×900`, deixando uma faixa escura lisa desarticulada.
+- **Critério mensurável de aceitação:**
+  - Tornar `.main` em `StudioShell.module.css` um contentor flex vertical (`display: flex; flex-direction: column;`) e dar a `.chamber` em `NotFoundPage.module.css` `flex: 1; width: 100%; min-height: 100%;` para que o Canvas preencha continuamente toda a altura até ao rodapé em `1440×900`, `1280×800` e `390×844` (sem corte visível em `notfound-1440.png`).
+
+#### `V2-R1-10` — Metadados `twitter:*` incompletos e `og:image` em SVG (incompatível com redes sociais)
+- **Severidade:** Média
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/index.html` (linhas 24–25), `versions/v2/src/hooks/useDocumentMeta.ts` (linhas 4, 64–70), `versions/v2/public/og-image.svg`
+- **Problema concreto observado:** `index.html:25` e `useDocumentMeta.ts:69` incluem apenas `twitter:card`, omitindo `twitter:title`, `twitter:description` e `twitter:image`. Além disso, `og:image` usa `og-image.svg`, que LinkedIn, X/Twitter e Facebook não renderizam como cartão social.
+- **Critério mensurável de aceitação:**
+  - Gerar `versions/v2/public/og-image.png` (`1200×630`, <= 120 KB, fiel à identidade escura V2) e atualizar `index.html` e `useDocumentMeta.ts` com `/og-image.png` (`og:image:width`, `og:image:height`, `og:image:alt`) mais todas as 4 tags `twitter:card`, `twitter:title`, `twitter:description` e `twitter:image` sincronizadas por rota.
+
+#### `V2-R1-11` — Redundância visual entre a base da calha lateral e o rodapé em desktop (`home-1440-100.png`)
+- **Severidade:** Baixa
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/src/components/StudioShell.tsx` (linhas 123–128, 151–200), `versions/v2/src/components/StudioShell.module.css` (linhas 156–203, 297–321)
+- **Problema concreto observado:** Em `qa-screenshots/ronda-1/v2/home-1440-100.png`, no canto inferior esquerdo em desktop (`>= 1100px`), a calha lateral fixa exibe `Guimarães, Portugal` e `geral@josefernandes.dev` imediatamente encostados ao rodapé que repete `José Pedro Fernandes — Guimarães, Portugal — 2026` e `geral@josefernandes.dev`.
+- **Critério mensurável de aceitação:**
+  - Eliminar a duplicação visual no fundo de ecrã desktop (`>= 1100px`): manter `Guimarães, Portugal` e `geral@josefernandes.dev` na calha lateral (ou focar o rodapé desktop na assinatura, ano dinâmico e ligações externas LinkedIn/GitHub sem repetir a localidade/email lado a lado), mantendo todos os dados presentes no rodapé em `< 1100px` quando a calha lateral está oculta.
+
+---
+
+### 5. Tickets Abertos — Motion Lab (`@motion-lab`) — 3 Tickets
+
+#### `ML-R1-01` — Erro 404 de `/favicon.ico` na consola e atributo inline `style={{ ... }}` em `App.tsx`
+- **Severidade:** Média
+- **Responsável:** `@motion-lab`
+- **Ficheiro(s) exatos:** `motion-lab/index.html` (linhas 1–16), `motion-lab/src/App.tsx` (linha 353), `motion-lab/src/styles/lab.css`
+- **Problema concreto observado:** `QA_REPORT.md §4–§5` reporta 1 `console.error` (HTTP `404` em `/favicon.ico`) por falta de `<link rel="icon">` em `motion-lab/index.html`. Adicionalmente, `motion-lab/src/App.tsx:353` utiliza `style={{ marginTop: "2rem" }}` inline, quebrando a disciplina de 0 estilos inline (`style-src 'self'`) preconizada em `MOTION_NOTES.md §5`.
+- **Critério mensurável de aceitação:**
+  - Adicionar `motion-lab/public/favicon.svg` + `<link rel="icon" type="image/svg+xml" href="/favicon.svg" />` em `motion-lab/index.html` (resultando em `0` erros de consola no Playwright).
+  - Mover `marginTop: "2rem"` para uma classe CSS em `motion-lab/src/styles/lab.css` (`rg 'style=\{\{' motion-lab/src` → `0` ocorrências).
+
+#### `ML-R1-02` — Contrato de `useScrollProgress`: separar `paused` (`!inViewport`) de `disabled` (`prefers-reduced-motion`)
+- **Severidade:** Média
+- **Responsável:** `@motion-lab`
+- **Ficheiro(s) exatos:** `motion-lab/src/motion/useScrollProgress.ts` (linhas 6–93), `motion-lab/src/motion/BlueprintPathDiagram.tsx` (linhas 160–166), `motion-lab/src/motion/ScrollDrivenCssBand.tsx`, `motion-lab/src/motion/ScrollReactiveCanvasField.tsx`
+- **Problema concreto observado:** Em `motion-lab/src/motion/useScrollProgress.ts:84-92`, quando `disabled` é `true`, o hook invoca imediatamente `onProgress(fallbackProgress)`. Como `BlueprintPathDiagram.tsx:162` passa `disabled: isReduced || !inViewport` com `fallbackProgress: 1`, o diagrama salta para `100%` enquanto está fora da viewport — bug estrutural que se propagou diretamente para V1 (`V1-R1-04`) e V2 (`V2-R1-03`).
+- **Critério mensurável de aceitação:**
+  - Adicionar a opção `paused?: boolean` a `UseScrollProgressOptions`: quando `paused === true` (e `disabled === false`), o hook suspende os listeners `scroll`/`resize` e cancela `rAF` **sem** chamar `onProgress(fallbackProgress)` nem alterar o valor atual; apenas `disabled === true` (ex.: `prefers-reduced-motion`) aplica `fallbackProgress`.
+  - Atualizar os protótipos em `motion-lab/src/motion/` para usar `disabled: isReduced, paused: !inViewport`, validar `npx tsc --noEmit` e `npm run build`.
+
+#### `ML-R1-03` — Placas pouco legíveis no palco de `StickyChapterMorph`, numeração `01–04` decorativa e loop FPS ligado em repouso
+- **Severidade:** Baixa
+- **Responsável:** `@motion-lab`
+- **Ficheiro(s) exatos:** `motion-lab/src/motion/StickyChapterMorph.tsx` (linhas 23–56, 130–150, 229–231), `motion-lab/src/motion/StickyChapterMorph.css` (linhas 248–265), `motion-lab/src/App.tsx` (linhas 182, 245–253)
+- **Problema concreto observado:** Em `qa-screenshots/ronda-1/motion-lab/home-1440.png`, as placas `"Interface Web"` e `"Lógica e API"` no palco escuro iniciam com `opacity: 0.20–0.25`, ficando quase ilegíveis; o exemplo base exibe numeração decorativa `01`–`04` nos capítulos; e `App.tsx:182` inicia `fpsPaused` a `false`, correndo um loop `requestAnimationFrame` infinito a 60 Hz mesmo em repouso (como visível em `motion-lab/home-390.png`: `"FPS 63"`).
+- **Critério mensurável de aceitação:**
+  - Elevar a opacidade/contraste inicial das placas do palco `StickyChapterMorph` para leitura nítida em repouso (`>= 0.55` ou transição sem texto esmaecido), tornar `code` opcional sem exibir `01/02/03/04` decorativo na vista padrão, e iniciar `fpsPaused` a `true` (ativado a pedido do utilizador no botão da barra de telemetria).
+
+---
+
+### 6. Resumo de Contagem de Tickets — Ronda 1
+
+| Responsável | Crítica | Alta | Média | Baixa | Total |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `@builder-v1` | 1 | 3 | 6 | 1 | **11** |
+| `@builder-v2` | 2 | 4 | 4 | 1 | **11** |
+| `@motion-lab` | 0 | 0 | 2 | 1 | **3** |
+| **Total Ronda 1** | **3** | **7** | **12** | **3** | **25** |
+
+---
+
+### 7. Gate de Aceitação para a Ronda 2
+
+Para aprovação na Ronda 2, cada versão (`V1` e `V2`) terá de cumprir cumulativamente:
+1. **0 tickets Críticos ou Altos em aberto** e todos os tickets Médios/Baixos resolvidos ou justificados com evidência.
+2. **0 erros de consola sob a CSP real de `public/_headers`** (incluindo `font-src 'self'` e `style-src 'self'`), **0 erros 404** (incluindo `motion-lab`) e `wrangler deploy --dry-run` limpo.
+3. **Inspeção visual limpa em todas as capturas `ronda-2/`** (`0%` → `100%`, `reduced-motion`, `768px`, `390px`, todas as rotas): zero sobreposição de texto em SVG, zero clipping, zero vazio morto em secções `sticky`, contraste efetivo `>= 4.5:1` também em capítulos inativos, e legibilidade total a `390px`.
+4. **Pontuação final `>= 8,5 / 10`** em ambas as versões e cumprimento rigoroso dos orçamentos de `DECISIONS.md §5.4` (JS inicial gzip `<= 95 KB`, CSS total gzip `<= 18 KB`, fontes `latin` `.woff2` `<= 90 KB`, 0 pedidos externos).
