@@ -479,3 +479,115 @@ Total: **38 PNGs** + `qa-results.json`.
 
 - `node scripts/serve-compare.mjs` encerrado via `SIGTERM` + `wait $PID` após a suíte principal e após a captura de atualização (`compare-1440.png` e `percurso-1440-reduced-motion.png`).
 - Verificação final `ss -tlnp`: **`ALL_PORTS_4170_4174_FREE`** — todas as portas `4170`, `4171`, `4172`, `4173` e `4174` livres.
+
+---
+
+## Ronda 4
+
+**Data:** 2026-12-25  
+**Contexto:** Revalidação completa após Fase 6 (resolução dos 8 tickets `V1-R3-01..04` e `V2-R3-01..04`: `manualChunks`, preloads `.woff2`, JSON-LD `@graph`, metas sociais estendidas, tablet `768×1024` V2, `dbT`/390 V1 e suites Vitest de acessibilidade) + auditoria pré-Ronda 5 de alvos táteis `390×844`. Históricos `ronda-1/2/3/` preservados intactos.  
+**Scripts executados:** `qa-screenshots/qa_run.py --round ronda-4` e `qa-screenshots/qa_r4_extras.py`.
+
+---
+
+### 1. Resumo Executivo (Ronda 3 → Ronda 4)
+
+- **Code splitting (`manualChunks`) e Preloads LCP:** **100% conformes.** Chunk aplicacional `index-*.js` abaixo de `25 KB gz9` (**V1: `12,712 B` gz9**, **V2: `12,532 B` gz9**); soma inicial JS (`index + vendor-react + runtime`) abaixo de `95 KB gz9` (**V1: `93,118 B` gz9**, **V2: `92,933 B` gz9**); 2/2 preloads `.woff2` respondem HTTP `200` (`font/woff2`) com **`0` warnings *unused preload***.
+- **CSP estrita + JSON-LD `@graph`:** **`0` erros e `0` warnings** na consola em V1 e V2. JSON-LD válido (`@context: "https://schema.org"`, `@graph: ["Person", "WebSite"]`) + `og:image:type="image/png"`, `og:image:alt` e `twitter:image:alt`.
+- **Testes unitários:** **V1 `28/28`** (6 fich.), **V2 `31/31`** (6 fich.).
+- **Visual R3:** `v2/home-768.png` corrigido (sem corte nem vazio de ~550 px); `v1/home-1440-25.png` com laje `Base de Dados` e rótulos SQL a **`opacity: 1.0`**; `v1/home-390.png` com `"IPCA"` totalmente livre na dobra (`844px`).
+- **Auditoria pré-Ronda 5 (alvos táteis `390×844`):** identificados os elementos `< 44×44px` em V1 (11/11/10/8 por rota) e V2 (11/10/12/10 por rota) — detalhados na §5.
+
+---
+
+### 2. Builds, `manualChunks`, Vitest e `dist/` (`gzip -9`)
+
+| Projeto | `tsc` | `vitest` | `build` | HTML (raw / gz9) | `index-*.js` (raw / gz9) | `vendor-react-*.js` (raw / gz9) | `runtime` (raw / gz9) | Soma JS Inicial (raw / gz9) | Total `dist/` (raw / gz9) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **V1** | OK | **28/28** (6 fich.) | OK (743 ms) | 4,403 B / 1,287 B | **40,987 B / 12,712 B** | 255,233 B / 80,049 B | 590 B / 357 B | **296,810 B / 93,118 B** (`90.94 KiB`) | **509,571 B / 243,062 B** (21 fich.) |
+| **V2** | OK | **31/31** (6 fich.) | OK (643 ms) | 4,515 B / 1,301 B | **37,764 B / 12,532 B** | 255,080 B / 80,044 B | 590 B / 357 B | **293,434 B / 92,933 B** (`90.75 KiB`) | **498,177 B / 239,603 B** (23 fich.) |
+| **Motion Lab** | OK | n/a | OK | 672 B / 437 B | 246,185 B / 75,924 B | — | — | 246,185 B / 75,924 B (`74.14 KiB`) | **269,307 B / 81,429 B** (4 fich.) |
+
+- **CSS total (`dist/`, gz9):** V1 `40,589 B / 10,230 B` (entry `5,312 B`); V2 `45,148 B / 10,359 B` (entry `5,193 B`). **`data:font/`:** `0` em ambas.
+- **Fontes `.woff2` `latin`:** V1 `69,224 B` (3 fich.); V2 `68,792 B` (5 fich.).
+- **`wrangler deploy --dry-run` (`4.177.0`, sem deploy real/login):**
+  - **V1:** `exit 0`, `Read 22 files`, Upload `4.93 KiB / gzip: 1.72 KiB`, binding `env.ASSETS`.
+  - **V2:** `exit 0`, `Read 24 files`, Upload `5.00 KiB / gzip: 1.67 KiB`, binding `env.ASSETS`.
+
+---
+
+### 3. Preloads `.woff2`, JSON-LD `@graph`, Metas Sociais e CSP
+
+| Verificação | V1 (`4171`) | V2 (`4172`) |
+| :--- | :---: | :---: |
+| `<link rel="preload" as="font" type="font/woff2" crossorigin>` | 2/2 HTTP `200` (`font/woff2`): `bricolage-grotesque-latin-700` (`22,384 B`), `ibm-plex-sans-latin-400` (`22,588 B`) | 2/2 HTTP `200` (`font/woff2`): `hanken-grotesk-latin-400` (`13,460 B`), `syne-latin-800` (`13,684 B`) |
+| Warnings *unused preload* (espera 4,5 s) | **`0`** | **`0`** |
+| Consola sob CSP estrita (`public/_headers`) | **`0` erros, `0` warnings** | **`0` erros, `0` warnings** |
+| JSON-LD `@graph` válido | OK: `["Person", "WebSite"]`, 2 `sameAs` pessoais, 17 `knowsAbout`, `inLanguage: "pt-PT"` | OK: `["Person", "WebSite"]`, 2 `sameAs` pessoais, 20 `knowsAbout`, `inLanguage: "pt-PT"`, `isBasedOn` |
+| `og:image:type` / `og:image:alt` / `twitter:image:alt` | `image/png` / OK / OK | `image/png` / OK / OK |
+
+---
+
+### 4. Resultados Live Gerais e Verificações Visuais R3
+
+- **Consola / Runtime / Rede / Overflow (`1440/1280/768/390`):** `0` erros, `0` falhas HTTP, `0` externos, `0` links partidos, `0` overflow em V1, V2, Motion Lab (`4173`) e Compare (`4170`).
+- **Assets 404 / Reload SPA / Skip-link / Âncoras / Contraste:** todos os testes verdes; **0 falhas WCAG AA** (V1 mín. `6.25:1`; V2 mín. `6.06:1`); 1.º `Tab` foca skip-link (`#conteudo-principal`); `/competencias#back-end` faz scroll visível (`V1 scrollY: 949, top: 88`; `V2 scrollY: 223, top: 151`).
+- **`V2-R3-01` (`v2/home-768.png`):** **PASSOU** — o hero compacta perfeitamente em tablet retrato, revelando `"Percurso"`, `"Etapa 1/4"`, placa compacta e botões de etapa sem cortes nem vazio vertical.
+- **`V1-R3-03` (`v1/home-1440-25.png` e `v1/home-390.png`):** **PASSOU** — `dbPlateOpacityAt25` confirmou **`effOpacity: 1`** nos 6 nós `<text>` SVG de `Base de Dados` / `MySQL` / `MariaDB` / `PostgreSQL` já aos `19%` internos; `v1/home-390.png` exibe `"IPCA"` integralmente livre acima da dobra.
+- **`V2 reduced-motion`:** `prefersReduced: true`, `hasStaticLabel: true`.
+
+---
+
+### 5. Auditoria Pré-Ronda 5 — Alvos Táteis `< 44×44px` em `390×844`
+
+Medições reais via `getBoundingClientRect()` em contexto mobile (`390×844`, `is_mobile=True`, `has_touch=True`).
+
+#### V1 (`versions/v1`) — Contagem: `/` 11/20, `/competencias` 11/15, `/projetos` 10/16, `/contacto` 8/17
+
+- **`/` (11):**
+  - 4 botões de capítulo em `StickyChapterMorph`: `Planeamento` (`118.7×41.6px`), `Base de Dados` (`127.8×41.6px`), `Back-End` (`94.7×41.6px`), `Front-End` (`97.3×41.6px`) — aumentar `min-height: 44px`.
+  - 7 links do rodapé (`29.1px` alt; `Início` tem `38×29.1px`): `Início`, `Competências`, `Projetos`, `Contacto`, `geral@josefernandes.dev`, `Perfil no LinkedIn`, `Repositório no GitHub` — adicionar `min-height: 44px; min-width: 44px; display: inline-flex; align-items: center`.
+- **`/competencias` (11):**
+  - 4 âncoras de salto no `<header>` da página: `Base de Dados` (`127.8×40px`), `Front-End` (`97.3×40px`), `Back-End` (`94.7×40px`), `Extra` (`66.8×40px`).
+  - Os mesmos 7 links do rodapé (`29.1px` alt).
+- **`/projetos` (10):**
+  - 3 botões de largura na oficina: `390px`, `768px`, `1280px` (`101.1×40px`).
+  - Os mesmos 7 links do rodapé (`29.1px` alt).
+- **`/contacto` (8):**
+  - Link `geral@josefernandes.dev` (`300×28.5px`).
+  - Os mesmos 7 links do rodapé (`29.1px` alt).
+
+#### V2 (`versions/v2`) — Contagem: `/` 11/18, `/competencias` 10/10, `/projetos` 12/12, `/contacto` 10/13
+
+- **Comuns em todas as 4 rotas (5):**
+  - Cabeçalho móvel: link `José Fernandes` (`112.1×26.4px`), botão `Menu` (`68.2×40.2px`).
+  - Rodapé: `geral@josefernandes.dev` (`159.9×24.1px`), `LinkedIn` (`52.4×24.1px`), `GitHub` (`44.1×24.1px`).
+- **`/` (+6):**
+  - 4 botões de etapa em `StickyChapterMorph`: `2019–2020`, `2021`, `2022`, `2023+` (`39.5px` alt).
+  - Link `Ver todas as competências` (`183.5×28.1px`) e `geral@josefernandes.dev` (`182.4×22px`).
+- **`/competencias` (+5):**
+  - 5 botões de filtro: `Todas`, `Base de Dados`, `Front-End`, `Back-End`, `Extra` (`42.8px` alt).
+- **`/projetos` (+7):**
+  - Link `Abrir repositório no GitHub` (`186×27.7px`).
+  - 6 botões do laboratório (`36.2px` alt): `Base de Dados`, `Back-End`, `Front-End`, `390px`, `768px`, `1280px`.
+- **`/contacto` (+5):**
+  - `geral@josefernandes.dev` (`302.8×29px`), `Copiar endereço` (`138×41.7px`), `Abrir cliente de email` (`168.6×41.7px`), `linkedin.com/in/josé-pedro-fernandes` (`272.3×22px`), `github.com/JoseFernandes15/Portfolio` (`283.5×22px`).
+
+---
+
+### 6. Lista de Ficheiros em `qa-screenshots/ronda-4/`
+
+Total: **37 PNGs** + `qa-results.json` + `qa-r4-extras.json`.
+
+- **Compare (`4170`):** `compare-1440.png`
+- **Motion Lab (`4173`):** `motion-lab/home-1440.png`, `motion-lab/home-390.png`
+- **V1 (`4171` — 17 PNGs):** `home-1440-00/25/50/75/100.png`, `home-1280.png`, `home-768.png`, `home-390.png`, `home-1440-reduced-motion.png`, `competencias-1440/390.png`, `projetos-1440/390.png`, `contacto-1440/390.png`, `notfound-1440/390.png`.
+- **V2 (`4172` — 17 PNGs):** mesmo conjunto completo de 17 PNGs.
+- **Dados brutos:** `qa-results.json`, `qa-r4-extras.json`.
+
+---
+
+### 7. Encerramento do Servidor e Estado das Portas
+
+- `node scripts/serve-compare.mjs` encerrado via `SIGTERM` + `wait $PID` após a suíte R4 e após a atualização de `compare-1440.png`.
+- Verificação final `ss -tlnp`: **`ALL_PORTS_4170_4174_FREE`** — portas `4170`, `4171`, `4172`, `4173` e `4174` livres.

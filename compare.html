@@ -354,7 +354,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Comparador · Portfólio José Fernandes</h1>
-        <span id="qa-badge" class="badge badge-ok">QA Ronda 3 · 0 erros · 0 falhas AA</span>
+        <span id="qa-badge" class="badge badge-ok">QA Ronda 4 · 0 erros · ≤93 KB gz9</span>
       </div>
 
       <div class="controls">
@@ -406,10 +406,11 @@
 
       <section class="summary">
         <article class="card">
-          <h2>Resumo Técnico e Dimensões de Bundle (Ronda 3)</h2>
+          <h2>Resumo Técnico e Dimensões de Bundle (Ronda 4)</h2>
           <p>
-            Medições exatas em <code>dist/</code> após Ciclo de Refação 2 (<code>gzip -9</code>).
-            Subconjuntos <code>latin</code> <code>.woff2</code> locais (<code>0</code> <code>data:font/</code> inline no CSS), <code>og-image.png</code> 1200×630 (≤ 61 KB) e <code>sitemap.xml</code> incluídos.
+            Medições exatas em <code>dist/</code> após Fase 6 — code splitting <code>manualChunks</code> (<code>gzip -9</code>):
+            V1 <code>index</code> <strong>12,712 B</strong> + <code>vendor-react</code> <strong>80,049 B</strong> + <code>runtime</code> 357 B = <strong>93,118 B gz9</strong> (≤ 95 KB);
+            V2 <code>index</code> <strong>12,532 B</strong> + <code>vendor-react</code> <strong>80,044 B</strong> + <code>runtime</code> 357 B = <strong>92,933 B gz9</strong> (≤ 95 KB).
           </p>
           <div class="table-wrap">
             <table>
@@ -420,7 +421,7 @@
                   <th>vitest</th>
                   <th>build</th>
                   <th>HTML (raw / gz9)</th>
-                  <th>JS Total (raw / gz9)</th>
+                  <th>JS Inicial (app / total gz9)</th>
                   <th>CSS Total (raw / gz9)</th>
                   <th>Fontes <code>.woff2</code> (raw)</th>
                   <th>Total dist/ (raw / gz9)</th>
@@ -430,24 +431,24 @@
                 <tr>
                   <td><strong>V1 — Editorial Claro</strong> (:4171)</td>
                   <td><span class="badge badge-ok">OK</span></td>
-                  <td><span class="badge badge-ok">23/23</span></td>
+                  <td><span class="badge badge-ok">28/28</span></td>
                   <td><span class="badge badge-ok">OK</span></td>
-                  <td class="num">2,800 B / 930 B</td>
-                  <td class="num">333,194 B / 103,783 B</td>
-                  <td class="num">40,591 B / 10,231 B</td>
+                  <td class="num">4,403 B / 1,287 B</td>
+                  <td class="num">12,712 B / 93,118 B</td>
+                  <td class="num">40,589 B / 10,230 B</td>
                   <td class="num">69,224 B (3 fich.)</td>
-                  <td class="num">507,547 B / 241,836 B</td>
+                  <td class="num">509,571 B / 243,062 B</td>
                 </tr>
                 <tr>
                   <td><strong>V2 — Dark Tecnológico</strong> (:4172)</td>
                   <td><span class="badge badge-ok">OK</span></td>
-                  <td><span class="badge badge-ok">27/27</span></td>
+                  <td><span class="badge badge-ok">31/31</span></td>
                   <td><span class="badge badge-ok">OK</span></td>
-                  <td class="num">2,802 B / 903 B</td>
-                  <td class="num">317,015 B / 100,047 B</td>
-                  <td class="num">44,988 B / 10,322 B</td>
+                  <td class="num">4,515 B / 1,301 B</td>
+                  <td class="num">12,532 B / 92,933 B</td>
+                  <td class="num">45,148 B / 10,359 B</td>
                   <td class="num">68,792 B (5 fich.)</td>
-                  <td class="num">495,829 B / 238,264 B</td>
+                  <td class="num">498,177 B / 239,603 B</td>
                 </tr>
                 <tr>
                   <td><strong>Motion Lab</strong> (:4173)</td>
@@ -455,7 +456,7 @@
                   <td><span class="badge">n/a</span></td>
                   <td><span class="badge badge-ok">OK</span></td>
                   <td class="num">672 B / 437 B</td>
-                  <td class="num">246,185 B / 75,924 B</td>
+                  <td class="num">75,924 B / 75,924 B</td>
                   <td class="num">22,144 B / 4,841 B</td>
                   <td class="num">0 B</td>
                   <td class="num">269,307 B / 81,429 B</td>
@@ -464,45 +465,45 @@
             </table>
           </div>
           <p id="qa-summary-note" style="margin-top: 10px; margin-bottom: 0;">
-            Estado QA Ronda 3 (ver <code>QA_REPORT.md</code>): <code>tsc</code>/<code>vitest</code> (V1 23/23, V2 27/27)/<code>build</code>/<code>wrangler --dry-run</code> OK;
-            <strong>0 erros CSP</strong>, <strong>0 erros de consola</strong> em V1, V2, Motion Lab e Compare, <strong>0 falhas WCAG AA</strong> em todas as 5 rotas (incluindo blocos <code>ScrollDrivenCssBand</code> fora da dobra a <code>scrollY = 0</code>),
-            0 overflow em 4 viewports, <code>og-image.png</code> 1200×630 (≤ 61 KB) limpos em V1/V2, badge <code>Estático</code> restaurado em V2 (<code>reduced-motion</code>) e <code>Etapa 1/4</code> em compacto (V1/V2).
+            Estado QA Ronda 4 (ver <code>QA_REPORT.md</code>): <code>tsc</code>/<code>vitest</code> (V1 28/28, V2 31/31)/<code>build</code>/<code>wrangler --dry-run</code> OK;
+            <strong>0 erros/warnings CSP</strong> com JSON-LD <code>@graph</code>, preloads <code>.woff2</code> HTTP 200 (0 warnings <em>unused preload</em>), <strong>0 falhas WCAG AA</strong>,
+            0 overflow em 4 viewports, <code>v2/home-768.png</code> corrigido, <code>dbPlateOpacityAt25 = 1</code> em V1 e auditoria de alvos táteis <code>390px</code> registada para a Ronda 5.
           </p>
         </article>
 
         <article class="card">
-          <h2>Pré-visualização Rápida de Capturas (Ronda 3)</h2>
+          <h2>Pré-visualização Rápida de Capturas (Ronda 4)</h2>
           <p>
-            Servidas em modo só-leitura a partir de <code>/qa-screenshots/ronda-3/</code> (protegido contra path traversal).
-            Os históricos anteriores permanecem intactos em <code>ronda-1/</code> e <code>ronda-2/</code>.
+            Servidas em modo só-leitura a partir de <code>/qa-screenshots/ronda-4/</code> (protegido contra path traversal).
+            Os históricos anteriores permanecem intactos em <code>ronda-1/</code>, <code>ronda-2/</code> e <code>ronda-3/</code>.
           </p>
           <div class="shots-grid">
-            <a class="shot-link" href="/qa-screenshots/ronda-3/v1/home-1440-00.png" target="_blank" rel="noopener noreferrer">
-              <img src="/qa-screenshots/ronda-3/v1/home-1440-00.png" alt="V1 Home 1440px (topo)" loading="lazy" />
+            <a class="shot-link" href="/qa-screenshots/ronda-4/v1/home-1440-00.png" target="_blank" rel="noopener noreferrer">
+              <img src="/qa-screenshots/ronda-4/v1/home-1440-00.png" alt="V1 Home 1440px (topo)" loading="lazy" />
               <span>v1/home-1440-00.png</span>
             </a>
-            <a class="shot-link" href="/qa-screenshots/ronda-3/v2/home-1440-00.png" target="_blank" rel="noopener noreferrer">
-              <img src="/qa-screenshots/ronda-3/v2/home-1440-00.png" alt="V2 Home 1440px (topo)" loading="lazy" />
+            <a class="shot-link" href="/qa-screenshots/ronda-4/v2/home-1440-00.png" target="_blank" rel="noopener noreferrer">
+              <img src="/qa-screenshots/ronda-4/v2/home-1440-00.png" alt="V2 Home 1440px (topo)" loading="lazy" />
               <span>v2/home-1440-00.png</span>
             </a>
-            <a class="shot-link" href="/qa-screenshots/ronda-3/v1/home-390.png" target="_blank" rel="noopener noreferrer">
-              <img src="/qa-screenshots/ronda-3/v1/home-390.png" alt="V1 Home 390px" loading="lazy" />
-              <span>v1/home-390.png</span>
+            <a class="shot-link" href="/qa-screenshots/ronda-4/v2/home-768.png" target="_blank" rel="noopener noreferrer">
+              <img src="/qa-screenshots/ronda-4/v2/home-768.png" alt="V2 Home 768px tablet" loading="lazy" />
+              <span>v2/home-768.png</span>
             </a>
-            <a class="shot-link" href="/qa-screenshots/ronda-3/v2/home-1440-reduced-motion.png" target="_blank" rel="noopener noreferrer">
-              <img src="/qa-screenshots/ronda-3/v2/home-1440-reduced-motion.png" alt="V2 Reduced Motion 1440px" loading="lazy" />
-              <span>v2/home-1440-reduced-motion.png</span>
-            </a>
-            <a class="shot-link" href="/qa-screenshots/ronda-3/v1/competencias-390.png" target="_blank" rel="noopener noreferrer">
-              <img src="/qa-screenshots/ronda-3/v1/competencias-390.png" alt="V1 Competências 390px" loading="lazy" />
-              <span>v1/competencias-390.png</span>
-            </a>
-            <a class="shot-link" href="/qa-screenshots/ronda-3/v1/home-1440-25.png" target="_blank" rel="noopener noreferrer">
-              <img src="/qa-screenshots/ronda-3/v1/home-1440-25.png" alt="V1 Home 1440px (25%)" loading="lazy" />
+            <a class="shot-link" href="/qa-screenshots/ronda-4/v1/home-1440-25.png" target="_blank" rel="noopener noreferrer">
+              <img src="/qa-screenshots/ronda-4/v1/home-1440-25.png" alt="V1 Home 1440px (25%)" loading="lazy" />
               <span>v1/home-1440-25.png</span>
             </a>
-            <a class="shot-link" href="/qa-screenshots/ronda-3/motion-lab/home-1440.png" target="_blank" rel="noopener noreferrer">
-              <img src="/qa-screenshots/ronda-3/motion-lab/home-1440.png" alt="Motion Lab 1440px" loading="lazy" />
+            <a class="shot-link" href="/qa-screenshots/ronda-4/v1/home-390.png" target="_blank" rel="noopener noreferrer">
+              <img src="/qa-screenshots/ronda-4/v1/home-390.png" alt="V1 Home 390px" loading="lazy" />
+              <span>v1/home-390.png</span>
+            </a>
+            <a class="shot-link" href="/qa-screenshots/ronda-4/v2/home-390.png" target="_blank" rel="noopener noreferrer">
+              <img src="/qa-screenshots/ronda-4/v2/home-390.png" alt="V2 Home 390px" loading="lazy" />
+              <span>v2/home-390.png</span>
+            </a>
+            <a class="shot-link" href="/qa-screenshots/ronda-4/motion-lab/home-1440.png" target="_blank" rel="noopener noreferrer">
+              <img src="/qa-screenshots/ronda-4/motion-lab/home-1440.png" alt="Motion Lab 1440px" loading="lazy" />
               <span>motion-lab/home-1440.png</span>
             </a>
           </div>
