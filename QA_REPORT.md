@@ -591,3 +591,92 @@ Total: **37 PNGs** + `qa-results.json` + `qa-r4-extras.json`.
 
 - `node scripts/serve-compare.mjs` encerrado via `SIGTERM` + `wait $PID` após a suíte R4 e após a atualização de `compare-1440.png`.
 - Verificação final `ss -tlnp`: **`ALL_PORTS_4170_4174_FREE`** — portas `4170`, `4171`, `4172`, `4173` e `4174` livres.
+
+---
+
+## Ronda 5
+
+**Data:** 2026-12-25  
+**Contexto:** Verificação final pré-congelamento de **V1** e **V2** após o polimento final dos 6 tickets `V1-R4-01..03` e `V2-R4-01..03` (alvos táteis `>= 44×44px` em `390×844`, transições discretas `160ms` entre rotas com `prefers-reduced-motion: reduce`, páginas 404, `v2/home-390.png` e foco automático em `/contacto`). Históricos `ronda-1/2/3/4/` preservados intactos.  
+**Scripts executados:** `qa-screenshots/qa_run.py --round ronda-5` e `qa-screenshots/qa_r5_extras.py`.
+
+---
+
+### 1. Resumo Executivo (Ronda 4 → Ronda 5)
+
+- **Estado geral:** **V1 e V2 tecnicamente prontas para congelamento.** `tsc --noEmit`, `vitest` (**V1: 29/29**, **V2: 32/32**), `vite build` e `wrangler deploy --dry-run` verdes.
+- **Alvos táteis `390×844` (`>= 44×44px`):**
+  - **V1:** **`68/68` (`0` abaixo de `44×44px`)** em `/`, `/competencias`, `/projetos` e `/contacto` (R4: `11/11/10/8` abaixo de `44px`).
+  - **V2:** **`52/53`** — **`0` controlos dedicados abaixo de `44×44px`** em `/competencias` (`10/10`), `/projetos` (`12/12`), `/contacto` (`13/13`) e barra/rodapé/etapas de `/` (R4: `11/10/12/10` abaixo de `44px`). O único item `< 44px` em `/` é o link inline de email em prosa (`geral@josefernandes.dev`, `182.4×22px`), exceção natural de texto corrido (WCAG 2.5.8).
+- **Transições entre rotas (`160ms`) & `prefers-reduced-motion`:** `.v1-route-stage` (`v1-route-enter`, `0.16s`) e `.v2-route-stage` (`v2-route-enter`, `0.16s`) confirmadas; sob `reduced_motion="reduce"`, ambas passam para **`animationName: "none"`, `animationDuration: "0s"`**.
+- **Páginas 404 (`V1` e `V2`):** preenchimento vertical `flex: 1` confirmado (`V1: 537/537px`, `V2: 791/791px`) e atalho **`"Ver competências"`** presente em ambas.
+- **Foco automático `/contacto`:** submissão vazia foca `input[name="email"]`; email válido + mensagem curta (`"Curta"`) foca `textarea[name="mensagem"]` em V1 e V2.
+- **Visual `v2/home-390.png`:** corrigido — `"Percurso"` e o subtítulo respiram sem os 3 px de corte inferior observados na Ronda 4.
+- **Zero regressões:** `0` erros/warnings CSP, `0` warnings *unused preload*, `0` `data:font/`, `0` `console.error`/`pageerror`/falhas HTTP, `0` falhas WCAG AA (V1 mín. `6.25:1`, V2 mín. `6.06:1`), `0` overflow em `1440/1280/768/390`.
+
+---
+
+### 2. Builds, `manualChunks`, Vitest e `dist/` (`gzip -9`)
+
+| Projeto | `tsc` | `vitest` | `build` | HTML (raw / gz9) | `index-*.js` (raw / gz9) | `vendor-react-*.js` (raw / gz9) | `runtime` (raw / gz9) | Soma JS Inicial (raw / gz9) | CSS Total (raw / gz9) | Total `dist/` (raw / gz9) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **V1** | OK | **29/29** (6 fich.) | OK (765 ms) | 4,403 B / 1,289 B | **41,061 B / 12,732 B** | 255,233 B / 80,049 B | 590 B / 357 B | **296,884 B / 93,138 B** (`90.96 KiB`) | 41,306 B / 10,365 B (entry `5,403 B`) | **510,467 B / 243,258 B** (21 fich.) |
+| **V2** | OK | **32/32** (6 fich.) | OK (646 ms) | 4,515 B / 1,301 B | **37,838 B / 12,546 B** | 255,080 B / 80,044 B | 590 B / 357 B | **293,508 B / 92,947 B** (`90.77 KiB`) | 45,985 B / 10,564 B (entry `5,293 B`) | **499,281 B / 239,884 B** (23 fich.) |
+| **Motion Lab** | OK | n/a | OK | 672 B / 437 B | 246,185 B / 75,924 B | — | — | 246,185 B / 75,924 B (`74.14 KiB`) | 22,144 B / 4,841 B | **269,307 B / 81,429 B** (4 fich.) |
+
+- **Fontes `.woff2` `latin`:** V1 `69,224 B` (3 fich., `0 data:font/`); V2 `68,792 B` (5 fich., `0 data:font/`).
+- **`wrangler deploy --dry-run` (`4.177.0`, sem deploy real/login):**
+  - **V1:** `exit 0`, `Read 22 files`, Upload `4.93 KiB / gzip: 1.72 KiB`, binding `env.ASSETS`.
+  - **V2:** `exit 0`, `Read 24 files`, Upload `5.00 KiB / gzip: 1.67 KiB`, binding `env.ASSETS`.
+
+---
+
+### 3. Verificações Específicas Ronda 5 (`V1-R4-01..03`, `V2-R4-01..03`)
+
+| Verificação | V1 (`4171`) | V2 (`4172`) |
+| :--- | :---: | :---: |
+| **Alvos táteis `390×844` — `/`** | **`20/20` ≥ 44×44px** (`0` falhas) | `17/18` ≥ 44×44px (1 link inline prosa: `geral@josefernandes.dev` `182.4×22px`) |
+| **Alvos táteis `390×844` — `/competencias`** | **`15/15` ≥ 44×44px** (`0` falhas) | **`10/10` ≥ 44×44px** (`0` falhas) |
+| **Alvos táteis `390×844` — `/projetos`** | **`16/16` ≥ 44×44px** (`0` falhas) | **`12/12` ≥ 44×44px** (`0` falhas) |
+| **Alvos táteis `390×844` — `/contacto`** | **`17/17` ≥ 44×44px** (`0` falhas) | **`13/13` ≥ 44×44px** (`0` falhas) |
+| **Transição rota (normal)** | `.v1-route-stage` → `v1-route-enter`, `0.16s` | `.v2-route-stage` → `v2-route-enter`, `0.16s` |
+| **Transição rota (`reduced-motion`)** | `animationName: "none"`, `0s` | `animationName: "none"`, `0s` |
+| **404 (`flex: 1` + atalho `"Ver competências"`)** | `main=537px`, `section=537px`, `flex`, link OK | `main=791px`, `section=791px`, `flex`, link OK |
+| **Foco automático `/contacto` (vazio)** | `input[name="email"]` | `input[name="email"]` |
+| **Foco automático `/contacto` (msg curta)** | `textarea[name="mensagem"]` | `textarea[name="mensagem"]` |
+| **Preloads `.woff2` / warnings** | 2/2 HTTP `200` / `0` warnings | 2/2 HTTP `200` / `0` warnings |
+| **CSP estrita (erros + warnings)** | `0` / `0` | `0` / `0` |
+| **Contraste WCAG AA (5 rotas)** | `0` falhas (mín. `6.25:1`) | `0` falhas (mín. `6.06:1`) |
+| **Consola / runtime / rede / overflow** | `0` / `0` / `0` / `0` | `0` / `0` / `0` / `0` |
+| **Assets `.js`/`.png` 404 / Reload SPA** | HTTP `404` / `200` | HTTP `404` / `200` |
+| **`reduced-motion` badge `Estático`** | `prefersReduced: true` | `prefersReduced: true`, `hasStaticLabel: true` |
+
+- **Motion Lab (`4173`) e Compare (`4170`):** `0` erros de consola, `0` falhas de rede, `0` overflow.
+
+---
+
+### 4. Inspeção Visual Ronda 5
+
+- `qa-screenshots/ronda-5/v2/home-390.png`: hero e entrada de `"Percurso"` limpos em `390×844`, sem os 3 px de texto cortado na margem inferior.
+- `qa-screenshots/ronda-5/v1/notfound-1440.png` e `v2/notfound-1440.png`: preenchimento vertical completo entre cabeçalho e rodapé; V2 exibe os 3 atalhos (`"Voltar ao início"`, `"Ver competências"`, `"Ir para contacto"`).
+- `qa-screenshots/ronda-5/v1/contacto-390.png` e `v2/contacto-390.png`: espaçamento confortável de toque em todos os botões, links de perfil e rodapé, mantendo zero overflow horizontal.
+- `qa-screenshots/ronda-5/v1/home-1440-00.png`: dobra desktop equilibrada, diagrama axonométrico nítido e ficha técnica numa só linha.
+
+---
+
+### 5. Lista de Ficheiros em `qa-screenshots/ronda-5/`
+
+Total: **37 PNGs** + `qa-results.json` + `qa-r5-extras.json`.
+
+- **Compare (`4170`):** `compare-1440.png`
+- **Motion Lab (`4173`):** `motion-lab/home-1440.png`, `motion-lab/home-390.png`
+- **V1 (`4171` — 17 PNGs):** `home-1440-00/25/50/75/100.png`, `home-1280.png`, `home-768.png`, `home-390.png`, `home-1440-reduced-motion.png`, `competencias-1440/390.png`, `projetos-1440/390.png`, `contacto-1440/390.png`, `notfound-1440/390.png`.
+- **V2 (`4172` — 17 PNGs):** mesmo conjunto completo de 17 PNGs.
+- **Dados brutos:** `qa-results.json`, `qa-r5-extras.json`.
+
+---
+
+### 6. Encerramento do Servidor e Estado das Portas
+
+- `node scripts/serve-compare.mjs` encerrado via `SIGTERM` + `wait $PID` após a suíte R5 e após a atualização de `compare-1440.png`.
+- Verificação final `ss -tlnp`: **`ALL_PORTS_4170_4174_FREE`** — portas `4170`, `4171`, `4172`, `4173` e `4174` livres.
