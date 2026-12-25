@@ -824,3 +824,115 @@ Ambas as versões já cumprem a barra global de `>= 9,0 / 10` na média (V1: **9
 - **Estado de `versions/v1/` («Planta & Cantaria»):** **APROVADA E CONGELADA** (`9,35 / 10`, todos os 6 critérios `>= 9,2`, `0` tickets em aberto, `29/29` Vitest, `510,467 B / 243,258 B gz9`, `wrangler deploy --dry-run` verde).
 - **Estado de `versions/v2/` («Estúdio de Precisão Abissal»):** **APROVADA E CONGELADA** (`9,40 / 10`, todos os 6 critérios `>= 9,3`, `0` tickets em aberto, `32/32` Vitest, `499,281 B / 239,884 B gz9`, `wrangler deploy --dry-run` verde).
 - **Histórico total de rigor:** **49 / 49 tickets abertos e fechados** nas Rondas 1–5 (`V1: 23`, `V2: 22`, `Motion Lab: 4`), sem qualquer regressão ou bloqueador pendente.
+
+---
+
+## Ronda 6 — Avaliação V3 («Monografia Penha & Pinho») (`2026-12-25`)
+
+> **Âmbito:** Auditoria Gatekeeper dedicada à **V3 (`versions/v3/` — porta `4174`)**, contrastando-a diretamente com **V1 (`9,35/10`, CONGELADA)** e **V2 (`9,40/10`, CONGELADA)**, além da revisão de consistência dos novos módulos `#6` e `#7` em `motion-lab/`.  
+> **Fontes inspecionadas:** `DESIGN_V3.md`, `QA_REPORT.md` (`## Ronda 6`), código-fonte em `versions/v3/` e `motion-lab/src/motion/`, `versions/v3/public/og-image.png`, `qa-screenshots/ronda-6/compare-1440.png`, `qa-screenshots/ronda-6/motion-lab/home-1440.png` e todas as capturas em `qa-screenshots/ronda-6/v3/`.
+
+**Veredito V3 — Ronda 6:** **RETIDA PARA REFAÇÃO CIRÚRGICA (Ronda 7)** — Média **`8,47 / 10`** (7 tickets abertos: `6` para `@builder-v3` + `1` para `@motion-lab`; **0 Crítica**, **3 Alta**, **3 Média**, **1 Baixa**).
+
+A V3 arranca num patamar técnico muito superior ao Dia 1 de V1/V2 porque incorporou de raiz todas as lições das Rondas 1–5: identidade duotone verdadeiramente inédita («Monografia Penha & Pinho», `#10261F` / `#EDF1EC` / `#8C1D40` / `Bitter` + `Instrument Sans` / Dock inferior sólido), **`0` erros CSP**, **`0` falhas WCAG AA** (`213` amostras, mín. `6,25:1`), **`65/65` alvos táteis `>= 44×44px`** em `390×844`, **`88,98 KiB` JS inicial** (`vendor-react` + `index` `10,49 KiB`), `2/2` preloads `.woff2`, `34/34` Vitest e `wrangler --dry-run` verde. Contudo, a inspeção visual direta detetou defeitos concretos em `#7 SplitDepthCurtain` (puxador `[|]` a obstruir `"Lógica Back-End"`, hexadecimais expostos na UI pública, SVG ilegível a `390px`), desalinhamento do hero em `768px`, sobreposição do Dock na dobra inicial, recorte do cartão `2023+` em `#6`, quebra `Front-\nEnd` em `390px` e uma gralha gramatical em `PAP — Casual Design`.
+
+---
+
+### 1. Pontuação Rigorosa V3 (Ronda 6) vs. V1 & V2 Congeladas (Escala 0–10)
+
+| # | Critério de Avaliação | V1 *(Congelada R5)* | V2 *(Congelada R5)* | **V3 (Ronda 6)** | Diagnóstico V3 |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| 1 | **Originalidade e anti-cliché** | 9,2 | 9,4 | **9,0** | Identidade duotone e Dock inferior genuinamente opostos a V1 e V2, zero clichés proibidos; ligeiramente travada pelos hex `#10261F`/`#EDF1EC` expostos em `#7`. |
+| 2 | **Tipografia e hierarquia** | 9,3 | 9,4 | **8,2** | `Bitter` + `Instrument Sans` nítidos (27/27 glifos PT-PT), mas `v3/competencias-390.png` quebra `Front-\nEnd`/`Back-\nEnd`, `v3/projetos-390.png` encolhe `#7` para ~5 px ilegíveis e `v3/home-768.png` indenta `.heroPine` ~170 px à direita. |
+| 3 | **Coreografia de scroll e impacto visual** | 9,2 | 9,3 | **7,8** | `#6` e `#7` têm forte personalidade, mas: `[|]` tapa o `"B"` de `"Lógica Back-End"`, `2023+` fica recortado à direita em `home-1440-50.png`, Dock cobre texto na dobra inicial (`1440/768/390`), e 404 encosta à esquerda. |
+| 4 | **Consistência entre rotas e micro-interações** | 9,4 | 9,4 | **8,7** | Transição `.v3-route-enter` (`160ms`/`0s`), Dock com `92px` de reserva no rodapé, foco no 1.º campo inválido em `/contacto` e `#back-end` lazy OK; faltam contador `.trim()`, placeholders e alinhamento `768px`. |
+| 5 | **Mobile, acessibilidade e higiene React** | 9,5 | 9,4 | **8,8** | Excecional no Dia 1 (`65/65` alvos `>= 44×44px`, `0` CSP, `0` AA, `0` overflow, `34/34` Vitest, `88,98 KiB` JS inicial); travada pela ilegibilidade mobile do SVG `#7` (`projetos-390.png`) e Dock sobre diagrama em `home-390.png`. |
+| 6 | **Copy PT-PT, fidelidade e Cloudflare Workers** | 9,5 | 9,5 | **8,3** | Worker + `wrangler --dry-run` + `sitemap.xml` + JSON-LD `@graph` verdes; penalizada pela gralha `"acordo com a empresa..."` em `PAP`, `"APIs RESTful"` na elevação genérica (`HeroElevationSvg`/`og-image.png`), `"Laravel Blade"` sem parênteses, repetição de `"sem recorrer a iframes"` e `$schema` órfão. |
+| — | **Média Global** | **9,35** | **9,40** | **8,47** | **V3 retida para Refação (Ronda 7)** — meta `>= 9,0 / 10` em todos os 6 critérios. |
+
+---
+
+### 2. Tickets Abertos — V3 (`@builder-v3`) e Motion Lab (`@motion-lab`) — 7 Tickets
+
+#### 2.1 Tickets V3 (`@builder-v3`) — 6 Tickets
+
+##### `V3-R6-01` — `#7 SplitDepthCurtain`: puxador `[|]` obstrui `"Lógica Back-End"`, códigos hex expostos na UI pública e SVG ilegível em `390px`
+- **Severidade:** Alta (Visual & Acessibilidade Mobile)
+- **Responsável:** `@builder-v3`
+- **Ficheiro(s) exatos:** `versions/v3/src/motion/SplitDepthCurtain.tsx` (linhas 45–91, 202–213), `versions/v3/src/motion/SplitDepthCurtain.css` (linhas 100–227)
+- **Problema observado:**
+  1. Em `qa-screenshots/ronda-6/v3/home-1440-75.png`, `v3/projetos-1440.png` e `v3/projetos-390.png`, `.sdc-seam-handle` (`top: 50%`) assenta diretamente sobre a letra `"B"` de `"Lógica Back-End"`, obstruindo o texto central.
+  2. As linhas `87–88` exibem `"Negativo Pinho (#10261F)"` e `"Positivo Pedra-Sabão (#EDF1EC)"` — códigos hexadecimais de implementação não devem figurar na interface pública do portfólio; a linha `48` escreve `"Laravel Blade"` sem parênteses (divergindo de `"Laravel (Blade)"` em `CONTENT.md`).
+  3. Em `v3/projetos-390.png` (`<= 640px`), escalar o SVG horizontal `880×340` para ~330 px reduz o texto das 3 caixas para ~5 px praticamente ilegíveis.
+- **Critério mensurável de aceitação:**
+  - Mover `.sdc-seam-handle` para uma zona livre de texto (ex.: `top: 12%` ou `top: 86%` sobre a moldura tracejada superior/inferior) garantindo zero colisão com texto aos `25%`, `50%` e `75%`.
+  - Substituir os rótulos com hexadecimais por legendas editoriais limpas (ex.: `"Estrutura e Servidor"` / `"Interface e Leitura"`) e padronizar `"Laravel (Blade)"`.
+  - Em `<= 640px`, renderizar uma variante SVG vertical empilhada (`viewBox="0 0 340 420"`) com texto efetivo `>= 12px` perfeitamente legível em `ronda-7/v3/projetos-390.png`.
+
+##### `V3-R6-02` — Gralha PT-PT em `PAP — Casual Design`, atribuição factual de `"APIs RESTful"` (`HeroElevationSvg` + `og-image.png`) e repetição em `/projetos`
+- **Severidade:** Alta (Copy PT-PT & Fidelidade Factual)
+- **Responsável:** `@builder-v3`
+- **Ficheiro(s) exatos:** `versions/v3/src/data/portfolio.ts` (linhas 167–175), `versions/v3/src/components/HeroElevationSvg.tsx` (linhas 34, 46), `versions/v3/public/og-image.png`, `versions/v3/src/pages/ProjectsPage.tsx` (linhas 27, 108–112)
+- **Problema observado:**
+  1. Em `portfolio.ts:173` (`v3/projetos-1440.png`), lê-se `"No âmbito da Prova de Aptidão Profissional, acordo com a empresa Casual Design para desenvolver..."` (gralha: falta `"em "` e verbo conjugado).
+  2. `HeroElevationSvg.tsx:46` e `versions/v3/public/og-image.png` incluem `"APIs RESTful"` dentro do estrato genérico `Lógica Back-End` (em `CONTENT.md`, `APIs RESTful` aparece documentado especificamente no estágio de 2022) e usam `"Laravel Blade"` sem parênteses.
+  3. `ProjectsPage.tsx:27, 110–111` repete `"sem recorrer a iframes"` em duas frases consecutivas visíveis em `v3/projetos-1440.png`.
+- **Critério mensurável de aceitação:**
+  - Corrigir `portfolio.ts:173` para: `"No âmbito da Prova de Aptidão Profissional, em acordo com a empresa Casual Design, desenvolvi uma página web com informações da empresa e uma aplicação web de gestão interna."`
+  - Em `HeroElevationSvg.tsx` e `versions/v3/public/og-image.png`, restringir `Lógica Back-End` a `"PHP, Laravel, Node.js, ExpressJS, Jest"` (mantendo `APIs RESTful` na nota de estágio 2022) e padronizar `"Laravel (Blade)"`; regenerar `og-image.png` (`1200×630`, `<= 120 KB`) e validar visualmente com `view_file`.
+  - Eliminar a duplicação de `"sem recorrer a iframes"` em `ProjectsPage.tsx:27`.
+
+##### `V3-R6-03` — Desalinhamento de `.heroPine` em tablet `768px` e sobreposição do Dock fixo na dobra inicial (`1440/768/390`)
+- **Severidade:** Alta (Layout Responsivo & Dobra Inicial)
+- **Responsável:** `@builder-v3`
+- **Ficheiro(s) exatos:** `versions/v3/src/pages/HomePage.module.css` (linhas 7–28, 112–125 e media queries)
+- **Problema observado:**
+  1. Em `HomePage.module.css:19`, `.heroPine` define `justify-content: flex-end;` fora da media query desktop (`>= 960px`), deslocando todo o conteúdo do painel escuro ~170 px para a direita em `qa-screenshots/ronda-6/v3/home-768.png` enquanto o topo e `.heroStone` alinham à esquerda.
+  2. Em `v3/home-1440-00.png` e `v3/home-768.png`, o Dock fixo inferior sobrepõe diretamente o texto de `"Percurso"` na borda inferior; em `v3/home-390.png`, o Dock sobrepõe a linha `"MySQL, MariaDB, PostgreSQL"` do `HeroElevationSvg`.
+- **Critério mensurável de aceitação:**
+  - Alterar `.heroPine` para `justify-content: flex-start;` por omissão e aplicar `justify-content: flex-end;` exclusivamente em `@media (min-width: 960px)` (alinhamento rigoroso à margem esquerda em `home-768.png`).
+  - Em `@media (min-width: 960px)`, ajustar `.hero { min-height: calc(100svh - 3.5rem); padding-bottom: 4.5rem; }` (ou equivalente nas colunas) para que o díptico preencha integralmente o 1.º ecrã `1440×900`/`1280×800` com o Dock pousado na base sem tapar `"Percurso"`; em `<= 680px`, calibrar espaçamentos do Hero para que `"MySQL, MariaDB, PostgreSQL"` não fique coberto pelo Dock em `ronda-7/v3/home-390.png`.
+
+##### `V3-R6-04` — Recorte da margem direita do cartão `2023+` em `#6 HorizontalEditorialTrack` (`home-1440-50.png`)
+- **Severidade:** Média (Coreografia de Scroll `#6`)
+- **Responsável:** `@builder-v3`
+- **Ficheiro(s) exatos:** `versions/v3/src/motion/HorizontalEditorialTrack.tsx` (linhas 120–148), `versions/v3/src/motion/HorizontalEditorialTrack.css` (linhas 153–166)
+- **Problema observado:** Em `qa-screenshots/ronda-6/v3/home-1440-50.png` (`2023+ (93%)`), o cartão `2023+` já está ativo mas a sua extremidade direita (`"CTeSP"`, `"Multimédia"`, `"IPCA)"`) encontra-se recortada pela janela da pista horizontal porque a translação só completa em `p = 1.0`.
+- **Critério mensurável de aceitação:** Mapear a translação horizontal com conclusão antecipada e pausa final (`const travelP = clamp01(p / 0.88); const shiftPx = maxShiftRef.current * travelP;`) e reservar folga direita em `.het-track` (`padding: 0.25rem 0.25rem 0.25rem 0`), garantindo que em `ronda-7/v3/home-1440-50.png` o cartão `2023+` fique 100% visível sem recorte lateral.
+
+##### `V3-R6-05` — Quebra no hífen (`Front-\nEnd`, `Back-\nEnd`) em `/competencias` a `390px`
+- **Severidade:** Média (Tipografia Mobile `390px`)
+- **Responsável:** `@builder-v3`
+- **Ficheiro(s) exatos:** `versions/v3/src/pages/SkillsPage.tsx` (linhas 55–59), `versions/v3/src/pages/SkillsPage.module.css`
+- **Problema observado:** Em `qa-screenshots/ronda-6/v3/competencias-390.png`, os títulos `"Desenvolvimento Front-End"` e `"Desenvolvimento Back-End"` quebram a meio do hífen (`"Desenvolvimento Front-\nEnd"` / `"Desenvolvimento Back-\nEnd"`).
+- **Critério mensurável de aceitação:** Envolver palavras compostas com hífen em `<span className={styles.noWrap}>` (`white-space: nowrap`), garantindo quebra limpa entre palavras em `ronda-7/v3/competencias-390.png` mantendo `0` overflow horizontal.
+
+##### `V3-R6-06` — Higiene de `wrangler.jsonc`, contador `.trim()` + placeholders em `/contacto` e centragem da `404`
+- **Severidade:** Baixa (Higiene, UX & Polimento)
+- **Responsável:** `@builder-v3`
+- **Ficheiro(s) exatos:** `versions/v3/wrangler.jsonc` (linha 2), `versions/v3/src/pages/ContactPage.tsx` (linhas 283, 302, 323), `versions/v3/src/pages/NotFoundPage.module.css` (linhas 8–18)
+- **Problema observado:** (1) `wrangler.jsonc:2` mantém `"$schema": "node_modules/wrangler/config-schema.json"` sem `wrangler` em `devDependencies`; (2) `ContactPage.tsx:302` mostra `{message.length}` enquanto a validação aplica `.trim()`, e os inputs carecem de `placeholder` orientador; (3) em `v3/notfound-1440.png`, `.card` (`max-width: 680px`) encosta à esquerda deixando metade direita vazia.
+- **Critério mensurável de aceitação:** Remover `$schema` órfão de `wrangler.jsonc`; alterar o contador para `{message.trim().length}` e adicionar placeholders PT-PT úteis (`nome@exemplo.pt`, `Escreva a sua mensagem (mínimo 10 caracteres)...`); centrar `.card` (`margin-inline: auto`) em `NotFoundPage.module.css`.
+
+---
+
+#### 2.2 Ticket Motion Lab (`@motion-lab`) — 1 Ticket
+
+##### `ML-R6-01` — Sincronizar correções de `#6 HorizontalEditorialTrack` e `#7 SplitDepthCurtain` na biblioteca base
+- **Severidade:** Média (Qualidade da Biblioteca Base)
+- **Responsável:** `@motion-lab`
+- **Ficheiro(s) exatos:** `motion-lab/src/motion/SplitDepthCurtain.tsx` (linhas 47, 86–87), `motion-lab/src/motion/SplitDepthCurtain.css` (linhas 181–197, 216–227), `motion-lab/src/motion/HorizontalEditorialTrack.tsx` (linhas 120–148)
+- **Problema observado:** Os defeitos de `#6` e `#7` identificados em V3 (puxador `[|]` sobre `"Lógica Back-End"`, hexadecimais `#10261F`/`#EDF1EC` nas legendas, `"Laravel Blade"` sem parênteses, SVG horizontal ilegível em `<= 640px`, e conclusão tardia do scroll horizontal de `#6`) existem igualmente na origem em `motion-lab/src/motion/`.
+- **Critério mensurável de aceitação:** Aplicar as mesmas correções limpas em `motion-lab/src/motion/` (puxador fora do texto, legendas editoriais sem hex, `"Laravel (Blade)"`, variante vertical `<= 640px`, pausa final `0.88` em `#6`), mantendo `0` JSX `style={{}}`, `npx tsc --noEmit` e `npm run build` verdes.
+
+---
+
+### 3. Resumo de Contagem de Tickets — Ronda 6 (V3 + Motion Lab)
+
+| Responsável | Crítica | Alta | Média | Baixa | Total R6 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `@builder-v3` | 0 | 3 | 2 | 1 | **6** |
+| `@motion-lab` | 0 | 0 | 1 | 0 | **1** |
+| **Total Ronda 6** | **0** | **3** | **3** | **1** | **7** |
+
+**Meta Ronda 7:** Fechar 100% dos 7 tickets acima (`0` Crítica, `0` Alta) para elevar a V3 a **`>= 9,0 / 10` em todos os 6 critérios** e alcançar o selo de aprovação final conjunta das **3 versões (`V1`, `V2`, `V3`)**.
