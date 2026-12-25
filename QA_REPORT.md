@@ -237,3 +237,145 @@ Total: **37 PNGs** + `qa-results.json`.
 
 - O processo `node scripts/serve-compare.mjs` foi encerrado via `SIGTERM` + `wait $PID` após ambas as execuções (suíte principal e revalidação de `compare.html`).
 - Verificação final com `ss -tlnp`: **`ALL_PORTS_4170_4174_FREE`** — todas as portas `4170`, `4171`, `4172`, `4173` e `4174` ficaram livres.
+
+---
+
+## Ronda 2
+
+**Data:** 2026-12-25  
+**Contexto:** Revalidação completa após o Ciclo de Refação 1 (resolução dos 25 tickets `V1-R1-01..11`, `V2-R1-01..11` e `ML-R1-01..03`). Histórico e capturas da Ronda 1 preservados integralmente em `qa-screenshots/ronda-1/`.  
+**Script reutilizado:** `qa-screenshots/qa_run.py --round ronda-2` (atualizado com verificações dirigidas aos tickets R1 e cálculo de opacidade efetiva no contraste).
+
+---
+
+### 1. Resumo Executivo (Ronda 1 vs. Ronda 2)
+
+- **CSP e Fontes (Resolvido 100%):** **`0` `data:font/` inline** no CSS de V1 e V2; **`0` erros CSP** em ambas as versões sob o cabeçalho estrito real de `public/_headers` (V2 baixou de **30 erros CSP → 0**).
+- **Motion Lab e Compare:** **`0` erros de consola** e `0` respostas HTTP ≥ 400 (favicon SVG adicionado em `motion-lab` e `compare.html`; `BlueprintPathDiagram` arranca em `"Traçado 0%"`; botão `"FPS em pausa"`).
+- **Peso de `dist/` (`gzip -9`):**
+  - V1: `1,038,268 B / 775,658 B` (63 fich.) → **`505,453 B / 239,829 B`** (19 fich.) — **−51,3% raw / −69,1% gz9**.
+  - V2: `684,320 B / 425,331 B` (45 fich.) → **`493,291 B / 236,072 B`** (21 fich.) — **−27,9% raw / −44,5% gz9**.
+  - Motion Lab: `268,883 B / 81,167 B` (3 fich.) → **`269,307 B / 81,428 B`** (4 fich., inclui `favicon.svg`).
+- **Tickets R1 dirigidos:** **todos os defeitos críticos e altos confirmados como resolvidos** em browser real (skip-link no 1.º `Tab`, âncora `/competencias#back-end` em rota `React.lazy`, `Traçado 0%` em V1/Motion Lab, `HeroAxonometricSvg`, `StickyChapterMorph` V1/V2 sem vazios mortos nem colisões, `Etapa 1/4` em V2 `768px`/`390px`, `notfound-1440.png` sem corte do Canvas, `sitemap.xml`, `og-image.png` `1200×630` e `twitter:*`).
+- **Pequenas regressões/notas residuais detetadas na Ronda 2:** 1 regressão visual menor em V2 (`reduced-motion` mostra `"50%"` em vez de `"Estático"`), notas menores sobre bandas `ScrollDrivenCssBand` (`opacity: 0.25` fora da dobra em `scrollY = 0`), linha `"IPCA"` cortada no limite inferior de `v1/home-390.png` e quebra `"Front-"` / `"End"` em `v1/competencias-390.png`.
+
+---
+
+### 2. Builds, Testes Unitários e Dimensões de Bundle (`dist/`, `gzip -9`)
+
+| Projeto | `tsc --noEmit` | `vitest` | `vite build` | HTML (raw / gz9) | JS Total (raw / gz9) | CSS Total (raw / gz9) | Fontes `.woff2` (raw) | Outros (raw / gz9) | Total `dist/` (raw / gz9) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **V1** (`versions/v1`) | OK | **23/23** (5 fich.) | OK (648 ms) | 2,800 B / 932 B | 332,379 B / 103,595 B (5 fich.) | 40,168 B / 10,143 B (5 fich.) | 69,224 B (3 `.woff2`) | 60,882 B / 55,920 B (5 fich.) | **505,453 B / 239,829 B** (19 fich.) |
+| **V2** (`versions/v2`) | OK | **26/26** (5 fich.) | OK (699 ms) | 2,802 B / 904 B | 317,001 B / 100,036 B (5 fich.) | 45,037 B / 10,349 B (5 fich.) | 68,792 B (5 `.woff2`) | 59,659 B / 55,878 B (5 fich.) | **493,291 B / 236,072 B** (21 fich.) |
+| **Motion Lab** (`motion-lab`) | OK | n/a | OK (387 ms) | 672 B / 435 B | 246,185 B / 75,924 B (1 fich.) | 22,144 B / 4,842 B (1 fich.) | 0 B | 306 B / 227 B (1 fich.) | **269,307 B / 81,428 B** (4 fich.) |
+
+#### Chunks de entrada (`raw / gz9`) e comparação R1 → R2
+
+- **V1 `index-*.js`:** `296,024 B / 92,286 B` (R1: `299,309 / 93,062 B`).  
+- **V1 `index-*.css`:** `23,116 B / 5,244 B` (R1: `32,196 / 6,274 B`). **`data:font/`:** `0`.  
+- **V2 `index-*.js`:** `293,242 B / 92,182 B` (R1: `292,137 / 91,874 B`).  
+- **V2 `index-*.css`:** `25,008 B / 5,183 B` (R1: `39,767 / 12,878 B` — redução de **−59,8% gz9**!). **`data:font/`:** `0`.
+
+---
+
+### 3. Validação Estática, SEO e `wrangler deploy --dry-run`
+
+- **Imports relativos cross-folder (`rg '\.\./\.\./(motion-lab|versions)'`):** `0` ocorrências.
+- **Estilos inline React (`rg 'style=\{\{'` em `versions/v1/src`, `versions/v2/src`, `motion-lab/src`):** `0` ocorrências.
+- **`wrangler.jsonc`:** ambos limpos (`$schema` órfão removido de `versions/v2/wrangler.jsonc`).
+- **`wrangler deploy --dry-run` (`wrangler 4.177.0`, sem deploy real/login):**
+  - **V1:** `exit 0`, `Read 20 files` de `versions/v1/dist`, Worker upload `4.93 KiB / gzip: 1.72 KiB`, binding `env.ASSETS`.
+  - **V2:** `exit 0`, `Read 22 files` de `versions/v2/dist`, Worker upload `5.00 KiB / gzip: 1.67 KiB`, binding `env.ASSETS`.
+- **Ficheiros SEO (verificados via HTTP em `4171` e `4172`):**
+  - `V1`: `/sitemap.xml` `200` (`application/xml; charset=utf-8`, `638 B`, 4 `<loc>`), `/robots.txt` `200` (`71 B`), `/og-image.png` `200` (`image/png`, `1200×630`, `59,145 B`), metas `og:*` e `twitter:*` presentes em todas as rotas.
+  - `V2`: `/sitemap.xml` `200` (`application/xml; charset=utf-8`, `374 B`, 4 `<loc>`), `/robots.txt` `200` (`71 B`), `/og-image.png` `200` (`image/png`, `1200×630`, `58,198 B`), metas `og:*` e `twitter:*` presentes em todas as rotas.
+
+---
+
+### 4. Resultados Live Playwright e Verificações Dirigidas aos Tickets R1
+
+#### Verificações gerais (`4170–4173`)
+
+- **Rotas & `page.reload()`:** `/`, `/competencias`, `/projetos`, `/contacto` e `/rota-que-nao-existe` (`robots="noindex, nofollow"`) → `200` direto e no reload, `1 <h1>`, `0` imagens quebradas, `0` links internos partidos, `0` pedidos externos em V1 e V2.
+- **404 de assets com extensão:** `/assets/nao-existe-qa.js` e `/nao-existe-qa.png` → HTTP `404` (`text/plain`, sem `index.html`) em V1 e V2.
+- **Path traversal (`4170`):** 3/3 tentativas bloqueadas (`404`).
+- **CSP estrita real (`public/_headers`, omitindo apenas `upgrade-insecure-requests` em HTTP local):**
+  - **V1:** `0` violações, `0` erros de consola.
+  - **V2:** **`0` violações, `0` erros de consola** (R1: 30 erros de consola).
+- **Consola / Rede:** `0 console.error`, `0 pageerror`, `0` falhas HTTP em **V1**, **V2**, **Motion Lab** (`4173`) e **Compare** (`4170`).
+- **Overflow horizontal:** `0` problemas em `1440×900`, `1280×800`, `768×1024`, `390×844` em V1, V2 e Motion Lab.
+- **Formulário `/contacto` (`POST /api/contact`):** validação cliente OK (`2` `[aria-invalid='true']`, **`2` `[role='alert']`** em V1 e V2), `404` estático aciona fallback `mailto:` pré-preenchido (`subject=`) preservando a mensagem na `textarea`.
+
+#### Cobertura de Fontes PT-PT (`ãõçáéíóúàâêôÃÕÇÁÉÍÓÚÀÂÊÔ«»—`, 27 glifos)
+
+- **V1 (`document.fonts`):** `Bricolage Grotesque` (`600 700`), `IBM Plex Sans` (`400`, `500 600`) carregadas via 3 `.woff2` `latin` com `unicode-range` PT-PT completo (`U+0000-00FF`, `U+2000-206F`). Verificação runtime em Canvas (`measureText` vs `monospace`/`serif`): **`0` glifos suspeitos de fallback**.
+- **V2 (`document.fonts`):** `Syne` (`700`, `800`), `Hanken Grotesk` (`400`, `500`, `600`) carregadas via 5 `.woff2` `latin` com `unicode-range` PT-PT completo. Verificação runtime em Canvas: **`0` glifos suspeitos de fallback**.
+- *Nota:* o pacote Python `fontTools` não está instalado no ambiente; a cobertura foi validada pelos intervalos `unicode-range` em `fonts.css` + teste runtime Canvas + inspeção visual dos screenshots (`José`, `Competências`, `Guimarães`, `Programação`, `Informáticos`, `Soluções`, `Responsividade`, `Traçado`).
+
+#### Verificações dirigidas V1
+
+| Ticket R1 | Verificação Ronda 2 | Resultado |
+| :--- | :--- | :---: |
+| `V1-R1-01` | `StickyChapterMorph` (`home-1440-25.png`, `home-1440-50.png`) sem texto fantasma colidido nem vazio morto; capítulo ativo legível | **PASSOU** (ressalva menor abaixo sobre opacidade de transição nas caixas SQL a 26%) |
+| `V1-R1-02` | `HeroAxonometricSvg` (`home-1440-00.png`, `home-768.png`): legendas na coluna direita com linhas de chamada e zero sobreposição | **PASSOU** |
+| `V1-R1-03` | 1.º `Tab` em `/` e `/contacto`: foca `<a> "Saltar para o conteúdo principal"` (`#conteudo-principal`, outline `3px solid`), **não** `<main>`; `/competencias#back-end` faz scroll (`scrollY: 949`, `targetTop: 88`, `inViewport: true`) | **PASSOU** |
+| `V1-R1-04` | `BlueprintPathDiagram` arranca em **`"Traçado 0%"`** (R1: `100%`), sem clipping em `"Lógica Back-End"` (`competencias-1440.png`) e vista vertical limpa em `competencias-390.png` | **PASSOU** |
+| `V1-R1-05` | 3 `.woff2` `latin` (`69,224 B`), `0 data:font/` | **PASSOU** |
+| `V1-R1-08` | `role="alert"` presente nos erros de `/contacto` (`alertRolesOnError: 2`) | **PASSOU** |
+| `V1-R1-09` | `sitemap.xml` `200`, `og-image.png` `1200×630` `200`, `twitter:*` OK | **PASSOU** |
+| `V1-R1-10` | Desktop `.specSheet`: `"CTeSP em Desenvolvimento Web e Multimédia, IPCA"` numa só linha sem viúva | **PASSOU** |
+
+#### Verificações dirigidas V2
+
+| Ticket R1 | Verificação Ronda 2 | Resultado |
+| :--- | :--- | :---: |
+| `V2-R1-01` | `0 data:font/` inline no CSS; **`0` erros CSP**; CSS inicial `5,183 B` gz9 | **PASSOU** |
+| `V2-R1-02` | `home-1440-75.png` e `100.png`: zero vazio preto morto; Câmara Topográfica fixa até `2023+` e transição direta para `"O que desenvolvo"` | **PASSOU** |
+| `V2-R1-03` | `home-768.png` e `390px` a `scrollY = 0`: badge **`"Etapa 1/4"`** (R1: `"28%"`) | **PASSOU** |
+| `V2-R1-04` | Capítulos inativos (`2021` em `home-1440-50.png`) sem dimming agressivo, totalmente legíveis | **PASSOU** |
+| `V2-R1-05` | `competencias-1440.png`: `"Desenvolvimento\nFront-End"` e `"Desenvolvimento\nBack-End"` quebram entre palavras (sem partir no hífen); título `"Extra"` sem duplicação | **PASSOU** |
+| `V2-R1-06` | `sitemap.xml` `200` (4 `<loc>`) e testes Worker `26/26` | **PASSOU** |
+| `V2-R1-07` | 1.º `Tab` foca skip-link (`2px solid rgb(224,171,94)`); `/competencias#back-end` faz scroll (`scrollY: 223`, `targetTop: 151`, `inViewport: true`) | **PASSOU** |
+| `V2-R1-09` | `notfound-1440.png`: Canvas preenche `811px / 811px` (`canvasTop: 0`) até ao rodapé sem corte | **PASSOU** |
+| `V2-R1-10` | `og-image.png` `1200×630` `200` e `twitter:*` presentes | **PASSOU** |
+| `V2-R1-11` | `home-1440-100.png`: rodapé sem repetição de email/localidade da barra lateral | **PASSOU** |
+
+#### Verificações dirigidas Motion Lab
+
+- Favicon SVG ativo (`hasFaviconLink: true`), **`0` erros 404 na consola**.
+- `BlueprintPathDiagram` arranca em **`"Traçado 0%"`**.
+- Botão de FPS inicia em **`"FPS em pausa"`** (zero loop `rAF` ocioso).
+
+---
+
+### 5. Novos Achados / Regressões e Notas Residuais (Ronda 2)
+
+1. **[Baixa — V2 Regressão menor] Badge em `reduced-motion` mostra `"50%"` em vez de `"Estático"`**  
+   - **Evidência:** em `qa-screenshots/ronda-2/v2/home-1440-reduced-motion.png`, o indicador de progresso da secção `"Percurso"` exibe `"50%"` (enquanto na Ronda 1 exibia `"Estático"`). Provável efeito colateral de `disabled: isReduced` devolver `fallbackProgress: 0.5` sem manter o rótulo `"Estático"` quando `prefers-reduced-motion: reduce` está ativo.
+2. **[Baixa — V1 & V2 Contraste em repouso fora da dobra]**  
+   - Ao incluir opacidade efetiva no amostrador de contraste em `scrollY = 0`, os blocos `ScrollDrivenCssBand` abaixo da dobra surgem inicialmente a `opacity: 0.25` (V1: 12 elementos com `1.48–1.71:1`; V2: 9 elementos com `1.65–2.13:1`). Quando o utilizador faz scroll até à secção (`v2/home-1440-100.png`, `v1/home-1440-50.png`), atingem opacidade `1.0` e contraste completo (`>= 6.06:1` V2 / `>= 6.25:1` V1). Ainda assim, um `opacity` mínimo mais elevado (`>= 0.7` ou apenas `transform` + linha de progresso) evitaria texto transitório ténue durante scroll rápido. Em todas as outras 4 rotas (V1 e V2), **0 falhas WCAG AA**.
+3. **[Baixa — V1 Visual] Pequenos detalhes de polimento**  
+   - Em `qa-screenshots/ronda-2/v1/home-390.png` (`390×844`), a última linha `"IPCA"` da ficha técnica fica cortada na margem inferior da dobra (`844px`).
+   - Em `qa-screenshots/ronda-2/v1/competencias-390.png`, o título `"Desenvolvimento Front-End"` quebra no hífen (`"Front-"` / `"End"`) em ecrã de `390px` (aplicar `white-space: nowrap` ao composto como na V2 resolve).
+   - Em `qa-screenshots/ronda-2/v1/home-1440-25.png`, dentro da caixa `Base de Dados` (SVG), os rótulos `MySQL`/`MariaDB`/`PostgreSQL` estão parcialmente desvanecidos (`~26%`) no início da entrada do bloco.
+   - Em `versions/v1`, `home_768_badges` / `home_390_badges` reportaram `'14%'` no DOM (relativo ao `StickyChapterMorph` fora da dobra inicial em `scrollY = 0`).
+4. **[Nota — Ferramenta]** `fontTools` não está instalado neste Python; cobertura de glifos PT-PT confirmada por `unicode-range` + Canvas `measureText` (`0` suspeitos) + inspeção visual.
+
+---
+
+### 6. Lista de Ficheiros em `qa-screenshots/ronda-2/`
+
+Total: **37 PNGs** + `qa-results.json`.
+
+- **Compare (`4170`):** `qa-screenshots/ronda-2/compare-1440.png` (atualizado após o texto Ronda 2 de `compare.html`).
+- **Motion Lab (`4173`):** `motion-lab/home-1440.png`, `motion-lab/home-390.png`.
+- **V1 (`4171` — 17 PNGs):** `home-1440-00.png`, `home-1440-25.png`, `home-1440-50.png`, `home-1440-75.png`, `home-1440-100.png`, `home-1280.png`, `home-768.png`, `home-390.png`, `home-1440-reduced-motion.png`, `competencias-1440.png`, `competencias-390.png`, `projetos-1440.png`, `projetos-390.png`, `contacto-1440.png`, `contacto-390.png`, `notfound-1440.png`, `notfound-390.png`.
+- **V2 (`4172` — 17 PNGs):** mesmo conjunto completo de 17 PNGs.
+- **Dados brutos:** `qa-screenshots/ronda-2/qa-results.json`.
+
+---
+
+### 7. Encerramento do Servidor e Estado das Portas
+
+- O processo `node scripts/serve-compare.mjs` foi encerrado via `SIGTERM` + `wait $PID` após a suíte principal e após a atualização final de `compare-1440.png`.
+- Verificação final com `ss -tlnp`: **`ALL_PORTS_4170_4174_FREE`** — todas as portas `4170`, `4171`, `4172`, `4173` e `4174` estão livres.
