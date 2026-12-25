@@ -1,0 +1,275 @@
+.page {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Díptico Hero 50/50 Duotone */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-bottom: 1px solid var(--v3-border-light);
+}
+
+.heroPine {
+  background-color: var(--v3-pine);
+  color: var(--v3-surface);
+  padding: clamp(2.25rem, 5vw, 4.5rem) var(--v3-gutter);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.heroPineInner {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.heroTitle {
+  font-family: var(--v3-font-display);
+  font-size: var(--v3-text-hero);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  max-width: 14ch;
+  color: var(--v3-surface);
+}
+
+.heroLead {
+  font-size: var(--v3-text-lead);
+  line-height: 1.58;
+  color: var(--v3-pine-muted);
+  max-width: 46ch;
+}
+
+.heroGoal {
+  font-size: var(--v3-text-body);
+  line-height: 1.62;
+  color: var(--v3-surface);
+  max-width: 48ch;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.25rem;
+  padding-top: 0.35rem;
+}
+
+.primaryCta {
+  position: relative;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.65rem 1.25rem;
+  background-color: var(--v3-surface);
+  color: var(--v3-pine);
+  border: 1px solid var(--v3-surface);
+  border-left: 3px solid var(--v3-accent);
+  border-radius: var(--v3-radius);
+  font-size: var(--v3-text-ui);
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.primaryCta:hover {
+  background-color: var(--v3-surface-recessed);
+}
+
+.primaryCta:focus-visible {
+  outline: 2px solid var(--v3-accent-on-pine);
+  outline-offset: 2px;
+}
+
+.secondaryCta {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.5rem 0.25rem;
+  color: var(--v3-accent-on-pine);
+  font-size: var(--v3-text-ui);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  display: inline-flex;
+  align-items: center;
+}
+
+.secondaryCta:hover {
+  color: var(--v3-surface);
+}
+
+.secondaryCta:focus-visible {
+  outline: 2px solid var(--v3-accent-on-pine);
+  outline-offset: 2px;
+}
+
+.heroStone {
+  background-color: var(--v3-bg);
+  color: var(--v3-pine);
+  padding: clamp(2rem, 4.5vw, 4rem) var(--v3-gutter);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.heroStoneInner {
+  width: 100%;
+  max-width: 560px;
+}
+
+/* Bandas dos protótipos #6 e #7 */
+.sectionBand {
+  padding-block: clamp(2.5rem, 5vw, 4.25rem);
+}
+
+/* Áreas de intervenção */
+.areasSection {
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+  background-color: var(--v3-surface-recessed);
+  border-top: 1px solid var(--v3-border-light);
+  border-bottom: 1px solid var(--v3-border-light);
+}
+
+.areasHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 1.75rem;
+}
+
+.sectionTitle {
+  font-family: var(--v3-font-display);
+  font-size: var(--v3-text-h2);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  color: var(--v3-pine);
+}
+
+.sectionIntro {
+  max-width: 62ch;
+  color: var(--v3-ink-muted);
+}
+
+.areasGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.areaCard {
+  background-color: var(--v3-surface);
+  border: 1px solid var(--v3-border-light);
+  border-top: 2px solid var(--v3-pine);
+  border-radius: var(--v3-radius);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.areaTitle {
+  font-family: var(--v3-font-display);
+  font-size: var(--v3-text-h3);
+  font-weight: 600;
+  line-height: 1.24;
+  color: var(--v3-pine);
+}
+
+.areaDesc {
+  color: var(--v3-ink-muted);
+  max-width: 60ch;
+}
+
+.areaStack {
+  font-size: var(--v3-text-ui);
+  font-weight: 600;
+  color: var(--v3-pine);
+}
+
+.areaLink {
+  margin-top: auto;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  font-size: var(--v3-text-ui);
+  font-weight: 600;
+  color: var(--v3-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.areaLink:hover {
+  color: var(--v3-accent-hover);
+}
+
+/* Encerramento em Pinho */
+.closingBand {
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+
+.closingBox {
+  background-color: var(--v3-pine);
+  color: var(--v3-surface);
+  border: 1px solid var(--v3-border-pine);
+  border-radius: var(--v3-radius);
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem 2rem;
+}
+
+.closingCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 56ch;
+}
+
+.closingTitle {
+  font-family: var(--v3-font-display);
+  font-size: var(--v3-text-h2);
+  font-weight: 600;
+  color: var(--v3-surface);
+}
+
+.closingText {
+  color: var(--v3-pine-muted);
+}
+
+.closingActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+@media (min-width: 960px) {
+  .hero {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .heroPine {
+    border-right: 1px solid var(--v3-border-pine);
+  }
+
+  .areasGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primaryCta {
+    transition: none;
+  }
+}

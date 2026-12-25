@@ -1,0 +1,42 @@
+@layer tokens {
+  :root {
+    /* Paleta base duotone — Monografia Penha & Pinho */
+    --v3-bg: #edf1ec;
+    --v3-surface: #f8faf7;
+    --v3-surface-recessed: #dde5dc;
+    --v3-pine: #10261f;
+    --v3-pine-alt: #19362c;
+    --v3-pine-muted: #b5c9bf;
+    --v3-ink-muted: #3f554b;
+
+    /* Acentos e feedback verificados WCAG AA/AAA */
+    --v3-accent: #8c1d40;
+    --v3-accent-hover: #6d1531;
+    --v3-accent-on-pine: #f2b8c6;
+    --v3-border-light: #5e7469;
+    --v3-border-pine: #6d9183;
+    --v3-error-light: #a31c30;
+    --v3-error-pine: #f7a1ac;
+    --v3-success-light: #165e3f;
+    --v3-success-pine: #7ed9ae;
+
+    /* Tipografia */
+    --v3-font-display: "Bitter", Georgia, serif;
+    --v3-font-body: "Instrument Sans", system-ui, -apple-system, sans-serif;
+
+    /* Escala tipográfica fluida */
+    --v3-text-hero: clamp(2.65rem, 5.4vw, 4.75rem);
+    --v3-text-h1: clamp(2.1rem, 4.1vw, 3.35rem);
+    --v3-text-h2: clamp(1.6rem, 2.7vw, 2.25rem);
+    --v3-text-h3: clamp(1.18rem, 1.4vw, 1.4rem);
+    --v3-text-lead: clamp(1.1rem, 1.04rem + 0.3vw, 1.22rem);
+    --v3-text-body: clamp(1rem, 0.96rem + 0.16vw, 1.0625rem);
+    --v3-text-ui: clamp(0.875rem, 0.84rem + 0.15vw, 0.9375rem);
+
+    /* Espaçamento e estrutura */
+    --v3-container: 1200px;
+    --v3-gutter: clamp(1rem, 3vw, 2.25rem);
+    --v3-radius: 2px;
+    --v3-dock-reserve: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  }
+}

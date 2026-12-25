@@ -1,0 +1,236 @@
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--v3-bg);
+  color: var(--v3-pine);
+}
+
+.skipLink {
+  position: absolute;
+  top: -120px;
+  left: 0.75rem;
+  z-index: 200;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.65rem 1rem;
+  background-color: var(--v3-pine);
+  color: var(--v3-surface);
+  border: 2px solid var(--v3-accent-on-pine);
+  border-radius: var(--v3-radius);
+  font-size: var(--v3-text-ui);
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.skipLink:focus {
+  top: 0.75rem;
+}
+
+/* Cabeçalho corrido estático (não fixo) */
+.topHeader {
+  background-color: var(--v3-surface);
+  border-bottom: 1px solid var(--v3-border-light);
+}
+
+.topHeaderInner {
+  width: 100%;
+  max-width: var(--v3-container);
+  min-height: 56px;
+  margin-inline: auto;
+  padding-inline: var(--v3-gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.brandLink {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--v3-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--v3-pine);
+  text-decoration: none;
+}
+
+.brandLink:hover {
+  color: var(--v3-accent);
+}
+
+.locationText {
+  font-size: var(--v3-text-ui);
+  color: var(--v3-ink-muted);
+  white-space: nowrap;
+}
+
+/* Dock de Índice Inferior sólido e fosco (#10261F, zero glassmorphism) */
+.dock {
+  position: fixed;
+  bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  width: min(34rem, calc(100vw - 1rem));
+  background-color: var(--v3-pine);
+  border: 1px solid var(--v3-border-pine);
+  border-radius: var(--v3-radius);
+  padding: 0.25rem;
+}
+
+.dockList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.dockItem {
+  display: flex;
+}
+
+.dockLink {
+  flex: 1 1 auto;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.45rem 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+  font-size: var(--v3-text-ui);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--v3-surface);
+  background-color: var(--v3-pine);
+  border-radius: var(--v3-radius);
+  border-bottom: 2px solid transparent;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.dockLink:hover {
+  background-color: var(--v3-pine-alt);
+}
+
+.dockLink:focus-visible {
+  outline: 2px solid var(--v3-accent-on-pine);
+  outline-offset: 2px;
+}
+
+.dockLinkActive {
+  background-color: var(--v3-surface);
+  color: var(--v3-pine);
+  font-weight: 600;
+  border-bottom-color: var(--v3-accent);
+}
+
+.dockLinkActive:hover {
+  background-color: var(--v3-surface);
+}
+
+.main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.main:focus {
+  outline: none;
+}
+
+/* Rodapé em Pinho Atlântico com reserva obrigatória para o Dock inferior */
+.footer {
+  margin-top: auto;
+  background-color: var(--v3-pine);
+  color: var(--v3-surface);
+  border-top: 1px solid var(--v3-border-pine);
+  padding-top: 2.25rem;
+  padding-bottom: var(--v3-dock-reserve);
+}
+
+.footerInner {
+  width: 100%;
+  max-width: var(--v3-container);
+  margin-inline: auto;
+  padding-inline: var(--v3-gutter);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.25rem 2rem;
+}
+
+.footerIdentity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.footerName {
+  font-family: var(--v3-font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--v3-surface);
+}
+
+.footerMeta {
+  font-size: var(--v3-text-ui);
+  color: var(--v3-pine-muted);
+}
+
+.footerLinks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+}
+
+.footerLink {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.45rem 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--v3-text-ui);
+  font-weight: 500;
+  color: var(--v3-accent-on-pine);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.footerLink:hover {
+  color: var(--v3-surface);
+}
+
+.footerLink:focus-visible {
+  outline: 2px solid var(--v3-accent-on-pine);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .locationText {
+    font-size: 0.8125rem;
+  }
+
+  .dockLink {
+    font-size: 0.8125rem;
+    padding: 0.4rem 0.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dockLink {
+    transition: none;
+  }
+}

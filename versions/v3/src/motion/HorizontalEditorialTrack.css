@@ -1,0 +1,293 @@
+.het-root {
+  --het-bg: #edf1ec;
+  --het-surface: #f8faf7;
+  --het-recessed: #dde5dc;
+  --het-pine: #10261f;
+  --het-muted: #3f554b;
+  --het-accent: #8c1d40;
+  --het-border: #5e7469;
+  --het-sticky-top: 2rem;
+
+  position: relative;
+  width: 100%;
+  min-height: 260vh;
+  color: var(--het-pine);
+  box-sizing: border-box;
+}
+
+.het-root[data-reduced-motion="true"],
+.het-root[data-compact="true"] {
+  min-height: auto;
+}
+
+.het-sticky {
+  position: sticky;
+  top: var(--het-sticky-top);
+  width: 100%;
+  background: var(--het-bg);
+  border: 1px solid var(--het-border);
+  border-radius: 2px;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  box-sizing: border-box;
+}
+
+.het-root[data-reduced-motion="true"] .het-sticky,
+.het-root[data-compact="true"] .het-sticky {
+  position: relative;
+  top: 0;
+}
+
+.het-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.het-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.het-heading {
+  margin: 0;
+  font-family: var(--v3-font-display, Georgia, serif);
+  font-size: clamp(1.6rem, 2.7vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  color: var(--het-pine);
+}
+
+.het-subtitle {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--het-muted);
+  max-width: 60ch;
+}
+
+.het-readout {
+  font-family: var(--v3-font-body, system-ui, sans-serif);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--het-accent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.het-ruler {
+  position: relative;
+  height: 3px;
+  width: 100%;
+  background: var(--het-recessed);
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+}
+
+.het-ruler-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--het-accent);
+  transform-origin: left center;
+  transform: scaleX(var(--het-p, 0));
+  will-change: transform;
+}
+
+.het-root[data-reduced-motion="true"] .het-ruler-fill,
+.het-root[data-compact="true"] .het-ruler-fill {
+  transform: scaleX(1);
+  will-change: auto;
+}
+
+/* Barra de seleção por ano (visível em modo compacto < 900px) */
+.het-year-nav {
+  display: none;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.het-root[data-compact="true"] .het-year-nav {
+  display: flex;
+}
+
+.het-year-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.45rem 0.85rem;
+  border-radius: 2px;
+  border: 1px solid var(--het-border);
+  background: var(--het-surface);
+  color: var(--het-pine);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.het-year-btn[aria-pressed="true"] {
+  background: var(--het-pine);
+  border-color: var(--het-pine);
+  color: var(--het-surface);
+}
+
+.het-year-btn:focus-visible {
+  outline: 2px solid var(--het-accent);
+  outline-offset: 2px;
+}
+
+/* Janela interior recortada (overflow: hidden apenas aqui; ancestrais mantêm overflow-x: clip) */
+.het-viewport {
+  overflow: hidden;
+  width: 100%;
+}
+
+.het-track {
+  display: flex;
+  flex-direction: row;
+  gap: 1.25rem;
+  padding: 0.25rem 0;
+  margin: 0;
+  list-style: none;
+  transform: translate3d(calc(var(--het-shift, 0) * -1px), 0, 0);
+  will-change: transform;
+}
+
+.het-card {
+  flex: 0 0 clamp(290px, 34vw, 390px);
+  background: var(--het-surface);
+  border: 1px solid var(--het-border);
+  border-top: 3px solid var(--het-border);
+  border-radius: 2px;
+  padding: 1.25rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.het-card[data-active="true"] {
+  border-color: var(--het-pine);
+  border-top-color: var(--het-accent);
+}
+
+.het-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.het-card-year {
+  font-family: var(--v3-font-display, Georgia, serif);
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: var(--het-pine);
+  font-variant-numeric: tabular-nums;
+}
+
+.het-card[data-active="true"] .het-card-year {
+  color: var(--het-accent);
+}
+
+.het-card-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.18rem 0.5rem;
+  border-radius: 2px;
+  background: var(--het-recessed);
+  color: var(--het-pine);
+}
+
+.het-card-title {
+  margin: 0;
+  font-family: var(--v3-font-display, Georgia, serif);
+  font-size: 1.08rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--het-pine);
+}
+
+.het-card-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.58;
+  color: var(--het-muted);
+  max-width: 56ch;
+}
+
+/* Modo estático (prefers-reduced-motion): grelha editorial limpa */
+.het-root[data-reduced-motion="true"] .het-track {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  transform: none;
+  will-change: auto;
+}
+
+.het-root[data-reduced-motion="true"] .het-card {
+  flex: initial;
+  transition: none;
+}
+
+/* Modo compacto (< 900px): pilha vertical sem overflow horizontal */
+.het-root[data-compact="true"] .het-track {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  transform: none;
+  will-change: auto;
+}
+
+.het-root[data-compact="true"] .het-card {
+  flex: initial;
+  width: 100%;
+}
+
+@media (max-width: 899px) {
+  .het-root {
+    min-height: auto;
+  }
+
+  .het-sticky {
+    position: relative;
+    top: 0;
+  }
+
+  .het-root[data-reduced-motion="true"] .het-track {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .het-root {
+    min-height: auto;
+  }
+
+  .het-sticky {
+    position: relative;
+    top: 0;
+  }
+
+  .het-track {
+    transform: none !important;
+    will-change: auto;
+  }
+
+  .het-card,
+  .het-year-btn {
+    transition: none;
+  }
+}

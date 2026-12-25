@@ -1,0 +1,217 @@
+.page {
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.statusBand {
+  background-color: var(--v3-pine);
+  color: var(--v3-surface);
+  border-bottom: 1px solid var(--v3-border-pine);
+  padding-block: clamp(2rem, 4.5vw, 3.5rem);
+}
+
+.statusBox {
+  border-left: 3px solid var(--v3-accent-on-pine);
+  padding-left: clamp(1rem, 2.5vw, 1.75rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pageTitle {
+  font-family: var(--v3-font-display);
+  font-size: var(--v3-text-h1);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--v3-surface);
+}
+
+.statusLead {
+  font-family: var(--v3-font-display);
+  font-size: var(--v3-text-h3);
+  font-weight: 600;
+  color: var(--v3-accent-on-pine);
+  max-width: 48ch;
+}
+
+.statusText {
+  color: var(--v3-pine-muted);
+  max-width: 62ch;
+}
+
+.worksSection {
+  padding-block: clamp(2.25rem, 4.5vw, 3.5rem);
+}
+
+.sectionTitle {
+  font-family: var(--v3-font-display);
+  font-size: var(--v3-text-h2);
+  font-weight: 600;
+  line-height: 1.14;
+  color: var(--v3-pine);
+  margin-bottom: 1.25rem;
+}
+
+.worksList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--v3-border-light);
+}
+
+.workRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.65rem 2rem;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--v3-border-light);
+  background-color: var(--v3-surface);
+  padding-inline: clamp(1rem, 2.5vw, 1.75rem);
+}
+
+.workRow:nth-child(even) {
+  background-color: var(--v3-bg);
+}
+
+.workPeriodCol {
+  display: flex;
+  align-items: baseline;
+}
+
+.workPeriod {
+  font-family: var(--v3-font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--v3-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.workBodyCol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.workTitle {
+  font-family: var(--v3-font-display);
+  font-size: var(--v3-text-h3);
+  font-weight: 600;
+  color: var(--v3-pine);
+}
+
+.workSummary {
+  color: var(--v3-pine);
+  max-width: 62ch;
+}
+
+.workNote {
+  font-size: var(--v3-text-ui);
+  color: var(--v3-ink-muted);
+  max-width: 62ch;
+}
+
+.workLink {
+  margin-top: 0.25rem;
+  min-height: 44px;
+  min-width: 44px;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--v3-text-ui);
+  font-weight: 600;
+  color: var(--v3-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.workLink:hover {
+  color: var(--v3-accent-hover);
+}
+
+/* Explorador interativo */
+.explorerSection {
+  padding-top: clamp(1rem, 2.5vw, 2rem);
+}
+
+.explorerHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem 1.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.explorerIntro {
+  color: var(--v3-ink-muted);
+  max-width: 60ch;
+}
+
+.viewportGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.viewportBtn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--v3-border-light);
+  border-radius: var(--v3-radius);
+  background-color: var(--v3-surface);
+  color: var(--v3-pine);
+  font-size: var(--v3-text-ui);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.viewportBtn[aria-pressed="true"] {
+  background-color: var(--v3-pine);
+  border-color: var(--v3-pine);
+  color: var(--v3-surface);
+}
+
+.viewportNote {
+  font-size: var(--v3-text-ui);
+  color: var(--v3-ink-muted);
+  max-width: 62ch;
+  margin-bottom: 1rem;
+}
+
+.explorerStage {
+  width: 100%;
+  margin-inline: auto;
+  transition: max-width 200ms ease;
+}
+
+.explorerStage[data-viewport-frame="390"] {
+  max-width: 390px;
+}
+
+.explorerStage[data-viewport-frame="768"] {
+  max-width: 768px;
+}
+
+.explorerStage[data-viewport-frame="1280"] {
+  max-width: 100%;
+}
+
+@media (min-width: 760px) {
+  .workRow {
+    grid-template-columns: 140px 1fr;
+    align-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewportBtn,
+  .explorerStage {
+    transition: none;
+  }
+}
