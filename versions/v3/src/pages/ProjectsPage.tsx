@@ -24,7 +24,7 @@ const VIEWPORT_OPTIONS: readonly {
   {
     id: "1280",
     label: "1280 px",
-    note: "Largura de secretária: prancha técnica expandida em grelha duotone sem recorrer a iframes.",
+    note: "Largura de secretária: prancha técnica expandida em grelha duotone completa.",
   },
 ];
 

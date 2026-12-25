@@ -54,7 +54,15 @@ export function SkillsPage() {
             >
               <div className={styles.plateHeadingCol}>
                 <h2 id={`heading-${category.id}`} className={styles.plateTitle}>
-                  {category.title}
+                  {category.title.split(" ").map((word, wordIdx, words) => (
+                    <span
+                      key={`${category.id}-${word}-${wordIdx}`}
+                      className={word.includes("-") ? styles.noWrap : undefined}
+                    >
+                      {word}
+                      {wordIdx < words.length - 1 ? " " : ""}
+                    </span>
+                  ))}
                 </h2>
               </div>
 

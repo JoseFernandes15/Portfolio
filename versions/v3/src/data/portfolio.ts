@@ -170,7 +170,7 @@ export const DOCUMENTED_WORKS: readonly DocumentedWork[] = [
     period: "2022",
     title: "PAP — Casual Design",
     summary:
-      "No âmbito da Prova de Aptidão Profissional, acordo com a empresa Casual Design para desenvolver uma página web com informações da empresa e uma aplicação web de gestão interna.",
+      "No âmbito da Prova de Aptidão Profissional, em acordo com a empresa Casual Design, desenvolvi uma página web com informações da empresa e uma aplicação web de gestão interna.",
     note: "Classificação de 19/20 valores na apresentação da PAP.",
   },
   {

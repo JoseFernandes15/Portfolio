@@ -267,6 +267,7 @@ export function ContactPage() {
                   name="email"
                   type="email"
                   autoComplete="email"
+                  placeholder="nome@exemplo.pt"
                   maxLength={EMAIL_MAX_LENGTH}
                   required
                   value={email}
@@ -299,7 +300,7 @@ export function ContactPage() {
                     Mensagem
                   </label>
                   <span className={styles.counter}>
-                    {message.length} / {MESSAGE_MAX_LENGTH}
+                    {message.trim().length} / {MESSAGE_MAX_LENGTH}
                   </span>
                 </div>
                 <textarea
@@ -307,6 +308,7 @@ export function ContactPage() {
                   id="contact-message"
                   name="message"
                   rows={6}
+                  placeholder="Escreva a sua mensagem (mínimo 10 caracteres)..."
                   maxLength={MESSAGE_MAX_LENGTH}
                   required
                   value={message}

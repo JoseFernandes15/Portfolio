@@ -123,7 +123,8 @@ export function HorizontalEditorialTrack({
     const sticky = stickyRef.current;
     if (!sticky) return;
 
-    const shiftPx = maxShiftRef.current * p;
+    const travelP = clamp01(p / 0.88);
+    const shiftPx = maxShiftRef.current * travelP;
     sticky.style.setProperty("--het-p", p.toFixed(4));
     sticky.style.setProperty("--het-shift", shiftPx.toFixed(2));
   }, []);

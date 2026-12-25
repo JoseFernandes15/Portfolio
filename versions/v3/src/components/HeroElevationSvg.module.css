@@ -117,3 +117,9 @@
     max-height: 220px;
   }
 }
+
+@media (max-width: 680px) {
+  .svg {
+    max-height: 190px;
+  }
+}

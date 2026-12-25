@@ -115,6 +115,10 @@
   color: var(--v3-pine);
 }
 
+.noWrap {
+  white-space: nowrap;
+}
+
 .plateBodyCol {
   display: flex;
   flex-direction: column;

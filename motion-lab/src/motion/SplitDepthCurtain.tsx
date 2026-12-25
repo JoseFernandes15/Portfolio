@@ -44,7 +44,7 @@ const PRESETS: readonly { id: SplitPresetId; label: string; split: number; summa
 const STRATA = [
   { x: 44, y: 112, h: 116, k: "Persistência SQL", t: "Base de Dados", s1: "MySQL, MariaDB", s2: "PostgreSQL", cls: "sdc-strata-l" },
   { x: 340, y: 104, h: 132, k: "Servidor e APIs", t: "Lógica Back-End", s1: "PHP, Laravel, Node.js", s2: "ExpressJS, Jest", cls: undefined },
-  { x: 636, y: 112, h: 116, k: "Cliente Web", t: "Interface Web", s1: "HTML, CSS, JS, TS", s2: "Angular, Laravel Blade", cls: "sdc-strata-r" },
+  { x: 636, y: 112, h: 116, k: "Cliente Web", t: "Interface Web", s1: "HTML, CSS, JS, TS", s2: "Angular, Laravel (Blade)", cls: "sdc-strata-r" },
 ] as const;
 
 function DuotoneArchitectureSvg({ negative }: { negative?: boolean }) {
@@ -55,37 +55,66 @@ function DuotoneArchitectureSvg({ negative }: { negative?: boolean }) {
   const grid = negative ? "rgba(181,201,191,0.14)" : "rgba(16,38,31,0.09)";
 
   return (
-    <svg
-      className="sdc-svg"
-      viewBox="0 0 880 340"
-      role={negative ? undefined : "img"}
-      aria-label={negative ? undefined : "Diagrama técnico Full-Stack: Base de Dados, Lógica Back-End e Interface Web"}
-      aria-hidden={negative ? "true" : undefined}
-    >
-      <path d="M0 85H880M0 170H880M0 255H880M220 0V340M440 0V340M660 0V340" stroke={grid} strokeWidth="1" fill="none" />
-      <rect x="24" y="24" width="832" height="292" rx="2" fill="none" stroke={muted} strokeDasharray="4 6" />
-      <path d="M244 170H340M540 170H636" pathLength={100} fill="none" stroke={accent} strokeWidth="2" />
-      <path d="M736 112V62H144V112" pathLength={100} fill="none" stroke={muted} strokeWidth="1.25" strokeDasharray="5 4" />
+    <>
+      <svg
+        className="sdc-svg sdc-svg--desktop"
+        viewBox="0 0 880 340"
+        role={negative ? undefined : "img"}
+        aria-label={negative ? undefined : "Diagrama técnico Full-Stack: Base de Dados, Lógica Back-End e Interface Web"}
+        aria-hidden={negative ? "true" : undefined}
+      >
+        <path d="M0 85H880M0 170H880M0 255H880M220 0V340M440 0V340M660 0V340" stroke={grid} strokeWidth="1" fill="none" />
+        <rect x="24" y="24" width="832" height="292" rx="2" fill="none" stroke={muted} strokeDasharray="4 6" />
+        <path d="M244 170H340M540 170H636" pathLength={100} fill="none" stroke={accent} strokeWidth="2" />
+        <path d="M736 112V62H144V112" pathLength={100} fill="none" stroke={muted} strokeWidth="1.25" strokeDasharray="5 4" />
 
-      {STRATA.map((b, i) => {
-        const cx = b.x + 100;
-        const mid = i === 1;
-        return (
-          <g key={b.t} className={b.cls}>
-            <rect x={b.x} y={b.y} width="200" height={b.h} rx="2" fill={fill} stroke={mid ? accent : stroke} strokeWidth={mid ? 2 : 1.5} />
-            {!mid && <line x1={b.x} y1={b.y + 26} x2={b.x + 200} y2={b.y + 26} stroke={accent} strokeWidth="1.5" />}
-            <text x={cx} y={130} textAnchor="middle" fill={accent} className="sdc-svg-sub">{b.k}</text>
-            <text x={cx} y={mid ? 164 : 168} textAnchor="middle" fill={stroke} className="sdc-svg-label">{b.t}</text>
-            <text x={cx} y={mid ? 190 : 192} textAnchor="middle" fill={muted} className="sdc-svg-sub">{b.s1}</text>
-            <text x={cx} y={mid ? 209 : 210} textAnchor="middle" fill={muted} className="sdc-svg-sub">{b.s2}</text>
-          </g>
-        );
-      })}
+        {STRATA.map((b, i) => {
+          const cx = b.x + 100;
+          const mid = i === 1;
+          return (
+            <g key={b.t} className={b.cls}>
+              <rect x={b.x} y={b.y} width="200" height={b.h} rx="2" fill={fill} stroke={mid ? accent : stroke} strokeWidth={mid ? 2 : 1.5} />
+              {!mid && <line x1={b.x} y1={b.y + 26} x2={b.x + 200} y2={b.y + 26} stroke={accent} strokeWidth="1.5" />}
+              <text x={cx} y={130} textAnchor="middle" fill={accent} className="sdc-svg-sub">{b.k}</text>
+              <text x={cx} y={mid ? 164 : 168} textAnchor="middle" fill={stroke} className="sdc-svg-label">{b.t}</text>
+              <text x={cx} y={mid ? 190 : 192} textAnchor="middle" fill={muted} className="sdc-svg-sub">{b.s1}</text>
+              <text x={cx} y={mid ? 209 : 210} textAnchor="middle" fill={muted} className="sdc-svg-sub">{b.s2}</text>
+            </g>
+          );
+        })}
 
-      <text x="440" y="52" textAnchor="middle" fill={muted} className="sdc-svg-sub">Ciclo pedido HTTP, validação de domínio e resposta estruturada</text>
-      <text x="44" y="294" textAnchor="start" fill={muted} className="sdc-svg-sub">Negativo Pinho (#10261F)</text>
-      <text x="836" y="294" textAnchor="end" fill={muted} className="sdc-svg-sub">Positivo Pedra-Sabão (#EDF1EC)</text>
-    </svg>
+        <text x="440" y="52" textAnchor="middle" fill={muted} className="sdc-svg-sub">Ciclo pedido HTTP, validação de domínio e resposta estruturada</text>
+        <text x="44" y="294" textAnchor="start" fill={muted} className="sdc-svg-sub">Estrutura e Servidor</text>
+        <text x="836" y="294" textAnchor="end" fill={muted} className="sdc-svg-sub">Interface e Leitura</text>
+      </svg>
+
+      <svg
+        className="sdc-svg sdc-svg--mobile"
+        viewBox="0 0 340 420"
+        role={negative ? undefined : "img"}
+        aria-label={negative ? undefined : "Diagrama técnico vertical Full-Stack: Base de Dados, Lógica Back-End e Interface Web"}
+        aria-hidden={negative ? "true" : undefined}
+      >
+        <path d="M0 105H340M0 210H340M0 315H340M170 0V420" stroke={grid} strokeWidth="1" fill="none" />
+        <rect x="14" y="14" width="312" height="392" rx="2" fill="none" stroke={muted} strokeDasharray="4 6" />
+        <path d="M170 124V152M170 256V284" pathLength={100} fill="none" stroke={accent} strokeWidth="2" />
+
+        {STRATA.map((b, i) => {
+          const y = 26 + i * 130;
+          const mid = i === 1;
+          return (
+            <g key={b.t} className={b.cls}>
+              <rect x="30" y={y} width="280" height="98" rx="2" fill={fill} stroke={mid ? accent : stroke} strokeWidth={mid ? 2 : 1.5} />
+              <line x1="30" y1={y + 24} x2="310" y2={y + 24} stroke={accent} strokeWidth="1.25" />
+              <text x="170" y={y + 17} textAnchor="middle" fill={accent} className="sdc-svg-mob-sub">{b.k}</text>
+              <text x="170" y={y + 47} textAnchor="middle" fill={stroke} className="sdc-svg-mob-label">{b.t}</text>
+              <text x="170" y={y + 68} textAnchor="middle" fill={muted} className="sdc-svg-mob-sub">{b.s1}</text>
+              <text x="170" y={y + 86} textAnchor="middle" fill={muted} className="sdc-svg-mob-sub">{b.s2}</text>
+            </g>
+          );
+        })}
+      </svg>
+    </>
   );
 }
 

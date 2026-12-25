@@ -133,6 +133,10 @@
   height: 100%;
 }
 
+.sdc-svg--mobile {
+  display: none;
+}
+
 .sdc-strata-l {
   transform: translate3d(var(--sdc-shift-a, 0px), 0, 0);
   will-change: transform;
@@ -153,6 +157,18 @@
   font-family: var(--v3-font-body, system-ui, sans-serif);
   font-weight: 500;
   font-size: 11.5px;
+}
+
+.sdc-svg-mob-label {
+  font-family: var(--v3-font-display, Georgia, serif);
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.sdc-svg-mob-sub {
+  font-family: var(--v3-font-body, system-ui, sans-serif);
+  font-weight: 500;
+  font-size: 12.5px;
 }
 
 .sdc-seam {
@@ -180,7 +196,7 @@
 
 .sdc-seam-handle {
   position: absolute;
-  top: 50%;
+  top: 9%;
   left: -13px;
   width: 26px;
   height: 26px;
@@ -215,8 +231,20 @@
 
 @media (max-width: 640px) {
   .sdc-stage {
-    aspect-ratio: 880 / 420;
-    min-height: 210px;
+    aspect-ratio: 340 / 420;
+    min-height: 360px;
+  }
+
+  .sdc-svg--desktop {
+    display: none;
+  }
+
+  .sdc-svg--mobile {
+    display: block;
+  }
+
+  .sdc-seam-handle {
+    top: 8%;
   }
 
   .sdc-btn {

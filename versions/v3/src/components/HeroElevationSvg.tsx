@@ -31,7 +31,7 @@ export function HeroElevationSvg() {
           Interface Front-End
         </text>
         <text x="112" y="99" className={styles.stratumMeta}>
-          HTML, CSS, JavaScript, TypeScript, Angular, Laravel Blade
+          HTML, CSS, JavaScript, TypeScript, Angular, Laravel (Blade)
         </text>
 
         {/* Ligação vertical 1 -> 2 */}
@@ -43,7 +43,7 @@ export function HeroElevationSvg() {
           Lógica Back-End
         </text>
         <text x="112" y="187" className={styles.stratumMeta}>
-          PHP, Laravel, Node.js, ExpressJS, Jest, APIs RESTful
+          PHP, Laravel, Node.js, ExpressJS, Jest
         </text>
 
         {/* Ligação vertical 2 -> 3 */}
