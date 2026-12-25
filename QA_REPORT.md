@@ -680,3 +680,108 @@ Total: **37 PNGs** + `qa-results.json` + `qa-r5-extras.json`.
 
 - `node scripts/serve-compare.mjs` encerrado via `SIGTERM` + `wait $PID` após a suíte R5 e após a atualização de `compare-1440.png`.
 - Verificação final `ss -tlnp`: **`ALL_PORTS_4170_4174_FREE`** — portas `4170`, `4171`, `4172`, `4173` e `4174` livres.
+
+---
+
+## Ronda 6 — V3 («Monografia Penha & Pinho»), Motion Lab (7 protótipos) e Portal 3 Versões
+
+**Data:** 2026-12-25  
+**Contexto:** Auditoria técnica, estática e visual completa de **V3 (`versions/v3/`, porta `4174`)**, **Motion Lab (`motion-lab/`, porta `4173`, agora com 7 protótipos `#1–#7`)** e **Portal Compare (`compare.html`, porta `4170`, modos `V1 | V2`, `V1 | V3`, `V2 | V3`, `V1 | V2 | V3`)**. `versions/v1/` (`9,35/10`) e `versions/v2/` (`9,40/10`) permaneceram **congeladas** e inalteradas. Históricos `ronda-1..5/` preservados intactos.  
+**Script executado:** `qa-screenshots/qa_r6.py`.
+
+---
+
+### 1. Resumo Executivo
+
+- **V3 tecnicamente excelente no Dia 1:** **`0` erros/warnings CSP**, **`0` `data:font/` inline**, **`0` atributos JSX `style={{}}`**, **`0` imports cross-folder**, **`2/2` preloads `.woff2` HTTP `200` (`0` *unused preload*)**, **`0` falhas WCAG AA** em todas as 5 rotas (`213` amostras, mín. **`6.25:1`**), **`65/65` alvos táteis `>= 44×44px`** em `390×844` (`0` abaixo de `44px`!), **`27/27` glifos PT-PT** validados em `Bitter` e `Instrument Sans` (`0` fallbacks suspeitos), **Dock inferior livre acima do rodapé** (`footerPaddingBottom: 92px`, folga de `26px`), **`0` overflow** em `1440/1280/768/390`, `34/34` testes Vitest e `wrangler deploy --dry-run` verde (`exit 0`).
+- **Motion Lab (7 protótipos `#1–#7`):** `tsc` e `build` OK, `0` erros/overflow em `1440/1280/768/390` e nos separadores isolados `#6 HorizontalEditorialTrack` e `#7 SplitDepthCurtain`.
+- **Compare Portal (`4170`):** atualizado com **V1 (Congelada `9,35`) | V2 (Congelada `9,40`) | V3 (Penha & Pinho) | Motion Lab (7 protótipos)**, `0` erros, `3/3` bloqueios de path traversal.
+- **Achados visuais/copy de V3 para refação/polimento (Gatekeeper):** identificados **4 pontos concretos de média/baixa severidade** na inspeção visual dos screenshots (§5 abaixo), nenhum bloqueador técnico.
+
+---
+
+### 2. Builds, Testes Unitários e Dimensões de Bundle (`dist/`, `gzip -9`)
+
+| Projeto | `tsc` | `vitest` | `build` | HTML (raw / gz9) | `index-*.js` (raw / gz9) | `vendor-react-*.js` (raw / gz9) | `runtime` (raw / gz9) | Soma JS Inicial (raw / gz9) | CSS Total (raw / gz9) | Fontes `.woff2` (raw) | Total `dist/` (raw / gz9) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **V1** *(Congelada R5)* | OK | 29/29 | OK | 4,403 / 1,289 B | 41,061 / 12,732 B | 255,233 / 80,049 B | 590 / 357 B | 296,884 / **93,138 B** | 41,306 / 10,365 B | 69,224 B (3 fich.) | 510,467 / 243,258 B |
+| **V2** *(Congelada R5)* | OK | 32/32 | OK | 4,515 / 1,301 B | 37,838 / 12,546 B | 255,080 / 80,044 B | 590 / 357 B | 293,508 / **92,947 B** | 45,985 / 10,564 B | 68,792 B (5 fich.) | 499,281 / 239,884 B |
+| **V3** (`versions/v3`) | OK | **34/34** (6 fich.) | OK (642 ms) | 4,673 / 1,392 B | **33,456 / 10,746 B** (`10.49 KiB`) | 255,068 / **80,014 B** | 590 / 357 B | 289,114 / **91,117 B** (`88.98 KiB`) | 37,368 / **8,992 B** (entry `4,793 B`) | **88,876 B** (5 fich. `latin`) | **525,492 / 280,528 B** (23 fich.) |
+| **Motion Lab** (7 prot.) | OK | n/a | OK (467 ms) | 672 / 436 B | 257,007 / 78,950 B | — | — | 257,007 / 78,950 B | 30,253 / 6,094 B | 0 B | **288,238 / 85,707 B** (4 fich.) |
+
+- **Fontes V3 (`versions/v3/dist/assets/*.woff2`, `latin`):**
+  - `bitter-latin-600-normal`: `18,804 B`, `bitter-latin-700-normal`: `18,572 B`
+  - `instrument-sans-latin-400-normal`: `16,860 B`, `instrument-sans-latin-500-normal`: `17,232 B`, `instrument-sans-latin-600-normal`: `17,408 B`
+- **`og-image.png` V3 (`versions/v3/public/og-image.png`):** PNG **`1200×630`**, **`86,055 B`** (`<= 120 KB`), HTTP `200` (`image/png`). Inspecionado visualmente com `view_file`: díptico Pinho/Pedra-Sabão com divisória borgonha, fontes reais `Bitter`/`Instrument Sans`, zero overflow/colisões e acentos PT-PT nítidos.
+- **`wrangler deploy --dry-run` (`4.177.0`, sem deploy real/login):**
+  - **V3:** `exit 0`, `Read 24 files` de `versions/v3/dist`, Worker upload `5.11 KiB / gzip: 1.79 KiB`, binding `env.ASSETS`.
+
+---
+
+### 3. Verificações Live Playwright — V3 (`4174`), Motion Lab (`4173`) e Compare (`4170`)
+
+| Verificação | V3 (`4174`) | Resultado |
+| :--- | :--- | :---: |
+| Rotas e `page.reload()` SPA | `/`, `/competencias`, `/projetos`, `/contacto`, `/rota-que-nao-existe` (`200`/`200`, `1 <h1>`, `robots="noindex, nofollow"` na 404) | **OK** |
+| Assets inexistentes com extensão | `/assets/nao-existe-qa.js` e `/nao-existe-qa.png` → HTTP `404` (`text/plain`, sem HTML) | **OK** |
+| CSP estrita real (`public/_headers`) | `0` violações, `0` erros, `0` warnings | **OK** |
+| Preloads `.woff2` (4,2 s espera) | `bitter-latin-700` (`18,572 B`) + `instrument-sans-latin-400` (`16,860 B`) → HTTP `200`, `font/woff2`, **`0` *unused preload*** | **OK** |
+| JSON-LD `@graph` + metas sociais | `["Person", "WebSite"]`, 2 `sameAs` pessoais, 20 `knowsAbout`, `og:image:type="image/png"`, `og:image:alt`, `twitter:image:alt` | **OK** |
+| `sitemap.xml` / `robots.txt` / `favicon.svg` | Todos HTTP `200` (`sitemap.xml` com 4 `<loc>`) | **OK** |
+| Glifos PT-PT (`27` caracteres) | `Bitter` (`600/700`) e `Instrument Sans` (`400/500/600`): **`0` suspeitos de fallback** | **OK** |
+| Overflow horizontal (`1440/1280/768/390`) | `0` problemas em todas as 5 rotas | **OK** |
+| Contraste WCAG AA (incl. fora da dobra) | `/` (69, mín. `6.25:1`), `/competencias` (55, mín. `6.25:1`), `/projetos` (42, mín. `7.04:1`), `/contacto` (30, mín. `7.04:1`), 404 (17, mín. `7.66:1`) → **`0` falhas** | **OK** |
+| Alvos táteis `390×844` (`>= 44×44px`) | `/` **`23/23`**, `/competencias` **`12/12`**, `/projetos` **`15/15`**, `/contacto` **`15/15`** → **`65/65` (`0` falhas!)** | **OK** |
+| Dock inferior acima do rodapé (`scroll 100%`) | `dockTop: 834px`, `dockHeight: 54px`, `maxFooterContentBottom: 808px`, `footerPaddingBottom: 92px`, `clearedAboveDock: True` | **OK** |
+| 1.º `Tab` & Âncora `#back-end` lazy | Skip-link (`#conteudo-principal`, outline `2px solid rgb(140,29,64)`); `/competencias#back-end` → `scrollY: 963, top: 24, inViewport: True` | **OK** |
+| Transição `.v3-route-enter` | Normal: `v3RouteIn / 0.16s`; `reduced-motion`: **`none / 0s`** | **OK** |
+| `reduced-motion` (`#6` + `#7`) | `prefersReduced: true`, `hasStaticLabel: true` (`"Estático"` em `home-1440-reduced-motion.png`) | **OK** |
+| Contacto (`POST /api/contact`) | Validação cliente (`2` `[aria-invalid]`, `2` `[role="alert"]`), foco auto vazio → `input[name="email"]`, curto → `textarea[name="message"]`, fallback `mailto:` pré-preenchido com mensagem preservada | **OK** |
+| 404 dedicada | `mainHeight: 659px`, `sectionHeight: 560px`, atalho `"Ver competências"` presente | **OK** |
+| Motion Lab (`4173`) — 7 protótipos | `#1–#7` listados, `0` erros/overflow em `1440/1280/768/390` e nos tabs isolados `#6` e `#7` | **OK** |
+| Portal Compare (`4170`) | `status.json` reporta V1/V2/V3/ML `available: true`; `3/3` path traversal bloqueados (`404`); `0` erros | **OK** |
+
+---
+
+### 4. Scroll Morphing V3 (`0% → 100%` em `1440×900`, `maxScroll = 4156px`)
+
+- `home-1440-00.png` (`scrollY=0`): Díptico Hero 50/50 nítido (`#10261F` / `#EDF1EC`) + elevação arquitetónica Full-Stack + ficha `"Formação atual"` / `"Qualificação"`.
+- `home-1440-25.png` (`scrollY=1039`): `#6 HorizontalEditorialTrack` em `2020 (21%)` com pranchas `2020` (ativa, barra borgonha) e `2021` legíveis e translação horizontal GPU.
+- `home-1440-50.png` (`scrollY=2078`): `#6` em `2023+ (93%)` com `2022` completa e `2023+` destacada (ver ressalva visual de borda direita abaixo).
+- `home-1440-75.png` (`scrollY=3117`): `#7 SplitDepthCurtain` a `Corte 51%` (duotone Pinho vs Pedra-Sabão).
+- `home-1440-100.png` (`scrollY=4156`): 3 áreas técnicas + banner CTA duotone + rodapé com reserva limpa acima do Dock.
+
+---
+
+### 5. Bugs, Ressalvas Visuais e Oportunidades Encontradas (V3)
+
+1. **[Média — V3 Visual / `#7 SplitDepthCurtain`] Puxador vertical (`|`) sobrepõe `"Lógica Back-End"` e legendas expõem códigos hex**  
+   - **Evidência:** em `v3/home-1440-75.png`, `v3/projetos-1440.png` e `v3/projetos-390.png`, a linha/puxador central a `50%–51%` atravessa diretamente as palavras `"Servidor e APIs"`, `"Lógica Back-End"` e `"ExpressJS"` (dificultando a leitura da letra sobre a costura). Além disso, os rótulos internos exibem **`"Negativo Pinho (#10261F)"`** e **`"Positivo Pedra-Sabão (#EDF1EC)"`** — códigos hexadecimais de implementação não devem aparecer na UI pública.
+2. **[Média — V3 Copy / Factual] Gralha em `PAP — Casual Design` e `"APIs RESTful"` na elevação genérica**  
+   - **Evidência:** em `v3/projetos-1440.png` (`PAP — Casual Design`), lê-se `"No âmbito da Prova de Aptidão Profissional, acordo com a empresa Casual Design para desenvolver..."` (falta verbo/locução — ex. `"em acordo com a empresa Casual Design, desenvolvi..."`). Em `og-image.png` e `HeroElevationSvg` (`home-1440-00.png`), `"APIs RESTful"` surge em `Lógica Back-End`, embora em `CONTENT.md` conste especificamente no estágio de 2022.
+3. **[Média — V3 Visual] Dobra inicial `390px` e borda direita de `2023+` em `#6`**  
+   - Em `v3/home-390.png`, o Dock fixo inferior sobrepõe `"MySQL, MariaDB, PostgreSQL"` no diagrama inicial (revelado ao fazer scroll, mas visualmente colado na dobra `844px`); em `v3/home-1440-00.png` e `v3/home-768.png`, o Dock também atravessa a linha descritiva de `"Percurso"` que espreita no rodapé da dobra.
+   - Em `v3/home-1440-50.png` (`2023+ (93%)`), a margem direita do cartão `2023+` está parcialmente recortada na janela da pista horizontal (a pista precisa apenas de terminar a translação antes ou dar mais folga lateral).
+4. **[Baixa — V3 Build / UX / Copy]**  
+   - `versions/v3/wrangler.jsonc` contém `"$schema": "node_modules/wrangler/config-schema.json"` sem `wrangler` em `devDependencies`.
+   - `versions/v3/src/pages/ContactPage.tsx:302` exibe `{message.length}` enquanto a validação aplica `.trim()`.
+   - `versions/v3/src/pages/ProjectsPage.tsx` (`v3/projetos-1440.png`): repete `"sem recorrer a iframes"` em duas frases consecutivas acima do explorador duotone.
+   - `textarea` usa `name="message"` (consistente com `worker.ts` V3, diferente de `name="mensagem"` em V1/V2 — sem bug funcional, apenas nota de consistência cross-version).
+
+---
+
+### 6. Lista de Ficheiros em `qa-screenshots/ronda-6/`
+
+Total: **20 PNGs** + `qa-results.json`.
+
+- **Compare (`4170`):** `qa-screenshots/ronda-6/compare-1440.png`
+- **Motion Lab (`4173`):** `motion-lab/home-1440.png`, `motion-lab/home-390.png`
+- **V3 (`4174` — 17 PNGs):** `home-1440-00/25/50/75/100.png`, `home-1440-reduced-motion.png`, `home-1280.png`, `home-768.png`, `home-390.png`, `competencias-1440/390.png`, `projetos-1440/390.png`, `contacto-1440/390.png`, `notfound-1440/390.png`.
+- **Dados brutos:** `qa-screenshots/ronda-6/qa-results.json`.
+
+---
+
+### 7. Encerramento do Servidor e Estado das Portas
+
+- `node scripts/serve-compare.mjs` encerrado via `SIGTERM` + `wait $PID` após cada execução (principal, verificação `.v3-route-enter` / tabs Motion Lab e atualização de `compare-1440.png`).
+- Verificação final `ss -tlnp`: **`ALL_PORTS_4170_4174_FREE`** — todas as portas `4170`, `4171`, `4172`, `4173` e `4174` livres.

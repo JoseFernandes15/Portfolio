@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23181c22'/%3E%3Crect x='6' y='8' width='8' height='16' rx='1.5' fill='%2368b5ff'/%3E%3Crect x='18' y='8' width='8' height='16' rx='1.5' fill='%23e0ab5e'/%3E%3C/svg%3E" />
-    <title>Comparador — Portfólio José Fernandes (V1 · V2 · Motion Lab)</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23181c22'/%3E%3Crect x='4' y='8' width='6' height='16' rx='1' fill='%2368b5ff'/%3E%3Crect x='13' y='8' width='6' height='16' rx='1' fill='%23e0ab5e'/%3E%3Crect x='22' y='8' width='6' height='16' rx='1' fill='%237ee0ac'/%3E%3C/svg%3E" />
+    <title>Comparador — Portfólio José Fernandes (V1 · V2 · V3 · Motion Lab)</title>
     <style>
       :root {
         --bg: #111418;
@@ -41,7 +41,7 @@
         padding: 12px 18px;
         display: flex;
         flex-wrap: wrap;
-        gap: 12px 18px;
+        gap: 10px 16px;
         align-items: center;
         justify-content: space-between;
       }
@@ -74,6 +74,11 @@
         color: #7ee0ac;
       }
 
+      .badge-frozen {
+        border-color: rgba(104, 181, 255, 0.45);
+        color: #93cbff;
+      }
+
       .badge-warn {
         border-color: rgba(224, 166, 75, 0.45);
         color: #f3c879;
@@ -82,12 +87,13 @@
       .controls {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px 14px;
+        gap: 8px 12px;
         align-items: center;
       }
 
       .group {
         display: inline-flex;
+        flex-wrap: wrap;
         align-items: center;
         background: var(--panel);
         border: 1px solid var(--border);
@@ -111,7 +117,7 @@
         background: transparent;
         border: 1px solid transparent;
         border-radius: 4px;
-        padding: 5px 9px;
+        padding: 5px 8px;
         cursor: pointer;
         text-decoration: none;
         display: inline-flex;
@@ -159,7 +165,7 @@
       .direct-links {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px 12px;
+        gap: 6px 14px;
         align-items: center;
       }
 
@@ -184,16 +190,27 @@
         align-items: start;
       }
 
-      .frames-grid.mode-side {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
       .frames-grid.mode-single {
         grid-template-columns: minmax(0, 1fr);
       }
 
-      @media (max-width: 960px) {
-        .frames-grid.mode-side {
+      .frames-grid.mode-pair {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .frames-grid.mode-triple {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      @media (max-width: 1180px) {
+        .frames-grid.mode-triple {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 860px) {
+        .frames-grid.mode-pair,
+        .frames-grid.mode-triple {
           grid-template-columns: minmax(0, 1fr);
         }
       }
@@ -234,7 +251,7 @@
         background: #0b0d10;
         display: flex;
         justify-content: center;
-        min-height: 760px;
+        min-height: 520px;
       }
 
       .frame-scaler {
@@ -282,21 +299,21 @@
       table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 12px;
+        font-size: 11.5px;
       }
 
       th,
       td {
         text-align: left;
-        padding: 8px 10px;
+        padding: 7px 8px;
         border-bottom: 1px solid var(--border);
         white-space: nowrap;
       }
 
       th {
-        font-size: 11px;
+        font-size: 10.5px;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.03em;
         color: var(--muted);
         background: var(--panel-2);
       }
@@ -354,19 +371,20 @@
     <header class="topbar">
       <div class="brand">
         <h1>Comparador · Portfólio José Fernandes</h1>
-        <span id="qa-badge" class="badge badge-ok">QA Ronda 5 · Aprovado · 0 erros</span>
+        <span id="qa-badge" class="badge badge-ok">QA Ronda 6 · V1/V2/V3</span>
       </div>
 
       <div class="controls">
         <div class="group" role="group" aria-label="Modo de visualização">
           <span class="group-label">Vista</span>
-          <button type="button" data-mode="side" class="active">V1 | V2</button>
+          <button type="button" data-mode="v1-v2">V1 | V2</button>
+          <button type="button" data-mode="v1-v3">V1 | V3</button>
+          <button type="button" data-mode="v2-v3">V2 | V3</button>
+          <button type="button" data-mode="all" class="active">V1 | V2 | V3</button>
           <button type="button" data-mode="v1">V1</button>
           <button type="button" data-mode="v2">V2</button>
+          <button type="button" data-mode="v3" id="btn-mode-v3">V3</button>
           <button type="button" data-mode="motion-lab">Motion Lab</button>
-          <button type="button" data-mode="v3" id="btn-mode-v3" disabled title="Inativo até existir versions/v3/dist">
-            V3 (4174)
-          </button>
         </div>
 
         <div class="group" role="group" aria-label="Rota">
@@ -395,28 +413,29 @@
         <span>Abrir direto:</span>
         <a id="link-v1" href="http://localhost:4171/" target="_blank" rel="noopener noreferrer">V1 (:4171) ↗</a>
         <a id="link-v2" href="http://localhost:4172/" target="_blank" rel="noopener noreferrer">V2 (:4172) ↗</a>
+        <a id="link-v3" href="http://localhost:4174/" target="_blank" rel="noopener noreferrer">V3 (:4174) ↗</a>
         <a id="link-ml" href="http://localhost:4173/" target="_blank" rel="noopener noreferrer">Motion Lab (:4173) ↗</a>
-        <a id="link-v3" href="http://localhost:4174/" target="_blank" rel="noopener noreferrer" class="hidden">V3 (:4174) ↗</a>
       </div>
-      <div id="slot-status" class="status-pill">V3 (4174): inativo (sem versions/v3/dist)</div>
+      <div id="slot-status" class="status-pill">V1 (Congelada 9,35) · V2 (Congelada 9,40) · V3 (QA Ronda 6) · Motion Lab (7 protótipos)</div>
     </div>
 
     <main class="stage">
-      <section id="frames-grid" class="frames-grid mode-side" aria-label="Área de comparação"></section>
+      <section id="frames-grid" class="frames-grid mode-triple" aria-label="Área de comparação"></section>
 
       <section class="summary">
         <article class="card">
-          <h2>Resumo Técnico e Dimensões de Bundle (Ronda 5)</h2>
+          <h2>Resumo Técnico e Dimensões de Bundle (Ronda 6 — V3 + Motion Lab)</h2>
           <p>
-            Medições exatas em <code>dist/</code> pré-congelamento de V1 e V2 (<code>gzip -9</code>):
-            V1 <code>index</code> <strong>12,732 B</strong> + <code>vendor-react</code> <strong>80,049 B</strong> + <code>runtime</code> 357 B = <strong>93,138 B gz9</strong> (≤ 95 KB);
-            V2 <code>index</code> <strong>12,546 B</strong> + <code>vendor-react</code> <strong>80,044 B</strong> + <code>runtime</code> 357 B = <strong>92,947 B gz9</strong> (≤ 95 KB).
+            Medições exatas em <code>dist/</code> (<code>gzip -9</code>).
+            <strong>V1</strong> e <strong>V2</strong> estão congeladas após aprovação definitiva na Ronda 5 (<code>9,35/10</code> e <code>9,40/10</code>).
+            <strong>V3 («Monografia Penha &amp; Pinho»)</strong> isola <code>vendor-react</code> (<code>index</code> <strong>10,746 B</strong> gz9, soma JS inicial <strong>91,117 B</strong> gz9 ≤ 95 KB).
           </p>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>Projeto</th>
+                  <th>Estado</th>
                   <th>tsc</th>
                   <th>vitest</th>
                   <th>build</th>
@@ -429,7 +448,8 @@
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>V1 — Editorial Claro</strong> (:4171)</td>
+                  <td><strong>V1 — Planta &amp; Cantaria</strong> (:4171)</td>
+                  <td><span class="badge badge-frozen">Congelada 9,35</span></td>
                   <td><span class="badge badge-ok">OK</span></td>
                   <td><span class="badge badge-ok">29/29</span></td>
                   <td><span class="badge badge-ok">OK</span></td>
@@ -440,7 +460,8 @@
                   <td class="num">510,467 B / 243,258 B</td>
                 </tr>
                 <tr>
-                  <td><strong>V2 — Dark Tecnológico</strong> (:4172)</td>
+                  <td><strong>V2 — Estúdio Abissal</strong> (:4172)</td>
+                  <td><span class="badge badge-frozen">Congelada 9,40</span></td>
                   <td><span class="badge badge-ok">OK</span></td>
                   <td><span class="badge badge-ok">32/32</span></td>
                   <td><span class="badge badge-ok">OK</span></td>
@@ -451,61 +472,78 @@
                   <td class="num">499,281 B / 239,884 B</td>
                 </tr>
                 <tr>
-                  <td><strong>Motion Lab</strong> (:4173)</td>
+                  <td><strong>V3 — Penha &amp; Pinho</strong> (:4174)</td>
+                  <td><span class="badge badge-ok">QA Ronda 6</span></td>
+                  <td><span class="badge badge-ok">OK</span></td>
+                  <td><span class="badge badge-ok">34/34</span></td>
+                  <td><span class="badge badge-ok">OK</span></td>
+                  <td class="num">4,673 B / 1,392 B</td>
+                  <td class="num">10,746 B / 91,117 B</td>
+                  <td class="num">37,368 B / 8,992 B</td>
+                  <td class="num">88,876 B (5 fich.)</td>
+                  <td class="num">525,492 B / 280,528 B</td>
+                </tr>
+                <tr>
+                  <td><strong>Motion Lab</strong> (:4173 · 7 protótipos)</td>
+                  <td><span class="badge badge-ok">#1–#7 OK</span></td>
                   <td><span class="badge badge-ok">OK</span></td>
                   <td><span class="badge">n/a</span></td>
                   <td><span class="badge badge-ok">OK</span></td>
-                  <td class="num">672 B / 437 B</td>
-                  <td class="num">75,924 B / 75,924 B</td>
-                  <td class="num">22,144 B / 4,841 B</td>
+                  <td class="num">672 B / 436 B</td>
+                  <td class="num">78,950 B / 78,950 B</td>
+                  <td class="num">30,253 B / 6,094 B</td>
                   <td class="num">0 B</td>
-                  <td class="num">269,307 B / 81,429 B</td>
+                  <td class="num">288,238 B / 85,707 B</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p id="qa-summary-note" style="margin-top: 10px; margin-bottom: 0;">
-            Estado QA Ronda 5 (ver <code>QA_REPORT.md</code>): <strong>V1 e V2 prontas para congelamento</strong> — <code>tsc</code>/<code>vitest</code> (V1 29/29, V2 32/32)/<code>build</code>/<code>wrangler --dry-run</code> OK;
-            <strong>0 erros/warnings CSP</strong>, <strong>0 falhas WCAG AA</strong>, <strong>0 overflow</strong>;
-            alvos táteis <code>390×844</code> ≥ 44×44px: <strong>V1 68/68</strong>, <strong>V2 52/53</strong> (único &lt;44px é link inline de email em prosa);
-            transições <code>160ms</code> desativadas em <code>reduced-motion</code> (<code>none / 0s</code>), 404 preenchidas + <code>"Ver competências"</code>, foco automático no 1.º campo inválido em <code>/contacto</code> e <code>v2/home-390.png</code> limpo.
+            Estado QA Ronda 6 (ver <code>QA_REPORT.md</code>): <strong>V3 tecnicamente verde</strong> — <code>tsc</code>/<code>vitest</code> (34/34)/<code>build</code>/<code>wrangler --dry-run</code> OK;
+            <strong>0 erros/warnings CSP</strong>, <strong>2/2 preloads <code>.woff2</code></strong> (0 warnings), <strong>0 falhas WCAG AA</strong> (213 amostras, mín. <code>6.25:1</code>),
+            <strong>65/65 alvos táteis ≥ 44×44px</strong> em <code>390×844</code>, <strong>Dock livre</strong> acima do rodapé (<code>92px</code> padding), <strong>27/27 glifos PT-PT</strong> limpos, <strong>Motion Lab #1–#7</strong> OK.
+            Pequenos polimentos visuais/copy de V3 listados em <code>QA_REPORT.md</code> §5 (puxador e legendas hex de <code>SplitDepthCurtain</code>, gralha <em>"acordo com"</em> em PAP, dobra <code>390px</code>).
           </p>
         </article>
 
         <article class="card">
-          <h2>Pré-visualização Rápida de Capturas (Ronda 5)</h2>
+          <h2>Pré-visualização Rápida de Capturas (Ronda 6 — V3 &amp; Motion Lab)</h2>
           <p>
-            Servidas em modo só-leitura a partir de <code>/qa-screenshots/ronda-5/</code> (protegido contra path traversal).
-            Os históricos anteriores permanecem intactos em <code>ronda-1/</code> .. <code>ronda-4/</code>.
+            Servidas em modo só-leitura a partir de <code>/qa-screenshots/ronda-6/</code> (protegido contra path traversal).
+            Os históricos anteriores permanecem intactos em <code>ronda-1/</code> .. <code>ronda-5/</code>.
           </p>
           <div class="shots-grid">
-            <a class="shot-link" href="/qa-screenshots/ronda-5/v1/home-1440-00.png" target="_blank" rel="noopener noreferrer">
-              <img src="/qa-screenshots/ronda-5/v1/home-1440-00.png" alt="V1 Home 1440px (topo)" loading="lazy" />
-              <span>v1/home-1440-00.png</span>
+            <a class="shot-link" href="/qa-screenshots/ronda-6/v3/home-1440-00.png" target="_blank" rel="noopener noreferrer">
+              <img src="/qa-screenshots/ronda-6/v3/home-1440-00.png" alt="V3 Home 1440px (topo)" loading="lazy" />
+              <span>v3/home-1440-00.png</span>
             </a>
-            <a class="shot-link" href="/qa-screenshots/ronda-5/v2/home-1440-00.png" target="_blank" rel="noopener noreferrer">
-              <img src="/qa-screenshots/ronda-5/v2/home-1440-00.png" alt="V2 Home 1440px (topo)" loading="lazy" />
-              <span>v2/home-1440-00.png</span>
+            <a class="shot-link" href="/qa-screenshots/ronda-6/v3/home-1440-50.png" target="_blank" rel="noopener noreferrer">
+              <img src="/qa-screenshots/ronda-6/v3/home-1440-50.png" alt="V3 Home 1440px (50%)" loading="lazy" />
+              <span>v3/home-1440-50.png</span>
             </a>
-            <a class="shot-link" href="/qa-screenshots/ronda-5/v2/home-390.png" target="_blank" rel="noopener noreferrer">
-              <img src="/qa-screenshots/ronda-5/v2/home-390.png" alt="V2 Home 390px" loading="lazy" />
-              <span>v2/home-390.png</span>
+            <a class="shot-link" href="/qa-screenshots/ronda-6/v3/home-390.png" target="_blank" rel="noopener noreferrer">
+              <img src="/qa-screenshots/ronda-6/v3/home-390.png" alt="V3 Home 390px" loading="lazy" />
+              <span>v3/home-390.png</span>
             </a>
-            <a class="shot-link" href="/qa-screenshots/ronda-5/v1/notfound-1440.png" target="_blank" rel="noopener noreferrer">
-              <img src="/qa-screenshots/ronda-5/v1/notfound-1440.png" alt="V1 404 1440px" loading="lazy" />
-              <span>v1/notfound-1440.png</span>
+            <a class="shot-link" href="/qa-screenshots/ronda-6/v3/competencias-1440.png" target="_blank" rel="noopener noreferrer">
+              <img src="/qa-screenshots/ronda-6/v3/competencias-1440.png" alt="V3 Competências 1440px" loading="lazy" />
+              <span>v3/competencias-1440.png</span>
             </a>
-            <a class="shot-link" href="/qa-screenshots/ronda-5/v2/notfound-1440.png" target="_blank" rel="noopener noreferrer">
-              <img src="/qa-screenshots/ronda-5/v2/notfound-1440.png" alt="V2 404 1440px" loading="lazy" />
-              <span>v2/notfound-1440.png</span>
+            <a class="shot-link" href="/qa-screenshots/ronda-6/v3/projetos-1440.png" target="_blank" rel="noopener noreferrer">
+              <img src="/qa-screenshots/ronda-6/v3/projetos-1440.png" alt="V3 Projetos 1440px" loading="lazy" />
+              <span>v3/projetos-1440.png</span>
             </a>
-            <a class="shot-link" href="/qa-screenshots/ronda-5/v1/contacto-390.png" target="_blank" rel="noopener noreferrer">
-              <img src="/qa-screenshots/ronda-5/v1/contacto-390.png" alt="V1 Contacto 390px" loading="lazy" />
-              <span>v1/contacto-390.png</span>
+            <a class="shot-link" href="/qa-screenshots/ronda-6/v3/contacto-390.png" target="_blank" rel="noopener noreferrer">
+              <img src="/qa-screenshots/ronda-6/v3/contacto-390.png" alt="V3 Contacto 390px" loading="lazy" />
+              <span>v3/contacto-390.png</span>
             </a>
-            <a class="shot-link" href="/qa-screenshots/ronda-5/v2/contacto-390.png" target="_blank" rel="noopener noreferrer">
-              <img src="/qa-screenshots/ronda-5/v2/contacto-390.png" alt="V2 Contacto 390px" loading="lazy" />
-              <span>v2/contacto-390.png</span>
+            <a class="shot-link" href="/qa-screenshots/ronda-6/v3/notfound-1440.png" target="_blank" rel="noopener noreferrer">
+              <img src="/qa-screenshots/ronda-6/v3/notfound-1440.png" alt="V3 404 1440px" loading="lazy" />
+              <span>v3/notfound-1440.png</span>
+            </a>
+            <a class="shot-link" href="/qa-screenshots/ronda-6/motion-lab/home-1440.png" target="_blank" rel="noopener noreferrer">
+              <img src="/qa-screenshots/ronda-6/motion-lab/home-1440.png" alt="Motion Lab 7 protótipos 1440px" loading="lazy" />
+              <span>motion-lab/home-1440.png</span>
             </a>
           </div>
         </article>
@@ -514,14 +552,25 @@
 
     <script>
       const APPS = {
-        v1: { id: "v1", title: "V1 — Editorial Claro", port: 4171, available: true },
-        v2: { id: "v2", title: "V2 — Dark Tecnológico", port: 4172, available: true },
-        "motion-lab": { id: "motion-lab", title: "Motion Lab", port: 4173, available: true },
-        v3: { id: "v3", title: "V3 — Fusão Final", port: 4174, available: false },
+        v1: { id: "v1", title: "V1 — Planta & Cantaria (Congelada)", port: 4171, available: true },
+        v2: { id: "v2", title: "V2 — Estúdio Abissal (Congelada)", port: 4172, available: true },
+        v3: { id: "v3", title: "V3 — Penha & Pinho (Duotone)", port: 4174, available: true },
+        "motion-lab": { id: "motion-lab", title: "Motion Lab (7 protótipos)", port: 4173, available: true },
+      };
+
+      const MODE_MAP = {
+        "v1-v2": ["v1", "v2"],
+        "v1-v3": ["v1", "v3"],
+        "v2-v3": ["v2", "v3"],
+        all: ["v1", "v2", "v3"],
+        v1: ["v1"],
+        v2: ["v2"],
+        v3: ["v3"],
+        "motion-lab": ["motion-lab"],
       };
 
       const state = {
-        mode: "side",
+        mode: "all",
         route: "/",
         width: 1440,
       };
@@ -531,22 +580,25 @@
       const btnModeV3 = document.getElementById("btn-mode-v3");
       const linkV3 = document.getElementById("link-v3");
 
+      function getActiveIds() {
+        const ids = MODE_MAP[state.mode] || ["v1", "v2", "v3"];
+        return ids.filter((id) => APPS[id]?.available !== false);
+      }
+
       function updateDirectLinks() {
         const suffix = state.route;
         document.getElementById("link-v1").href = `http://localhost:4171${suffix}`;
         document.getElementById("link-v2").href = `http://localhost:4172${suffix}`;
+        document.getElementById("link-v3").href = `http://localhost:4174${suffix}`;
         document.getElementById("link-ml").href = `http://localhost:4173/`;
-        if (APPS.v3.available) {
-          linkV3.href = `http://localhost:4174${suffix}`;
-          linkV3.classList.remove("hidden");
-        }
+        linkV3.classList.toggle("hidden", !APPS.v3.available);
       }
 
       function computeScale(containerWidth, targetWidth) {
         if (containerWidth <= 0 || targetWidth <= containerWidth - 2) {
           return 1;
         }
-        return Math.max(0.25, (containerWidth - 2) / targetWidth);
+        return Math.max(0.22, (containerWidth - 2) / targetWidth);
       }
 
       function applyScaling() {
@@ -561,16 +613,21 @@
           scaler.style.width = `${state.width}px`;
           scaler.style.transform = scale < 1 ? `scale(${scale.toFixed(4)})` : "none";
           const visualHeight = Math.round(820 * scale);
-          vp.style.height = `${Math.max(420, visualHeight + 2)}px`;
-          vp.style.minHeight = `${Math.max(420, visualHeight + 2)}px`;
+          vp.style.height = `${Math.max(360, visualHeight + 2)}px`;
+          vp.style.minHeight = `${Math.max(360, visualHeight + 2)}px`;
         });
       }
 
       function renderFrames() {
-        const activeIds =
-          state.mode === "side" ? ["v1", "v2"] : [state.mode];
+        const activeIds = getActiveIds();
+        const layoutClass =
+          activeIds.length >= 3
+            ? "mode-triple"
+            : activeIds.length === 2
+              ? "mode-pair"
+              : "mode-single";
 
-        framesGrid.className = `frames-grid ${activeIds.length === 2 ? "mode-side" : "mode-single"}`;
+        framesGrid.className = `frames-grid ${layoutClass}`;
         framesGrid.innerHTML = "";
 
         for (const id of activeIds) {
@@ -639,9 +696,10 @@
           state.width = Number(btn.getAttribute("data-width"));
           document.querySelectorAll("[data-width]").forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
+          const activeIds = getActiveIds();
           framesGrid.querySelectorAll(".frame-meta").forEach((el, idx) => {
-            const activeIds = state.mode === "side" ? ["v1", "v2"] : [state.mode];
             const app = APPS[activeIds[idx]];
+            if (!app) return;
             const r = app.id === "motion-lab" ? "/" : state.route;
             el.textContent = ` · :${app.port}${r} · ${state.width}px`;
           });
@@ -672,11 +730,11 @@
           }
           if (APPS.v3.available) {
             btnModeV3.disabled = false;
-            btnModeV3.removeAttribute("title");
             linkV3.classList.remove("hidden");
-            slotStatus.textContent = "V3 (4174): ativo";
+            slotStatus.textContent = "V1 (4171 · Congelada 9,35) · V2 (4172 · Congelada 9,40) · V3 (4174 · Ativa) · Motion Lab (4173 · 7 protótipos)";
             slotStatus.style.color = "#7ee0ac";
           } else {
+            btnModeV3.disabled = true;
             slotStatus.textContent = "V3 (4174): inativo (sem versions/v3/dist)";
           }
         })
