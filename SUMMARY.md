@@ -1,6 +1,6 @@
 # SUMMARY.md — Guia de Decisão (V1 vs V2)
 
-> Estado atualizado no fecho da **Ronda 3** (branch `redesign/swarm-v1-v2`). Este ficheiro é atualizado novamente no fim de cada ronda da Fase 6.
+> Estado atualizado no fecho da **Ronda 4** (branch `redesign/swarm-v1-v2`). Este ficheiro é atualizado novamente no fim de cada ronda da Fase 6.
 
 ## 1. Como abrir o portal de comparação localmente
 
@@ -16,26 +16,26 @@ node scripts/serve-compare.mjs
 | `http://localhost:4171` | **V1 — «Planta & Cantaria»** (polo claro arquitetónico) | `versions/v1/dist` |
 | `http://localhost:4172` | **V2 — «Estúdio de Precisão Abissal»** (polo escuro atmosférico) | `versions/v2/dist` |
 | `http://localhost:4173` | **Motion Lab** (sandbox com 5 protótipos independentes) | `motion-lab/dist` |
-| `http://localhost:4174` | *Slot reservado para V3 (quando criada na Ronda 6+)* | `versions/v3/dist` |
+| `http://localhost:4174` | *Slot reservado para V3 (após congelamento de V1 e V2 na Ronda 6+)* | `versions/v3/dist` |
 
 Para parar o servidor, prime `Ctrl+C`.
 
 ---
 
-## 2. Evolução das notas do `@diretor-critico` (`R1 → R2 → R3`, escala 0–10)
+## 2. Evolução das notas do `@diretor-critico` (`R1 → R2 → R3 → R4`, escala 0–10)
 
-| Critério | V1 (`R1 → R2 → R3`) | V2 (`R1 → R2 → R3`) |
+| Critério | V1 (`R1 → R2 → R3 → R4`) | V2 (`R1 → R2 → R3 → R4`) |
 | --- | :---: | :---: |
-| 1. Originalidade e anti-cliché | `7,0 → 8,6 →` **9,0** | `7,8 → 9,0 →` **9,2** |
-| 2. Tipografia e hierarquia | `6,8 → 8,4 →` **9,1** | `6,6 → 8,6 →` **9,2** |
-| 3. Coreografia de scroll e impacto visual | `4,5 → 8,2 →` **8,8** | `4,8 → 8,5 →` **8,9** |
-| 4. Consistência entre rotas e micro-interações | `6,5 → 8,7 →` **9,0** | `6,4 → 9,0 →` **9,2** |
-| 5. Mobile, acessibilidade e higiene React | `5,8 → 8,5 →` **9,0** | `4,4 → 8,7 →` **8,9** |
-| 6. Copy PT-PT, fidelidade e Cloudflare Workers | `7,2 → 8,8 →` **9,2** | `6,3 → 8,9 →` **9,2** |
-| **Média global** | **`6,30 → 8,53 → 9,02`** | **`6,05 → 8,78 → 9,10`** |
+| 1. Originalidade e anti-cliché | `7,0 → 8,6 → 9,0 →` **9,1** | `7,8 → 9,0 → 9,2 →` **9,3** |
+| 2. Tipografia e hierarquia | `6,8 → 8,4 → 9,1 →` **9,2** | `6,6 → 8,6 → 9,2 →` **9,3** |
+| 3. Coreografia de scroll e impacto visual | `4,5 → 8,2 → 8,8 →` **9,1** | `4,8 → 8,5 → 8,9 →` **9,2** |
+| 4. Consistência entre rotas e micro-interações | `6,5 → 8,7 → 9,0 →` **9,1** | `6,4 → 9,0 → 9,2 →` **9,2** |
+| 5. Mobile, acessibilidade e higiene React | `5,8 → 8,5 → 9,0 →` **9,2** | `4,4 → 8,7 → 8,9 →` **9,1** |
+| 6. Copy PT-PT, fidelidade e Cloudflare Workers | `7,2 → 8,8 → 9,2 →` **9,4** | `6,3 → 8,9 → 9,2 →` **9,4** |
+| **Média global** | **`6,30 → 8,53 → 9,02 → 9,18`** | **`6,05 → 8,78 → 9,10 → 9,25`** |
 
-- **Estado atual dos tickets**: 35/35 tickets de R1 e R2 `FECHADO`; `motion-lab/` aprovado definitivamente; 8 tickets de excelência abertos para a Ronda 4 (4 em V1, 4 em V2) para levar **todos os 6 critérios** a `>= 9,0/10`.
-- **Verificações transversais Ronda 3**: `0` erros CSP (com `public/_headers` real), `0` erros de consola, `0` falhas WCAG AA (V1: 277/277 amostras; V2: 223/223 amostras, incluindo secções fora da dobra), `0` overflow em `1440/1280/768/390`, 27 glifos PT-PT confirmados nos `.woff2` `latin`.
+- **Estado atual dos tickets**: **43/43 tickets de R1, R2 e R3 `FECHADO`**; ambas V1 e V2 atingem `>= 9,0/10` em todos os 6 critérios; `motion-lab/` aprovado definitivamente; 6 tickets finais de polimento abertos para a Ronda 5 (`V1-R4-01..03`, `V2-R4-01..03`).
+- **Verificações transversais Ronda 4**: `0` erros CSP/warnings (incluindo JSON-LD `@graph` e 2/2 font preloads `.woff2` HTTP `200`), `0` erros de consola, `0` falhas WCAG AA, `0` overflow em `1440/1280/768/390`, `index-*.js` isolado (`12,4–12,5 kB gz9`), `vendor-react` separado (`~80 kB gz9`), Vitest `28/28` (V1) e `31/31` (V2).
 
 ---
 

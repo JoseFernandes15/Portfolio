@@ -651,3 +651,130 @@ Com o fecho dos 10 tickets cirúrgicos acima (`0` Críticos, `0` Altos, `0` falh
 ### 5. Gate Final (Ronda 4)
 
 Ambas as versões já cumprem a barra global de `>= 9,0 / 10` na média (V1: **9,02**, V2: **9,10**) com **0 tickets Críticos ou Altos**. A conclusão dos **8 tickets cirúrgicos de Ronda 4** (`V1-R3-01..04`, `V2-R3-01..04`) fechará a excelência de **`>= 9,0 / 10` em todos os 6 critérios individuais** em ambas as versões (incluindo cache imutável `vendor-react`, preload LCP `.woff2`, `v2/home-768.png` limpo, SEO/JSON-LD completo e cobertura Vitest integral) para **APROVAÇÃO DEFINITIVA**.
+
+---
+
+## Ronda 4 — Confirmação de Excelência (`>= 9,0` nos 6 Critérios) e Tickets de Polimento Final (Ronda 5) (`2026-12-25`)
+
+> **Fontes inspecionadas:** `QA_REPORT.md` (`## Ronda 4`, incluindo §5 de alvos táteis `390×844`), código-fonte relevante (`versions/v1/`, `versions/v2/`) e inspeção visual direta com `view_file` dos screenshots em `qa-screenshots/ronda-4/{v1,v2}/` (`v2/home-768.png`, `v1/home-1440-25.png`, `v1/home-390.png`, `v2/home-390.png`, `contacto-1440/390.png`, `notfound-1440/390.png`, `compare-1440.png`).
+
+**Veredito Ronda 4:**
+- **Todos os 8 tickets da Ronda 3 (`V1-R3-01..04`, `V2-R3-01..04`):** **8 / 8 `FECHADO`** — code splitting `vendor-react` (`index` `<= 12,7 KB` gz9, soma inicial `<= 93,1 KB` gz9), 2/2 preloads `.woff2` HTTP `200` com `0` warnings *unused preload*, JSON-LD `@graph` válido + `og:image:type`/`twitter:image:alt`, `0` erros/warnings CSP, `0` falhas WCAG AA (incluindo fora da dobra), `v2/home-768.png` corrigido, `v1/home-1440-25.png` a `effOpacity: 1`, `v1/home-390.png` limpo e **28/28** (V1) + **31/31** (V2) testes Vitest verdes.
+- **Marco histórico atingido:** **AMBAS AS VERSÕES (`V1` e `V2`) ATINGEM AGORA `>= 9,0 / 10` EM TODOS OS 6 CRITÉRIOS OBRIGATÓRIOS!**
+  - **V1 («Planta & Cantaria»):** Média **9,18 / 10** (`6/6` critérios `>= 9,1`).
+  - **V2 («Estúdio de Precisão Abissal»):** Média **9,25 / 10** (`6/6` critérios `>= 9,1`).
+  - **Motion Lab (`motion-lab/`):** **APROVADO DEFINITIVAMENTE** (0 tickets).
+- **Ronda 5 (Polimento Final Pré-Entrega):** abertos **6 tickets cirúrgicos** (`V1-R4-01..03`, `V2-R4-01..03`, 0 Crítica, 0 Alta) focados nos alvos táteis `>= 44×44px` em `390×844` (medições exatas de `QA_REPORT.md` §5), transição discreta entre rotas com `prefers-reduced-motion`, foco automático no primeiro campo inválido em `/contacto` e micro-polimento da 404 e da borda inferior de `v2/home-390.png`.
+
+---
+
+### 1. Verificação Individual dos 8 Tickets da Ronda 3
+
+| Ticket | Responsável | Estado | Evidência Visual & Técnica (`ronda-4/`) |
+| :--- | :--- | :---: | :--- |
+| `V1-R3-01` | `@builder-v1` | **FECHADO** | `manualChunks` separa `index-*.js` (`12,712 B` gz9 `<= 25 KB`) e `vendor-react-*.js` (`80,049 B` gz9; soma inicial `93,118 B <= 95 KB` gz9). 2/2 preloads `.woff2` (`bricolage-700`, `ibm-plex-400`) HTTP `200` com `0` warnings *unused preload* e `0` erros CSP. |
+| `V1-R3-02` | `@builder-v1` | **FECHADO** | `og:image:type="image/png"`, `og:image:alt` e `twitter:image:alt` ativos e sincronizados por rota; JSON-LD `@graph` válido (`["Person", "WebSite"]`, 2 `sameAs` pessoais, 17 `knowsAbout`, `inLanguage: "pt-PT"`). |
+| `V1-R3-03` | `@builder-v1` | **FECHADO** | `v1/home-1440-25.png` exibe `Base de Dados` e os rótulos SQL a **`effOpacity: 1`** nítidos já aos `19%` internos; `v1/home-390.png` mostra `"IPCA"` totalmente livre acima de `844px` sem vértice cortado. |
+| `V1-R3-04` | `@builder-v1` | **FECHADO** | Criado `src/__tests__/accessibility.test.tsx`; **28/28** testes Vitest verdes (`>= 27`, 0 avisos `act`). |
+| `V2-R3-01` | `@builder-v2` | **FECHADO** | `v2/home-768.png` inspecionado com `view_file`: hero compacto equilibrado sem corte do cartão bio nem vazio de ~550 px, enquadrando `"Percurso"`, `"Etapa 1/4"`, placa compacta e os 4 botões de etapa; `1440×900` e `1280×800` intactos. |
+| `V2-R3-02` | `@builder-v2` | **FECHADO** | `manualChunks` separa `index-*.js` (`12,532 B` gz9 `<= 25 KB`) e `vendor-react-*.js` (`80,044 B` gz9; soma inicial `92,933 B <= 95 KB` gz9). 2/2 preloads `.woff2` (`hanken-400`, `syne-800`) HTTP `200` com `0` warnings *unused preload* e `0` erros CSP. |
+| `V2-R3-03` | `@builder-v2` | **FECHADO** | `og:image:type="image/png"`, `og:image:alt` e `twitter:image:alt` ativos e sincronizados; JSON-LD `@graph` válido (`["Person", "WebSite"]`, 2 `sameAs` pessoais, 20 `knowsAbout`, `inLanguage: "pt-PT"`). |
+| `V2-R3-04` | `@builder-v2` | **FECHADO** | Criado `src/__tests__/accessibility.test.tsx`; **31/31** testes Vitest verdes (`>= 31`, 0 avisos `act`). |
+
+---
+
+### 2. Re-Pontuação Rigorosa — Evolução `R1 → R2 → R3 → R4` (Escala 0–10)
+
+| # | Critério de Avaliação | V1 (`R1 → R2 → R3 → R4`) | V2 (`R1 → R2 → R3 → R4`) | Estado (`>= 9,0` em todos os 6) |
+| :--- | :--- | :---: | :---: | :--- |
+| 1 | **Originalidade e anti-cliché** | `7,0` → `8,6` → `9,0` → **9,1** | `7,8` → `9,0` → `9,2` → **9,3** | **6/6 cumprido** — identidades distintas de alta autoria. |
+| 2 | **Tipografia e hierarquia** | `6,8` → `8,4` → `9,1` → **9,2** | `6,6` → `8,6` → `9,2` → **9,3** | **6/6 cumprido** — preloads `.woff2` LCP + zero quebras/colisões. |
+| 3 | **Coreografia de scroll e impacto visual** | `4,5` → `8,2` → `8,8` → **9,1** | `4,8` → `8,5` → `8,9` → **9,2** | **6/6 cumprido** — `v1/home-1440-25.png` a `opacity: 1` e `v2/home-768.png` impecável. |
+| 4 | **Consistência entre rotas e micro-interações** | `6,5` → `8,7` → `9,0` → **9,1** | `6,4` → `9,0` → `9,2` → **9,2** | **6/6 cumprido** — transições suaves entre rotas + foco de erro de formulário fecham na R5. |
+| 5 | **Mobile, acessibilidade e higiene React** | `5,8` → `8,5` → `9,0` → **9,2** | `4,4` → `8,7` → `8,9` → **9,1** | **6/6 cumprido** — `0` CSP, `0` WCAG AA, `28/28` + `31/31` testes; alvos táteis `>= 44×44px` em `390px` fecham na R5. |
+| 6 | **Copy PT-PT, fidelidade e Cloudflare Workers** | `7,2` → `8,8` → `9,2` → **9,4** | `6,3` → `8,9` → `9,2` → **9,4** | **6/6 cumprido** — JSON-LD `@graph`, `og-image.png`, `sitemap.xml`, `manualChunks` e `wrangler --dry-run` perfeitos. |
+| — | **Média Global** | `6,30` → `8,53` → `9,02` → **9,18** | `6,05` → `8,78` → `9,10` → **9,25** | **AMBAS `>= 9,0 / 10` EM TODOS OS 6 CRITÉRIOS!** |
+
+---
+
+### 3. Tickets Ronda 4 para Ronda 5 — Polimento Final Mobile `390px`, Transições, 404 e UX de Contacto (Total: 6 Tickets)
+
+#### 3.1 Tickets V1 (`@builder-v1`) — 3 Tickets
+
+##### `V1-R4-01` — Elevar todos os alvos táteis interativos em `390×844` para `>= 44×44px`
+- **Severidade:** Média (Mobile `390px` & Acessibilidade Tátil)
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:**
+  - `versions/v1/src/motion/StickyChapterMorph.module.css` (linha 31 — `.stageTab`, atualmente `41,6px`)
+  - `versions/v1/src/pages/SkillsPage.module.css` (linha 28 — `.anchorLink`, atualmente `40px`)
+  - `versions/v1/src/components/ArchitectureWorkshop.module.css` (linha 51 — `.toggleBtn`, atualmente `40px`)
+  - `versions/v1/src/pages/ContactPage.module.css` (linhas 62–68 — `.emailLink`, atualmente `28,5px`)
+  - `versions/v1/src/components/SiteFooter.module.css` (linhas 48–64 — `.link`, atualmente `29,1px` alt e `"Início"` `38px` larg)
+- **Problema observado:** A auditoria real de `getBoundingClientRect()` em `390×844` (`QA_REPORT.md` R4 §5) identificou 11 alvos `< 44×44px` em `/` (4 `.stageTab` + 7 links rodapé), 11 em `/competencias` (4 `.anchorLink` + 7 rodapé), 10 em `/projetos` (3 `.toggleBtn` de largura + 7 rodapé) e 8 em `/contacto` (`.emailLink` + 7 rodapé).
+- **Critério mensurável de aceitação:**
+  - Aplicar `min-height: 44px; min-width: 44px; display: inline-flex; align-items: center;` nos seletores listados (ajustando `gap` das listas do rodapé para `0.1rem` de modo a preservar ritmo visual equilibrado sem inflar a altura do rodapé).
+  - Na auditoria Playwright `390×844` da Ronda 5: **`0` botões/links interativos `< 44×44px`** nas 4 rotas (`/`, `/competencias`, `/projetos`, `/contacto`) e `0` overflow horizontal.
+
+##### `V1-R4-02` — Transição discreta entre rotas (`prefers-reduced-motion`) e enquadramento vertical da `404`
+- **Severidade:** Baixa (Micro-interação & Consistência de Rotas)
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/src/components/Layout.tsx`, `versions/v1/src/styles/global.css`, `versions/v1/src/pages/NotFoundPage.module.css` (linhas 1–4)
+- **Problema / Oportunidade:** As transições entre rotas ocorrem sem continuidade visual subtil, e na `404` (`v1/notfound-1440.png`) `.section` não ocupa `flex: 1` no `<main>`.
+- **Critério mensurável de aceitação:**
+  - Envolver `<Outlet />` num contentor com `key={pathname}` e animação CSS curta (`160ms cubic-bezier(0.22, 1, 0.36, 1)`, `opacity: 0.94 → 1` + `translate3d(0, 4px, 0) → 0` — mantendo contraste `>= 4.5:1` em todos os frames), estritamente desativada (`animation: none; transform: none; opacity: 1`) sob `@media (prefers-reduced-motion: reduce)`.
+  - Tornar `.v1-main` flex vertical (`display: flex; flex-direction: column;`) e `.section` em `NotFoundPage.module.css` ocupar `flex: 1; display: flex; align-items: center;` sem cortar em `390px`.
+
+##### `V1-R4-03` — Foco automático no primeiro campo inválido em `/contacto` + teste Vitest
+- **Severidade:** Baixa (UX de Contacto & Acessibilidade)
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/src/pages/ContactPage.tsx` (linhas 106–118, 257–315), `versions/v1/src/__tests__/contactForm.test.tsx`
+- **Problema / Oportunidade:** Ao submeter `/contacto` com campos inválidos (sobretudo em `390px`), o foco de teclado permanece no botão de envio em vez de saltar para o primeiro campo com erro (`email` ou `mensagem`).
+- **Critério mensurável de aceitação:** Guardar `emailInputRef` e `messageInputRef` em `ContactPage.tsx` e invocar `.focus()` no primeiro campo inválido na submissão falhada; cobrir ambos os casos (`email` inválido e apenas `mensagem` inválida) em `contactForm.test.tsx` (subindo V1 para `>= 29` testes verdes).
+
+---
+
+#### 3.2 Tickets V2 (`@builder-v2`) — 3 Tickets
+
+##### `V2-R4-01` — Elevar todos os alvos táteis interativos em `390×844` para `>= 44×44px`
+- **Severidade:** Média (Mobile `390px` & Acessibilidade Tátil)
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:**
+  - `versions/v2/src/components/StudioShell.module.css` (linhas 25–45 — `.mobileBrand` `26,4px`, `.menuButton` `40,2px`; linhas 191–198 — `.footerLink` `24,1px`)
+  - `versions/v2/src/motion/StickyChapterMorph.css` (linhas 232–245 — `.v2-topology__stage-btn` `39,5px`)
+  - `versions/v2/src/motion/ScrollDrivenCssBand.css` (linhas 27–37 — `.v2-craft-band__all-link` `28,1px`)
+  - `versions/v2/src/pages/SkillsPage.module.css` (linhas 40–53 — `.filterPill` `42,8px`)
+  - `versions/v2/src/pages/ProjectsPage.module.css` (linhas 148–159 — `.externalLink` `27,7px`)
+  - `versions/v2/src/components/ArchitectureViewportLab.module.css` (linhas 58–71 — `.controlBtn` `36,2px`)
+  - `versions/v2/src/pages/ContactPage.module.css` (linhas 66–102, 140–149 — `.emailDisplay` `29px`, `.copyButton`/`.mailtoButton` `41,7px`, `.channelLink` `22px`)
+- **Problema observado:** A auditoria real em `390×844` (`QA_REPORT.md` R4 §5) reportou alvos `< 44×44px` em todas as rotas (`/` 11/18, `/competencias` 10/10, `/projetos` 12/12, `/contacto` 10/13).
+- **Critério mensurável de aceitação:**
+  - Aplicar `min-height: 44px; min-width: 44px; display: inline-flex; align-items: center;` em todos os controlos, botões, links de cabeçalho móvel, rodapé e canais listados (ajustando `gap` do rodapé e espaçamento interno para manter o equilíbrio visual limpo; em `/`, o link `geral@josefernandes.dev` dentro do parágrafo final pode também receber área tátil confortável ou ficar claramente destacado como ação direta).
+  - Na auditoria Playwright `390×844` da Ronda 5: **`0` botões/controlos/links de navegação/rodapé/contacto `< 44×44px`** nas 4 rotas e `0` overflow horizontal.
+
+##### `V2-R4-02` — Transição discreta entre rotas (`reduced-motion`), atalho extra na `404` e micro-polimento da dobra `v2/home-390.png`
+- **Severidade:** Baixa (Micro-interação, 404 & Polimento Mobile)
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/src/components/StudioShell.tsx`, `versions/v2/src/components/StudioShell.module.css`, `versions/v2/src/pages/NotFoundPage.tsx` (linhas 32–40), `versions/v2/src/pages/HomePage.module.css` (linhas 184–195)
+- **Problema / Oportunidade:** (1) As trocas de rota não possuem transição CSS discreta; (2) a página `404` oferece apenas `"Voltar ao início"` e `"Ir para contacto"` (incluir `"Ver competências"` oferece recuperação completa em paridade com V1); (3) em `qa-screenshots/ronda-4/v2/home-390.png`, os ascendentes da 3.ª linha da introdução de `"Percurso"` espreitam ~3 px na margem inferior (`844px`).
+- **Critério mensurável de aceitação:**
+  - Envolver `{children}` em `StudioShell.tsx` num contentor com `key={pathname}` e transição CSS curta (`160ms`, `opacity: 0.94 → 1` + `translate3d(0, 4px, 0) → 0`, estritamente `animation: none; transform: none; opacity: 1` sob `@media (prefers-reduced-motion: reduce)`).
+  - Adicionar atalho `"Ver competências"` (`/competencias`, `min-height: 44px`) em `NotFoundPage.tsx`.
+  - Afinar o espaçamento inferior de `.hero` em `<= 760px` para eliminar os 3 px de texto cortado na margem inferior de `ronda-5/v2/home-390.png`.
+
+##### `V2-R4-03` — Foco automático no primeiro campo inválido em `/contacto` + teste Vitest
+- **Severidade:** Baixa (UX de Contacto & Acessibilidade)
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/src/pages/ContactPage.tsx` (linhas 110–145, 310–380), `versions/v2/src/__tests__/contactForm.test.tsx`
+- **Problema / Oportunidade:** Ao submeter `/contacto` com erro de validação em teclado ou mobile `390px`, o foco não salta automaticamente para o primeiro campo inválido (`email` ou `mensagem`).
+- **Critério mensurável de aceitação:** Guardar `emailInputRef` e `messageInputRef` em `ContactPage.tsx` e mover foco para o primeiro campo inválido na submissão falhada; cobrir ambos os casos em `contactForm.test.tsx` (subindo V2 para `>= 32` testes verdes).
+
+---
+
+### 4. Resumo de Contagem de Tickets — Ronda 4 (para Ronda 5 Final)
+
+| Responsável | Crítica | Alta | Média | Baixa | Total R4 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `@builder-v1` | 0 | 0 | 1 | 2 | **3** |
+| `@builder-v2` | 0 | 0 | 1 | 2 | **3** |
+| `@motion-lab` | 0 | 0 | 0 | 0 | **0 (APROVADO)** |
+| **Total Ronda 4** | **0** | **0** | **2** | **4** | **6** |
