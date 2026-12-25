@@ -521,3 +521,133 @@ Para aprovação na Ronda 2, cada versão (`V1` e `V2`) terá de cumprir cumulat
 ### 5. Gate de Aprovação Final (Ronda 3)
 
 Com o fecho dos 10 tickets cirúrgicos acima (`0` Críticos, `0` Altos, `0` falhas WCAG AA com opacidade efetiva em `scrollY = 0`, `og-image.png` visualmente limpos em V1 e V2, e `reduced-motion` `"Estático"` restaurado na V2), **ambas as versões estarão em posição de aprovação final com pontuação `>= 9,0 / 10`**.
+
+---
+
+## Ronda 3 — Verificação Pós-Refação 2 e Preparação da Ronda 4 (Excelência Final) (`2026-12-25`)
+
+> **Fontes inspecionadas:** `QA_REPORT.md` (`## Ronda 3`), código-fonte e `dist/` em `versions/v1/`, `versions/v2/` e `motion-lab/`, inspeção visual direta com `view_file` dos screenshots em `qa-screenshots/ronda-3/{v1,v2,motion-lab}/`, `qa-screenshots/ronda-3/compare-1440.png` e dos assets regenerados `versions/v1/public/og-image.png` e `versions/v2/public/og-image.png`.
+
+**Veredito Ronda 3:**
+- **Todos os 10 tickets da Ronda 2 (`V1-R2-01..05`, `V2-R2-01..04`, `ML-R2-01`):** **10 / 10 `FECHADO`** — **`0` erros CSP**, **`0` erros de consola**, **`0` falhas WCAG AA** nas 500 amostras combinadas (incluindo `ScrollDrivenCssBand` fora da dobra a `scrollY = 0`!), **`0` overflow** nos 4 viewports e `og-image.png` (`1200×630`) visualmente impecáveis com tipografia real em ambas as versões.
+- **Motion Lab (`motion-lab/`):** **APROVADO DEFINITIVAMENTE** (`0` tickets abertos; `0` erros 404/consola, `0` estilos inline, `Traçado 0%`, `FPS em pausa`, `opacity >= 0,92`).
+- **V1 («Planta & Cantaria»):** **Média 9,02 / 10** (`R1: 6,30 → R2: 8,53 → R3: 9,02`). **5 de 6 critérios já atingem `>= 9,0/10`**; falta apenas fechar a rampa `dbT` em `home-1440-25.png` (critério 3: `8,8`) mais os 3 tickets de excelência da Ronda 4 (Desempenho/Bundle `manualChunks` + preload `.woff2`, SEO/JSON-LD/a11y de cartões sociais e cobertura Vitest).
+- **V2 («Estúdio de Precisão Abissal»):** **Média 9,10 / 10** (`R1: 6,05 → R2: 8,78 → R3: 9,10`). **4 de 6 critérios já atingem `>= 9,0/10`**; a inspeção visual direta de `qa-screenshots/ronda-3/v2/home-768.png` revelou que `min-height: 100dvh` sem `@media (min-width: 1100px)` corta a margem inferior do cartão bio em tablet retrato (`768×1024`), retendo os critérios 3 e 5 em `8,9` até ao fecho na Ronda 4 juntamente com `manualChunks` + preload `.woff2`, SEO/JSON-LD e cobertura Vitest.
+
+---
+
+### 1. Verificação Individual dos 10 Tickets da Ronda 2
+
+| Ticket | Responsável | Estado | Evidência Visual & Técnica (`ronda-3/`) |
+| :--- | :--- | :---: | :--- |
+| `V1-R2-01` | `@builder-v1` | **FECHADO** | `versions/v1/public/og-image.png` (`1200×630`, `60,001 B`) inspecionado com `view_file`: `Bricolage Grotesque 700` + `IBM Plex Sans 400/600` reais, subtítulo em 2 linhas, painel axonométrico dedicado com folga ampla e zero colisões. |
+| `V1-R2-02` | `@builder-v1` | **FECHADO** | Readout compacto atualizado para `"Etapa 1/4"` em `768px`/`390px`; cotas verticais e molduras tracejadas arquitetónicas adicionadas em `v1/home-1440-25.png`. *(Afinamento da rampa `dbT` aos `19%` internos aberto em `V1-R3-03`.)* |
+| `V1-R2-03` | `@builder-v1` | **FECHADO** | Piso de opacidade elevado para `0,94` em `ScrollDrivenCssBand.module.css`: **0 falhas WCAG AA** (277 amostras, contraste mínimo `6,25:1`, incluindo blocos fora da dobra a `scrollY = 0`). |
+| `V1-R2-04` | `@builder-v1` | **FECHADO** | `v1/home-1440-00.png` e `v1/home-1280.png` sem 5 px de `<h2>` cortado na borda `900px`; `v1/home-390.png` exibe `"IPCA"` integralmente visível acima de `844px`. *(Ponta superior do losango a espreitar ~12 px polida em `V1-R3-03`.)* |
+| `V1-R2-05` | `@builder-v1` | **FECHADO** | `v1/competencias-390.png` quebra `"Desenvolvimento\nFront-End"` e `"Desenvolvimento\nBack-End"` entre palavras sem partir no hífen (`0` overflow). |
+| `V2-R2-01` | `@builder-v2` | **FECHADO** | `StickyChapterMorph.tsx` protegido com `if (isReduced) return;` + teste Vitest (`27/27`). `v2/percurso-1440-reduced-motion.png` exibe claramente **`"Estático"`** com geometria fixa em `2022`. |
+| `V2-R2-02` | `@builder-v2` | **FECHADO** | `versions/v2/public/og-image.png` (`1200×630`, `60,771 B`) inspecionado com `view_file`: `Syne 800` + `Hanken Grotesk` reais, calha esquerda fiel, painel `#11222B` com `> 180 px` de margem interna direita e zero overflow de `"Portugal"`. |
+| `V2-R2-03` | `@builder-v2` | **FECHADO** | Piso de opacidade elevado para `1` em `ScrollDrivenCssBand.css`: **0 falhas WCAG AA** (223 amostras, contraste mínimo `6,06:1`, incluindo blocos fora da dobra a `scrollY = 0`). |
+| `V2-R2-04` | `@builder-v2` | **FECHADO** | `v2/home-1440-00.png` e `v2/home-1280.png` abrem em câmara plena sem texto cortado na borda inferior. *(Efeito lateral em tablet retrato `768×1024` registado em `V2-R3-01`.)* |
+| `ML-R2-01` | `@motion-lab` | **FECHADO** | `motion-lab/src/motion/ScrollDrivenCssBand.css` elevado para `opacity: 0.92` em CSS nativo e fallback JS; `tsc` + `build` limpos (`269,307 B / 81,429 B gz9`), `0` erros de consola. |
+
+---
+
+### 2. Re-Pontuação Rigorosa — Evolução `R1 → R2 → R3` (Escala 0–10)
+
+| # | Critério de Avaliação | V1 (`R1 → R2 → R3`) | V2 (`R1 → R2 → R3`) | Meta `>= 9,0` e Caminho para Excelência na Ronda 4 |
+| :--- | :--- | :---: | :---: | :--- |
+| 1 | **Originalidade e anti-cliché** | `7,0` → `8,6` → **9,0** | `7,8` → `9,0` → **9,2** | **Ambas `>= 9,0`!** Identidades opostas autênticas reforçadas pelos novos `og-image.png` autorais. |
+| 2 | **Tipografia e hierarquia** | `6,8` → `8,4` → **9,1** | `6,6` → `8,6` → **9,2** | **Ambas `>= 9,0`!** Zero colisões/overflow nos `og-image.png`, zero quebras no hífen em `390px`, 27 glifos PT-PT confirmados. |
+| 3 | **Coreografia de scroll e impacto visual** | `4,5` → `8,2` → **8,8** | `4,8` → `8,5` → **8,9** | Quase em `>= 9,0`: falta afinar rampa DB a `19%` em `v1/home-1440-25.png` (`V1-R3-03`) e restringir `100dvh` a `>= 1100px` para eliminar o corte inferior em `v2/home-768.png` (`V2-R3-01`). |
+| 4 | **Consistência entre rotas e micro-interações** | `6,5` → `8,7` → **9,0** | `6,4` → `9,0` → **9,2** | **Ambas `>= 9,0`!** Consistência impecável nas 5 rotas, `"Etapa 1/4"` em compacto e `"Estático"` em `reduced-motion`. |
+| 5 | **Mobile, acessibilidade e higiene React** | `5,8` → `8,5` → **9,0** | `4,4` → `8,7` → **8,9** | **V1 atinge `9,0`** (`0` CSP, `0` falhas WCAG AA em 277 amostras). V2 a `0,1` de `9,0` por `v2/home-768.png` (`V2-R3-01`). Ambas sobem para `>= 9,3` com `manualChunks` + preload `.woff2` e novos testes Vitest (`V1-R3-01/04`, `V2-R3-02/04`). |
+| 6 | **Copy PT-PT, fidelidade e Cloudflare Workers** | `7,2` → `8,8` → **9,2** | `6,3` → `8,9` → **9,2** | **Ambas `>= 9,0`!** Worker sólido + `wrangler --dry-run` verde + `sitemap.xml` + `og-image.png`. Fecho final: `twitter:image:alt`, `og:image:type` e JSON-LD `@graph` (`V1-R3-02`, `V2-R3-03`). |
+| — | **Média Global** | `6,30` → `8,53` → **9,02** | `6,05` → `8,78` → **9,10** | **Ambas já superam `9,0 / 10` na média!** Ronda 4 fecha os últimos 8 tickets para atingir **`>= 9,0` nos 6 critérios** em V1 e V2. |
+
+---
+
+### 3. Tickets Ronda 3 (para Execução na Ronda 4 — Desempenho, Bundle, SEO, Acessibilidade & Vitest)
+
+#### 3.1 Tickets V1 (`@builder-v1`) — 4 Tickets
+
+##### `V1-R3-01` — Splitting `vendor-react` (`manualChunks`) e `<link rel="preload">` das fontes `.woff2` críticas para LCP
+- **Severidade:** Média (Desempenho & Bundle)
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/vite.config.ts` (linhas 12–16), `versions/v1/dist/index.html`
+- **Problema / Oportunidade:** O chunk inicial `index-*.js` (`296,674 B` / `92,406 B` gz9) agrupa `react`, `react-dom` e `react-router-dom` com o código aplicacional, invalidando a cache imutável de 1 ano a cada alteração de conteúdo. Além disso, `dist/index.html` não pré-carrega as fontes `latin` `.woff2` (`Bricolage Grotesque 700` e `IBM Plex Sans 400`), criando uma cascata HTML → CSS → `.woff2` que atrasa o LCP.
+- **Critério mensurável de aceitação:**
+  - Configurar `build.rollupOptions.output.manualChunks` separando `vendor-react` (`react`, `react-dom`, `react-router-dom`), reduzindo o chunk aplicacional `index-*.js` para `<= 25 KB` gz9 mantendo a soma inicial JS (`index + vendor-react`) `<= 95 KB` gz9.
+  - Adicionar um plugin Vite `transformIndexHtml` que injeta `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/...">` para as fontes críticas (`bricolage-grotesque-latin-700` e `ibm-plex-sans-latin-400`), com **`0` erros CSP** e **`0` avisos de preload não utilizado** no Chromium.
+
+##### `V1-R3-02` — Completar `og:image:type`, `twitter:image:alt` e JSON-LD `@graph` (`Person` + `WebSite`)
+- **Severidade:** Média (SEO & OpenGraph)
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/index.html` (linhas 25–59), `versions/v1/src/hooks/useDocumentMeta.ts` (linhas 4–64)
+- **Problema / Oportunidade:** `index.html` e `useDocumentMeta.ts` omitem `og:image:type="image/png"` e `twitter:image:alt` (acessibilidade de cartões sociais em leitores de ecrã), e `useDocumentMeta.ts` não sincroniza `og:image:alt` nem `twitter:image:alt` por rota. O JSON-LD pode ser enriquecido com `@graph` (`Person` com `knowsAbout` estrito de `CONTENT.md` + `WebSite` em `pt-PT`).
+- **Critério mensurável de aceitação:** Incluir `og:image:type="image/png"`, `og:image:alt` e `twitter:image:alt` tanto em `index.html` como sincronizados por rota em `useDocumentMeta.ts`; estruturar JSON-LD com `@graph` (`Person` + `WebSite`, `inLanguage: "pt-PT"`, `knowsAbout` 100% fiel a `CONTENT.md`), validado por teste unitário e JSON parseável.
+
+##### `V1-R3-03` — Afinar rampa inicial de `Base de Dados` aos `19%` (`home-1440-25.png`) e margem da dobra em `home-390.png`
+- **Severidade:** Baixa (Coreografia & Polimento Visual)
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/src/motion/StickyChapterMorph.tsx` (linhas 103–115), `versions/v1/src/pages/HomePage.module.css` (linhas 145–169)
+- **Problema / Oportunidade:** Em `qa-screenshots/ronda-3/v1/home-1440-25.png` (25% da página = `19%` da pista), a laje `Base de Dados` (`smoothstep(0.14, 0.25, 0.19)`) ainda está a meio da rampa de opacidade quando o capítulo já se encontra em foco; em `v1/home-390.png`, a ponta superior do losango espreita ~12 px na margem `844px`.
+- **Critério mensurável de aceitação:** Ajustar a rampa DB para `smoothstep(0.08, 0.18, p)` (garantindo `opacity: 1` nítida já aos `19%` em `ronda-4/v1/home-1440-25.png`) e dar folga superior ligeira a `.heroDiagram` em `<= 680px` para uma borda inferior totalmente limpa sob `"IPCA"` em `ronda-4/v1/home-390.png`.
+
+##### `V1-R3-04` — Expandir cobertura Vitest de acessibilidade, interação e metadados (`>= 27` testes)
+- **Severidade:** Média (Vitest & Acessibilidade)
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/src/__tests__/routes.test.tsx`, `versions/v1/src/__tests__/motionHooks.test.tsx` (ou `versions/v1/src/__tests__/accessibility.test.tsx`)
+- **Problema / Oportunidade:** Faltam testes de regressão automatizados para: (a) abertura do menu móvel de `SiteHeader` e fecho via `Escape` restaurando foco no botão `Menu`, (b) alternância `aria-pressed` na `ArchitectureWorkshop` (`/projetos`), (c) readout `"Etapa 1/4"` em compacto e `"Sistema completo"` em `reduced-motion` de `StickyChapterMorph`, e (d) metas `og:image:type`, `og:image:alt` e `twitter:image:alt` por rota.
+- **Critério mensurável de aceitação:** Cobrir os 4 cenários em Vitest (total `>= 27` testes verdes, `0` avisos `act(...)`).
+
+---
+
+#### 3.2 Tickets V2 (`@builder-v2`) — 4 Tickets
+
+##### `V2-R3-01` — Restringir `min-height: 100dvh` do Hero a desktop (`>= 1100px`) para corrigir corte inferior em `v2/home-768.png`
+- **Severidade:** Média (Mobile/Tablet & Impacto Visual)
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/src/pages/HomePage.module.css` (linhas 8–16, 184–195)
+- **Problema observado:** A inspeção visual direta de `qa-screenshots/ronda-3/v2/home-768.png` (`768×1024`) mostra que `.hero { min-height: 100dvh; }` somado à barra superior de `56px` (ativa abaixo de `1100px`) empurra o final do Hero até `y = 1080px`, criando ~550 px de espaço vazio entre o título e o painel bio e **cortando a base do painel bio** na borda `1024px`.
+- **Critério mensurável de aceitação:** Aplicar `min-height: 100dvh` exclusivamente dentro de `@media (min-width: 1100px)` (onde vigora a calha lateral fixa) e usar `min-height: auto` com `gap` equilibrado (`clamp(2.25rem, 5vw, 3.5rem)`) abaixo de `1100px`. Confirmar em `ronda-4/v2/home-768.png` que o painel bio fica integralmente visível acima de `1024px` sem corte e sem vazio excessivo, preservando `home-1440-00.png` e `home-1280.png` intactos.
+
+##### `V2-R3-02` — Splitting `vendor-react` (`manualChunks`) e `<link rel="preload">` das fontes `.woff2` críticas para LCP
+- **Severidade:** Média (Desempenho & Bundle)
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/vite.config.ts` (linhas 12–16), `versions/v2/dist/index.html`
+- **Problema / Oportunidade:** `index-*.js` (`293,256 B` / `92,193 B` gz9) agrupa `react`, `react-dom` e `react-router-dom` com o código da aplicação (prejudicando cache imutável de longo prazo), e `dist/index.html` não inclui `<link rel="preload">` para as fontes LCP do Hero (`syne-latin-800` e `hanken-grotesk-latin-400`).
+- **Critério mensurável de aceitação:**
+  - Configurar `manualChunks` em `vite.config.ts` isolando `vendor-react` (`index-*.js` aplicacional `<= 25 KB` gz9; soma inicial JS `<= 95 KB` gz9).
+  - Injetar `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/...">` via plugin Vite `transformIndexHtml` para `syne-latin-800` e `hanken-grotesk-latin-400`, mantendo **`0` erros CSP** e **`0` avisos de preload não utilizado** no Chromium.
+
+##### `V2-R3-03` — Completar `og:image:type`, `twitter:image:alt` e JSON-LD `@graph` (`Person` + `WebSite`)
+- **Severidade:** Média (SEO & OpenGraph)
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/index.html` (linhas 24–58), `versions/v2/src/hooks/useDocumentMeta.ts` (linhas 43–75)
+- **Problema / Oportunidade:** `index.html` e `useDocumentMeta.ts` omitem `og:image:type="image/png"` e `twitter:image:alt`, e o JSON-LD mistura o repositório `Portfolio` dentro de `Person.sameAs` (deveria estar associado ao `WebSite` ou `SoftwareSourceCode` num `@graph` com `knowsAbout` fiel a `CONTENT.md`).
+- **Critério mensurável de aceitação:** Adicionar `og:image:type="image/png"`, `og:image:alt` e `twitter:image:alt` em `index.html` e em `useDocumentMeta.ts`; estruturar JSON-LD com `@graph` (`Person` com `sameAs` apenas de perfis pessoais + `knowsAbout` estrito de `CONTENT.md`, e `WebSite` em `pt-PT`).
+
+##### `V2-R3-04` — Expandir cobertura Vitest de acessibilidade e navegação (`>= 31` testes)
+- **Severidade:** Média (Vitest & Acessibilidade)
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/src/__tests__/routes.test.tsx` (ou `versions/v2/src/__tests__/accessibility.test.tsx`)
+- **Problema / Oportunidade:** Faltam testes unitários dedicados para: (a) abertura do drawer móvel em `StudioShell`, foco no 1.º link e fecho com `Escape` restaurando foco no botão `Menu`, (b) garantia de que `document.activeElement !== main` na carga inicial de `/`, (c) resolução de âncora `#back-end` navegando de `/` para `/competencias#back-end` (`React.lazy`), e (d) validação de `og:image:type`, `og:image:alt` e `twitter:image:alt`.
+- **Critério mensurável de aceitação:** Cobrir os 4 cenários em Vitest (total `>= 31` testes verdes, `0` avisos `act(...)`).
+
+---
+
+### 4. Resumo de Contagem de Tickets — Ronda 3 (para Ronda 4)
+
+| Responsável | Crítica | Alta | Média | Baixa | Total R3 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `@builder-v1` | 0 | 0 | 3 | 1 | **4** |
+| `@builder-v2` | 0 | 0 | 4 | 0 | **4** |
+| `@motion-lab` | 0 | 0 | 0 | 0 | **0 (APROVADO)** |
+| **Total Ronda 3** | **0** | **0** | **7** | **1** | **8** |
+
+---
+
+### 5. Gate Final (Ronda 4)
+
+Ambas as versões já cumprem a barra global de `>= 9,0 / 10` na média (V1: **9,02**, V2: **9,10**) com **0 tickets Críticos ou Altos**. A conclusão dos **8 tickets cirúrgicos de Ronda 4** (`V1-R3-01..04`, `V2-R3-01..04`) fechará a excelência de **`>= 9,0 / 10` em todos os 6 critérios individuais** em ambas as versões (incluindo cache imutável `vendor-react`, preload LCP `.woff2`, `v2/home-768.png` limpo, SEO/JSON-LD completo e cobertura Vitest integral) para **APROVAÇÃO DEFINITIVA**.
