@@ -379,3 +379,103 @@ Total: **37 PNGs** + `qa-results.json`.
 
 - O processo `node scripts/serve-compare.mjs` foi encerrado via `SIGTERM` + `wait $PID` após a suíte principal e após a atualização final de `compare-1440.png`.
 - Verificação final com `ss -tlnp`: **`ALL_PORTS_4170_4174_FREE`** — todas as portas `4170`, `4171`, `4172`, `4173` e `4174` estão livres.
+
+---
+
+## Ronda 3
+
+**Data:** 2026-12-25  
+**Contexto:** Revalidação integral após o Ciclo de Refação 2 (resolução dos 10 tickets `V1-R2-01..05`, `V2-R2-01..04` e `ML-R2-01`). Históricos e capturas anteriores preservados em `qa-screenshots/ronda-1/` e `qa-screenshots/ronda-2/`.  
+**Script reutilizado:** `qa-screenshots/qa_run.py --round ronda-3` + captura adicional `v2/percurso-1440-reduced-motion.png` para evidência visual direta do badge `"Estático"`.
+
+---
+
+### 1. Resumo Executivo (Ronda 2 → Ronda 3)
+
+- **Aprovação técnica total:** **`0` erros CSP**, **`0` `data:font/` inline**, **`0 console.error`**, **`0 pageerror`**, **`0` falhas HTTP inesperadas**, **`0` overflow horizontal** em `1440/1280/768/390` e **`0` falhas de contraste WCAG AA** em todas as 5 rotas (incluindo os blocos `ScrollDrivenCssBand` fora da dobra a `scrollY = 0`!).
+- **Tickets R2 (10/10 verificados em runtime e visualmente):**
+  - `V2-R2-01` (`reduced-motion` `"Estático"`): **PASSOU** (confirmado no DOM e em `v2/percurso-1440-reduced-motion.png`).
+  - `V1-R2-01` e `V2-R2-02` (`og-image.png` `1200×630` ≤ 120 KB): **PASSOU** — ambos inspecionados visualmente com `view_file`: `60,001 B` (V1) e `60,771 B` (V2), tipografia real, acentos PT-PT nítidos e zero colisões/overflow.
+  - `V1-R2-03`, `V2-R2-03` e `ML-R2-01` (piso de opacidade `ScrollDrivenCssBand`): **PASSOU** (`0` falhas WCAG AA em V1: 277 amostras, mín. `6.25:1`; V2: 223 amostras, mín. `6.06:1`).
+  - `V1-R2-04` e `V2-R2-04` (dobras `home-1440-00.png` e `v1/home-390.png`): **PASSOU** — zero títulos/subtítulos cortados na borda inferior de `900px` e `"IPCA"` totalmente visível acima de `844px` em `v1/home-390.png`.
+  - `V1-R2-05` (`competencias-390.png`): **PASSOU** — `"Desenvolvimento\nFront-End"` e `"Desenvolvimento\nBack-End"` quebram entre palavras, sem partir no hífen.
+  - `V1-R2-02` (rampa DB + readout compacto): **PASSOU** com nota observacional menor (ver §5).
+
+---
+
+### 2. Builds, Testes Unitários e Dimensões de Bundle (`dist/`, `gzip -9`)
+
+| Projeto | `tsc --noEmit` | `vitest` | `vite build` | HTML (raw / gz9) | JS Total (raw / gz9) | CSS Total (raw / gz9) | Fontes `.woff2` (raw) | Outros (raw / gz9) | Total `dist/` (raw / gz9) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **V1** (`versions/v1`) | OK | **23/23** (5 fich.) | OK (698 ms) | 2,800 B / 930 B | 333,194 B / 103,783 B (5 fich.) | 40,591 B / 10,231 B (5 fich.) | 69,224 B (3 `.woff2`) | 61,738 B / 57,653 B (5 fich.) | **507,547 B / 241,836 B** (19 fich.) |
+| **V2** (`versions/v2`) | OK | **27/27** (5 fich.) | OK (661 ms) | 2,802 B / 903 B | 317,015 B / 100,047 B (5 fich.) | 44,988 B / 10,322 B (5 fich.) | 68,792 B (5 `.woff2`) | 62,232 B / 58,087 B (5 fich.) | **495,829 B / 238,264 B** (21 fich.) |
+| **Motion Lab** (`motion-lab`) | OK | n/a | OK (463 ms) | 672 B / 437 B | 246,185 B / 75,924 B (1 fich.) | 22,144 B / 4,841 B (1 fich.) | 0 B | 306 B / 227 B (1 fich.) | **269,307 B / 81,429 B** (4 fich.) |
+
+#### Chunks de entrada (`raw / gz9`) e evolução R2 → R3
+
+- **V1 `index-D8qkI7T5.js`:** `296,674 B / 92,406 B` (R2: `296,024 / 92,286 B`).  
+- **V1 `index-Bc25eOTt.css`:** `23,501 B / 5,313 B` (R2: `23,116 / 5,244 B`). **`data:font/`:** `0`.  
+- **V2 `index-DFE1pIi_.js`:** `293,256 B / 92,193 B` (R2: `293,242 / 92,182 B`).  
+- **V2 `index-BaM-DT_N.css`:** `24,959 B / 5,156 B` (R2: `25,008 / 5,183 B`). **`data:font/`:** `0`.
+
+---
+
+### 3. Validação Estática, `og-image.png` e `wrangler deploy --dry-run`
+
+- **Imports relativos cross-folder:** `0` ocorrências.
+- **Estilos inline React (`style={{`):** `0` ocorrências em `versions/v1/src`, `versions/v2/src` e `motion-lab/src`.
+- **`og-image.png` (`public/` e servido via HTTP `200` em `4171`/`4172`):**
+  - **V1 (`versions/v1/public/og-image.png`):** PNG **`1200×630`**, **`60,001 B`** (`<= 120 KB`). Inspecionado visualmente: 2 colunas equilibradas, fontes reais `Bricolage Grotesque` / `IBM Plex Sans`, zero sobreposição sobre o diagrama axonométrico.
+  - **V2 (`versions/v2/public/og-image.png`):** PNG **`1200×630`**, **`60,771 B`** (`<= 120 KB`). Inspecionado visualmente: fontes reais `Syne` / `Hanken Grotesk`, margem direita folgada no cartão `#11222B`, zero overflow de `"Portugal"`.
+- **`sitemap.xml` / `robots.txt`:** ambos HTTP `200` (`4 <loc>` em V1 e V2).
+- **`wrangler deploy --dry-run` (`wrangler 4.177.0`, sem deploy real/login):**
+  - **V1:** `exit 0`, `Read 20 files`, Upload `4.93 KiB / gzip: 1.72 KiB`, binding `env.ASSETS`.
+  - **V2:** `exit 0`, `Read 22 files`, Upload `5.00 KiB / gzip: 1.67 KiB`, binding `env.ASSETS`.
+
+---
+
+### 4. Verificações Live Playwright e Tickets R2
+
+| Área / Ticket | V1 (`4171`) | V2 (`4172`) | Motion Lab (`4173`) / Compare (`4170`) |
+| :--- | :---: | :---: | :---: |
+| CSP estrita real (`public/_headers`) | `0` violações / `0` erros | `0` violações / `0` erros | n/a |
+| `console.error` / `pageerror` / falhas HTTP | `0` / `0` / `0` | `0` / `0` / `0` | `0` / `0` / `0` (ambos) |
+| Overflow (`1440/1280/768/390`) | `0` | `0` | `0` |
+| Reload SPA (`/`, `/competencias`, `/projetos`, `/contacto`, 404) | 200 / 200 (`noindex, nofollow` na 404) | 200 / 200 (`noindex, nofollow` na 404) | n/a |
+| Assets `.js`/`.png` inexistentes | HTTP `404` (`text/plain`) | HTTP `404` (`text/plain`) | Path traversal `4170`: 3/3 `404` |
+| Contraste WCAG AA (incluindo `ScrollDrivenCssBand` fora da dobra) | **0 falhas** (277 amostras, mín. **`6.25:1`**) | **0 falhas** (223 amostras, mín. **`6.06:1`**) | n/a |
+| 1.º `Tab` em `/` | Skip-link (`#conteudo-principal`) | Skip-link (`#conteudo-principal`) | n/a |
+| Âncora `/competencias#back-end` | `scrollY: 949`, `targetTop: 88`, visível | `scrollY: 223`, `targetTop: 151`, visível | n/a |
+| Readout compacto (`768px`/`390px`, `scrollY = 0`) | **`Etapa 1/4`** | **`Etapa 1/4`** | `Traçado 0%` / `FPS em pausa` |
+| `reduced-motion` | `prefersReduced: true` | `prefersReduced: true`, badge **`"Estático"`** (`percurso-1440-reduced-motion.png`) | n/a |
+| Dobra `home-1440-00.png` | Sem `<h2>` cortado | Sem subtítulo de `Percurso` cortado | n/a |
+| Mobile `v1/home-390.png` / `competencias-390.png` | `"IPCA"` visível; sem quebra `Front-\nEnd` | OK | n/a |
+| `notfound-1440.png` | OK | Canvas `811 / 811 px` | n/a |
+
+---
+
+### 5. Notas Observacionais Menores (Sem Regressões / Não Bloqueadoras)
+
+1. **`v2/home-768.png` (`768×1024`):** por `.hero` adotar `min-height: 100dvh` (`1024px`), existe um espaço vertical escuro amplo entre o título no topo e o cartão bio alinhado em baixo. Sem corte nem overflow; apenas nota estética opcional para tablet em retrato.
+2. **`v1/home-1440-25.png` (25% do scroll total da página):** nessa posição exata, o progresso interno da pista é `19%` (`dbT` a meio da rampa `0.14 → 0.25`), pelo que a laje `Base de Dados` está nítida mas ainda a completar o último trecho de opacidade (em `v1/home-1440-50.png` surge já a `100%` com contraste pleno).
+3. **`v1/home-390.png`:** o vértice superior do losango do diagrama axonométrico espreita alguns píxeis na borda inferior de `844px` como deixa visual para scroll; toda a ficha técnica incluindo `"IPCA"` está integralmente visível acima dele.
+4. **`v2/percurso-1440-reduced-motion.png`:** o badge exibe corretamente `"Estático"` e a placa geométrica fixa-se no marco intermédio `2022` (`fallbackProgress: 0.5`).
+
+---
+
+### 6. Lista de Ficheiros em `qa-screenshots/ronda-3/`
+
+Total: **38 PNGs** + `qa-results.json`.
+
+- **Compare (`4170`):** `qa-screenshots/ronda-3/compare-1440.png`
+- **Motion Lab (`4173`):** `motion-lab/home-1440.png`, `motion-lab/home-390.png`
+- **V1 (`4171` — 17 PNGs):** `home-1440-00.png`, `home-1440-25.png`, `home-1440-50.png`, `home-1440-75.png`, `home-1440-100.png`, `home-1280.png`, `home-768.png`, `home-390.png`, `home-1440-reduced-motion.png`, `competencias-1440.png`, `competencias-390.png`, `projetos-1440.png`, `projetos-390.png`, `contacto-1440.png`, `contacto-390.png`, `notfound-1440.png`, `notfound-390.png`.
+- **V2 (`4172` — 18 PNGs):** mesmo conjunto de 17 PNGs + `percurso-1440-reduced-motion.png`.
+- **Dados brutos:** `qa-screenshots/ronda-3/qa-results.json`.
+
+---
+
+### 7. Encerramento do Servidor e Estado das Portas
+
+- `node scripts/serve-compare.mjs` encerrado via `SIGTERM` + `wait $PID` após a suíte principal e após a captura de atualização (`compare-1440.png` e `percurso-1440-reduced-motion.png`).
+- Verificação final `ss -tlnp`: **`ALL_PORTS_4170_4174_FREE`** — todas as portas `4170`, `4171`, `4172`, `4173` e `4174` livres.
