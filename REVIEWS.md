@@ -346,3 +346,178 @@ Para aprovação na Ronda 2, cada versão (`V1` e `V2`) terá de cumprir cumulat
 2. **0 erros de consola sob a CSP real de `public/_headers`** (incluindo `font-src 'self'` e `style-src 'self'`), **0 erros 404** (incluindo `motion-lab`) e `wrangler deploy --dry-run` limpo.
 3. **Inspeção visual limpa em todas as capturas `ronda-2/`** (`0%` → `100%`, `reduced-motion`, `768px`, `390px`, todas as rotas): zero sobreposição de texto em SVG, zero clipping, zero vazio morto em secções `sticky`, contraste efetivo `>= 4.5:1` também em capítulos inativos, e legibilidade total a `390px`.
 4. **Pontuação final `>= 8,5 / 10`** em ambas as versões e cumprimento rigoroso dos orçamentos de `DECISIONS.md §5.4` (JS inicial gzip `<= 95 KB`, CSS total gzip `<= 18 KB`, fontes `latin` `.woff2` `<= 90 KB`, 0 pedidos externos).
+
+---
+
+## Ronda 2 — Reavaliação Gatekeeper e Polimento Final (`2026-12-25`)
+
+> **Fontes inspecionadas:** `QA_REPORT.md` (`## Ronda 2`), código-fonte alterado em `versions/v1/`, `versions/v2/` e `motion-lab/`, inspeção visual direta das capturas em `qa-screenshots/ronda-2/{v1,v2,motion-lab}/`, `qa-screenshots/ronda-2/compare-1440.png` e dos novos assets `versions/v1/public/og-image.png` e `versions/v2/public/og-image.png`.
+
+**Veredito Ronda 2:**
+- **Todos os 25 tickets da Ronda 1 (`V1-R1-01..11`, `V2-R1-01..11`, `ML-R1-01..03`):** **25 / 25 `FECHADO`** (salto estrutural notável em ambas as versões: `0` erros CSP reais, `-69,1%` gz9 em V1, `-44,5%` gz9 em V2, `0` vazios mortos e `0` sobreposições nos SVGs da interface).
+- **V1 («Planta & Cantaria»):** **RETIDA PARA POLIMENTO FINAL (Ronda 3)** — Média **8,53 / 10** (`R1: 6,30 → R2: 8,53`, `+2,23`). Já cumpre a média mínima `>= 8,5`, mas a inspeção visual direta detetou **1 ticket Alto (`V1-R2-01` — colisão de texto no novo `og-image.png`)** e 4 polimentos cirúrgicos (`V1-R2-02..05`).
+- **V2 («Estúdio de Precisão Abissal»):** **RETIDA PARA POLIMENTO FINAL (Ronda 3)** — Média **8,78 / 10** (`R1: 6,05 → R2: 8,78`, `+2,73`). Já atinge **`>= 9,0 / 10`** em dois critérios (*Originalidade/anti-cliché* e *Consistência entre rotas/micro-interações*), mas tem **2 tickets Altos (`V2-R2-01` — regressão `"50%"` em `reduced-motion`; `V2-R2-02` — overflow de `"Portugal"` fora da caixa no novo `og-image.png`)** e 2 polimentos (`V2-R2-03..04`).
+- **Motion Lab (`motion-lab/`):** **1 polimento menor (`ML-R2-01`)** para alinhar o piso de opacidade de `ScrollDrivenCssBand` com o rigor WCAG AA.
+
+---
+
+### 1. Verificação Individual dos 25 Tickets da Ronda 1
+
+#### 1.1 Tickets V1 (`V1-R1-01` .. `V1-R1-11`)
+
+| Ticket | Estado | Evidência Concreta (Código & Screenshots `ronda-2/`) |
+| :--- | :---: | :--- |
+| `V1-R1-01` | **FECHADO** | `StickyChapterMorph.tsx:103-183` oculta lajes futuras a `opacity: 0`, sincroniza `activeIndex` pelo centro da viewport e removeu `min-height: 250vh` desconectado. Em `v1/home-1440-25.png` e `v1/home-1440-50.png`, desapareceram as colisões fantasma e o vazio branco morto; capítulos inativos têm contraste completo (`>= 7,62:1`). *(Nota residual de entrada a 26% aberta em `V1-R2-02`.)* |
+| `V1-R1-02` | **FECHADO** | `HeroAxonometricSvg` redesenhado com coluna direita dedicada e linhas de chamada horizontais (`v1/home-1440-00.png`, `v1/home-768.png`): zero interseções entre texto e losangos; diagrama centrado a `768px`. |
+| `V1-R1-03` | **FECHADO** | `ScrollToTop.tsx:17-75` guarda `isFirstRenderRef` e observa `#hash` em rotas `React.lazy` com `MutationObserver`. Confirmado no QA R2: 1.º `Tab` foca `"Saltar para o conteúdo principal"`, `/competencias#back-end` faz scroll (`scrollY: 949`, `targetTop: 88`). |
+| `V1-R1-04` | **FECHADO** | `BlueprintPathDiagram` arranca em `"Traçado 0%"` (`paused` separado de `disabled`), polígono central alargado com `"PHP, Laravel"` / `"Node.js, ExpressJS, Jest"` sem clipping (`v1/competencias-1440.png`) e SVG vertical legível em `v1/competencias-390.png`. |
+| `V1-R1-05` | **FECHADO** | `vite.config.ts` (`assetsInlineLimit: 0`) + `src/styles/fonts.css`: apenas 3 `.woff2` `latin` (`69,224 B <= 90 KB`), `0 data:font/`, `dist/` `505,453 B` (`-51,3%` raw / `-69,1%` gz9), 27 glifos PT-PT confirmados sem fallback. |
+| `V1-R1-06` | **FECHADO** | Removido o mini-eyebrow redundante em `ScrollDrivenCssBand` (`v1/home-1440-50.png`) e em `ProjectsPage` (`v1/projetos-1440.png`); `.closingActions` alinhadas numa única linha em `v1/home-1440-100.png`. |
+| `V1-R1-07` | **FECHADO** | `ArchitectureWorkshop` coerente (`58/42 + base em 3 colunas`), stack completa nas caixas SVG (`v1/projetos-1440.png`), grelha mobile 3 colunas + cartões verticais legíveis em `v1/projetos-390.png`, nota de 2021 estritamente factual a `CONTENT.md`. |
+| `V1-R1-08` | **FECHADO** | `StickyChapterMorph.tsx:245-252` usa `role="group"` + `aria-pressed`; `ContactPage.tsx:279,291,317` inclui `role="alert"` (`2`) e `mensagem.trim().length`; `SiteHeader.tsx:22,43` restaura foco em `menuButtonRef` no `Escape` com `aria-label`. |
+| `V1-R1-09` | **FECHADO** | `public/sitemap.xml` (`200`, 4 `<loc>`), `robots.txt` com `Sitemap:`, `og-image.png` (`1200×630`, `59,145 B`) e metas `og:image:*` / `twitter:*` presentes. *(Defeito visual de colisão dentro do novo PNG rastreado em `V1-R2-01`.)* |
+| `V1-R1-10` | **FECHADO** | Desktop `.specSheet` (`0.78fr 1.05fr 1.57fr`) elimina a viúva `"IPCA"` (`v1/home-1440-00.png`); em `<= 680px` a ficha técnica surge antes do diagrama sem corte do SVG. *(Polimento dos últimos 4 px de `"IPCA"` na borda `844px` em `V1-R2-04`.)* |
+| `V1-R1-11` | **FECHADO** | `package.json` alterado para `--port 4171`; `worker.ts:84-93` devolve HTTP `415` para `Content-Type` não-JSON; `vitest` em V1 sobe para `23/23` testes. |
+
+#### 1.2 Tickets V2 (`V2-R1-01` .. `V2-R1-11`)
+
+| Ticket | Estado | Evidência Concreta (Código & Screenshots `ronda-2/`) |
+| :--- | :---: | :--- |
+| `V2-R1-01` | **FECHADO** | `vite.config.ts` (`assetsInlineLimit: 0`) + `src/styles/fonts.css` (5 `.woff2` `latin`, `68,792 B`): **`0 data:font/`**, **`0` erros CSP** (R1: 30), CSS inicial baixou de `12,878 B` para `5,183 B` gz9 (`-59,8%`), CSS total `10,349 B` gz9 (`<= 12 KB`). |
+| `V2-R1-02` | **FECHADO** | Removido `min-height: 270vh` desconectado; `useScrollProgress` observa `layoutRef`. Em `v2/home-1440-75.png`, o vazio preto de 580 px desapareceu por completo e a Câmara Topográfica acompanha `2023+` até à fronteira de `"O que desenvolvo"`. |
+| `V2-R1-03` | **FECHADO** | `useScrollProgress.ts:79,107` separa `paused` de `disabled`; `v2/home-768.png` e `390px` exibem `"Etapa 1/4"` a `scrollY = 0` (nunca `"28%"`). *(Regressão colateral do badge `"50%"` em `reduced-motion` aberta em `V2-R2-01`.)* |
+| `V2-R1-04` | **FECHADO** | Removido `opacity: 0.62` dos capítulos inativos (`>= 8,28:1`, totalmente legíveis em `v2/home-1440-25.png` e `50.png`); anéis concêntricos e lente claramente visíveis aos `25%` sem neon. |
+| `V2-R1-05` | **FECHADO** | `SkillsPage.tsx:29-70` mantém `Front-End` e `Back-End` inteiros em `v2/competencias-1440.png` e `390.png`, renomeia o `<h2>` da 4.ª banda para `"Extra"`, e sincroniza o filtro via `useNavigate` com reset em `hash === ""`. |
+| `V2-R1-06` | **FECHADO** | `worker.ts:183-236` devolve `Allow: POST` no `405` e `mode: "mailto_fallback"` + `email` nos `502`; criado `public/sitemap.xml` (`200`, 4 `<loc>`); `$schema` órfão removido; `worker.test.ts` criado (`26/26` testes totais). |
+| `V2-R1-07` | **FECHADO** | `ContactPage.tsx:65-115` inclui fallback real de cópia e cleanup de `copyTimerRef`; `tabIndex={0}` removido de `ProjectsPage`; `<Suspense>` com fallback acessível; `ScrollToTop.tsx:34-68` com `MutationObserver` (`/competencias#back-end` confirmado em QA R2). |
+| `V2-R1-08` | **FECHADO** | `v2/projetos-390.png` renderiza diagrama SVG vertical nítido (`>= 13px`) e botões sem órfão; `portfolio.ts` substituiu `"autenticação de fluxos"` por `"validação de pedidos e testes unitários com Jest"`. |
+| `V2-R1-09` | **FECHADO** | `v2/notfound-1440.png` exibe o Canvas preenchendo `811/811px` continuamente até ao rodapé sem qualquer corte horizontal. |
+| `V2-R1-10` | **FECHADO** | `og-image.png` (`1200×630`, `58,198 B`) + metas `og:image:*` e `twitter:card/title/description/image` ativas em todas as rotas. *(Defeito visual de overflow de `"Portugal"` fora da caixa no novo PNG rastreado em `V2-R2-02`.)* |
+| `V2-R1-11` | **FECHADO** | `v2/home-1440-100.png` e `v2/contacto-1440.png` mostram rodapé desktop enxuto (`José Pedro Fernandes 2026` + `LinkedIn GitHub`) sem repetir localidade/email da calha lateral. |
+
+#### 1.3 Tickets Motion Lab (`ML-R1-01` .. `ML-R1-03`)
+
+| Ticket | Estado | Evidência Concreta (Código & Screenshots `ronda-2/`) |
+| :--- | :---: | :--- |
+| `ML-R1-01` | **FECHADO** | `motion-lab/public/favicon.svg` + `<link rel="icon">` ativos (`0` erros 404 na consola); `rg 'style=\{\{' motion-lab/src` → `0` ocorrências. |
+| `ML-R1-02` | **FECHADO** | `useScrollProgress.ts:76,103` separa `paused` de `disabled`; `BlueprintPathDiagram` arranca em `"Traçado 0%"`. |
+| `ML-R1-03` | **FECHADO** | `motion-lab/home-1440.png` e `home-390.png`: placas legíveis (`>= 0,72`), numeração `01–04` removida dos capítulos e botão inicia em `"FPS em pausa"`. |
+
+---
+
+### 2. Re-Pontuação Rigorosa — Evolução `Ronda 1 → Ronda 2` (Escala 0–10)
+
+| # | Critério de Avaliação | V1 (R1 → R2) | V2 (R1 → R2) | Estado face à Meta (`>= 9,0`) |
+| :--- | :--- | :---: | :---: | :--- |
+| 1 | **Originalidade e anti-cliché** | `7,0` → **8,6** (`+1,6`) | `7,8` → **9,0** (`+1,2`) | **V2 já atinge `9,0`.** V1 muito próxima após remover eyebrows e refazer o Hero SVG; afinar guia arquitetónica do palco a `25%`. |
+| 2 | **Tipografia e hierarquia** | `6,8` → **8,4** (`+1,6`) | `6,6` → **8,6** (`+2,0`) | Ambas travadas abaixo de `9,0` pelo overflow/colisão no novo `og-image.png` (`V1-R2-01`, `V2-R2-02`) + corte `IPCA` em `v1/home-390.png` e `Front-\nEnd` em `v1/competencias-390.png`. |
+| 3 | **Coreografia de scroll e impacto visual** | `4,5` → **8,2** (`+3,7`) | `4,8` → **8,5** (`+3,7`) | Maior salto da Ronda 2. Faltam apenas: V2 corrigir regressão `"50%"` em `reduced-motion` (`V2-R2-01`) + enquadramento da dobra; V1 acelerar entrada da laje a `26%` + `"Etapa 1/4"` (`V1-R2-02`); ambas remover `opacity: 0.25` em `ScrollDrivenCssBand`. |
+| 4 | **Consistência entre rotas e micro-interações** | `6,5` → **8,7** (`+2,2`) | `6,4` → **9,0** (`+2,6`) | **V2 já atinge `9,0`.** V1 muito forte em todas as rotas após corrigir `ScrollToTop`, `SiteHeader`, `ArchitectureWorkshop` e CTAs finais. |
+| 5 | **Mobile, acessibilidade e higiene React** | `5,8` → **8,5** (`+2,7`) | `4,4` → **8,7** (`+4,3`) | `0` erros CSP, `0` overflow, skip-link no 1.º `Tab`, `23/23` e `26/26` testes. Faltam: `0` falhas WCAG AA fora da dobra em `ScrollDrivenCssBand` (`V1-R2-03`, `V2-R2-03`), `reduced-motion` `"Estático"` em V2 e dobra `390px` em V1. |
+| 6 | **Copy PT-PT, fidelidade factual e Cloudflare Workers** | `7,2` → **8,8** (`+1,6`) | `6,3` → **8,9** (`+2,6`) | Praticamente prontas para produção (`sitemap.xml`, `Allow: POST`, `415`, `502` fallback, `wrangler --dry-run`, 27 glifos PT-PT). Único impedimento para `>= 9,2`: regerar `og-image.png` limpo em ambas. |
+| — | **Média Global** | `6,30` → **8,53** (`+2,23`) | `6,05` → **8,78** (`+2,73`) | **Retidas para Polimento Final (Ronda 3)** por 1 ticket Alto em V1 e 2 tickets Altos em V2. |
+
+---
+
+### 3. Novos Tickets — Ronda 2 (Total: 10 Tickets Cirúrgicos)
+
+#### 3.1 Tickets V1 (`@builder-v1`) — 5 Tickets
+
+##### `V1-R2-01` — Colisão de texto com o diagrama no novo `og-image.png`
+- **Severidade:** Alta
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/public/og-image.png`
+- **Problema observado:** A inspeção visual direta de `versions/v1/public/og-image.png` mostra que a linha `"Desenvolvedor Full-Stack em Guimarães, Portugal"` (renderizada em Linux com métrica mais larga) avança sobre o lado direito do cartão até ao ponto de o `"l"` de `"Portugal"` **colidir diretamente** com o vértice esquerdo do losango central do diagrama axonométrico.
+- **Critério mensurável de aceitação:** Regerar `versions/v1/public/og-image.png` (`1200×630`, `<= 120 KB`, preferencialmente renderizando via Chromium headless com `Bricolage Grotesque` e `IBM Plex Sans` reais ou partindo o subtítulo em duas linhas / ajustando largura e posição do diagrama) garantindo folga horizontal mínima `>= 48px` entre qualquer glifo e o diagrama, validado visualmente em `view_file`.
+
+##### `V1-R2-02` — Laje ativa ténue a `26%` (`home-1440-25.png`) e readout `"14%"` no modo compacto de `StickyChapterMorph`
+- **Severidade:** Média
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/src/motion/StickyChapterMorph.tsx` (linhas 45, 86–90, 103–148, 210–213)
+- **Problema observado:** (1) Em `qa-screenshots/ronda-2/v1/home-1440-25.png`, quando o capítulo `"Base de Dados relacional"` já está ativo (`26%`), `smoothstep(0.18, 0.38, 0.26)` fixa a opacidade da laje `Base de Dados` (`MySQL`, `MariaDB`, `PostgreSQL`) em apenas `~0,35`, deixando os rótulos SQL desvanecidos e os 70% superiores da planta completamente vazios; (2) em `< 960px` (`isCompact`), o DOM regista `"14%"` (`STAGE_PROGRESS_TARGETS[0] = 0.14`) a `scrollY = 0` (`QA_REPORT.md` R2 §5.3), rótulo confuso para um modo controlado por botões.
+- **Critério mensurável de aceitação:**
+  - Ajustar as janelas de entrada das lajes (`dbT = smoothstep(0.14, 0.25, p)`, `backT = smoothstep(0.38, 0.50, p)`, `frontT = smoothstep(0.62, 0.74, p)`) para que a laje `Base de Dados` já esteja a `opacity >= 0,95` nítida em `home-1440-25.png` (e adicionar marcadores subtis de cota/eixo das camadas superiores para compor a área superior da planta sem sobreposição de texto).
+  - Em modo compacto (`isCompact && !isReduced`), exibir `"Etapa {activeIndex + 1}/{stages.length}"` no readout (nunca `"14%"`).
+
+##### `V1-R2-03` — Contraste transitório `< 4.5:1` fora da dobra em `ScrollDrivenCssBand` (`opacity: 0.25`)
+- **Severidade:** Média
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/src/motion/ScrollDrivenCssBand.module.css` (linhas 109–120, 145–151)
+- **Problema observado:** `QA_REPORT.md` R2 §5.2 regista 12 elementos abaixo da dobra em `/` a `scrollY = 0` com contraste efetivo `1,48–1,71:1` devido a `opacity: 0.25` no estado inicial de `@keyframes v1-strip-unveil` e no fallback JS. Além de penalizar leitores durante scroll rápido, `opacity: 0.25 + translate3d(0, 22px, 0)` aproxima-se do padrão genérico *fade-and-slide-up*.
+- **Critério mensurável de aceitação:** Manter `opacity: 1` (ou piso mínimo `>= 0,90`) em `v1-strip-unveil` e no fallback JS, concentrando a coreografia em `clip-path: inset(0% 0% 10% 0%) → inset(0)`, `transform: translate3d(0, 14px, 0) → 0` e no crescimento horizontal da linha `.horizon`; confirmar **0 falhas WCAG AA** no amostrador com opacidade efetiva em `/` a `scrollY = 0`.
+
+##### `V1-R2-04` — Enquadramento da dobra em `home-390.png` (`"IPCA"` cortado a `844px`) e `home-1440-00.png` (5 px do `<h2>` seguinte)
+- **Severidade:** Média
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/src/pages/HomePage.module.css` (linhas 1–67, 145–169)
+- **Problema observado:** Em `qa-screenshots/ronda-2/v1/home-390.png` (`390×844`), a linha `"IPCA"` da ficha técnica fica decepada horizontalmente na margem inferior da dobra (`844px`). Em `qa-screenshots/ronda-2/v1/home-1440-00.png` (`1440×900`), os ascendentes do título `"Do planeamento até à publicação"` aparecem como pontos pretos recortados nos últimos ~5 px da viewport.
+- **Critério mensurável de aceitação:** Em `<= 680px`, reduzir ligeiramente o padding/gaps verticais do hero para que toda a ficha técnica (incluindo `"IPCA"`) apareça integralmente dentro de `390×844` com folga inferior `>= 16px`; em `1440×900`, calibrar `padding-bottom` / `min-height` de `.hero` para eliminar os 5 px de cabeçalho cortado na margem inferior de `home-1440-00.png`.
+
+##### `V1-R2-05` — Quebra no hífen (`Front-\nEnd`, `Back-\nEnd`) em `/competencias` a `390px`
+- **Severidade:** Baixa
+- **Responsável:** `@builder-v1`
+- **Ficheiro(s) exatos:** `versions/v1/src/pages/SkillsPage.tsx` (linhas 52–56), `versions/v1/src/pages/SkillsPage.module.css` (linhas 103–105)
+- **Problema observado:** Em `qa-screenshots/ronda-2/v1/competencias-390.png`, os cabeçalhos `"Desenvolvimento Front-End"` e `"Desenvolvimento Back-End"` partem a meio do hífen (`"Desenvolvimento Front-\nEnd"` / `"Desenvolvimento Back-\nEnd"`).
+- **Critério mensurável de aceitação:** Envolver palavras compostas com hífen em `<span className={styles.noWrap}>` (`white-space: nowrap`) para que quebrem limpo entre palavras (`"Desenvolvimento\nFront-End"`) em `competencias-390.png` mantendo `0` overflow horizontal.
+
+---
+
+#### 3.2 Tickets V2 (`@builder-v2`) — 4 Tickets
+
+##### `V2-R2-01` — Regressão em `prefers-reduced-motion`: badge de `"Percurso"` exibe `"50%"` em vez de `"Estático"`
+- **Severidade:** Alta
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/src/motion/StickyChapterMorph.tsx` (linhas 260–288), `versions/v2/src/__tests__/useScrollProgress.test.tsx`
+- **Problema observado:** Em `qa-screenshots/ronda-2/v2/home-1440-reduced-motion.png`, o badge de `"Percurso"` exibe `"50%"` (regressão face a `"Estático"` na Ronda 1). Causa raiz no código: quando `inViewport` muda via `IntersectionObserver`, `useScrollProgress` reexecuta com `disabled: isReduced === true` e chama `handleScrollProgress(0.5)`, cuja linha `262` invoca `applyVisualState(progress, false)` (com `isStatic = false`), sobrescrevendo `"Estático"` com `"50%"`.
+- **Critério mensurável de aceitação:**
+  - Proteger `handleScrollProgress` com `if (isReduced) return;` (ou passar `isStatic = isReduced` e `readoutLabel = isReduced ? "Estático" : undefined`), garantindo que o readout nunca saia de `"Estático"` sob `prefers-reduced-motion: reduce`.
+  - Adicionar teste unitário verificando que o readout de `StickyChapterMorph` permanece `"Estático"` em `reducedMotion={true}` mesmo após transições de `IntersectionObserver`. Confirmar visualmente em `ronda-3/v2/home-1440-reduced-motion.png`.
+
+##### `V2-R2-02` — Overflow de texto fora da caixa no novo `og-image.png` (`"Portugal"` sai à direita)
+- **Severidade:** Alta
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/public/og-image.png`
+- **Problema observado:** A inspeção visual direta de `versions/v2/public/og-image.png` revela que `"Desenvolvedor Full-Stack em Guimarães, Portugal"` ultrapassa largamente a borda direita do retângulo `#11222B` (`rtugal` projeta-se para fora do painel).
+- **Critério mensurável de aceitação:** Regerar `versions/v2/public/og-image.png` (`1200×630`, `<= 120 KB`, preferencialmente renderizando via Chromium headless com `Syne` e `Hanken Grotesk` reais ou alargando o painel + ajustando corpo tipográfico) garantindo margem interna direita `>= 36px` para todas as linhas dentro do painel `#11222B`, validado visualmente em `view_file`.
+
+##### `V2-R2-03` — Contraste transitório `< 4.5:1` fora da dobra em `ScrollDrivenCssBand` (`opacity: 0.25`)
+- **Severidade:** Média
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/src/motion/ScrollDrivenCssBand.css` (linhas 125–136, 174–181)
+- **Problema observado:** `QA_REPORT.md` R2 §5.2 regista 9 elementos de `"O que desenvolvo"` abaixo da dobra a `scrollY = 0` com contraste efetivo `1,65–2,13:1` devido a `opacity: 0.25` em `@keyframes v2-row-unveil` e no fallback JS.
+- **Critério mensurável de aceitação:** Manter `opacity: 1` (ou piso mínimo `>= 0,90`) em `v2-row-unveil` e no fallback JS, conduzindo a revelação apenas via `clip-path`, `transform: translate3d(0, 14px, 0) → 0` e a linha `.v2-craft-band__horizon`; confirmar **0 falhas WCAG AA** no amostrador com opacidade efetiva em `/` a `scrollY = 0`.
+
+##### `V2-R2-04` — Enquadramento da borda inferior da dobra em `home-1440-00.png` (linha de subtítulo de `"Percurso"` cortada a meio)
+- **Severidade:** Baixa
+- **Responsável:** `@builder-v2`
+- **Ficheiro(s) exatos:** `versions/v2/src/pages/HomePage.module.css` (linhas 8–16)
+- **Problema observado:** Em `qa-screenshots/ronda-2/v2/home-1440-00.png` (`1440×900`), `.hero` limita-se a `min-height: clamp(540px, 84dvh, 760px)` (`756px`), deixando `"Percurso"` visível no fundo e cortando a meio na horizontal a 1.ª linha do parágrafo `"Chamo-me José Pedro Sampaio Fernandes..."` na borda `900px`.
+- **Critério mensurável de aceitação:** Ajustar `.hero` em desktop (`>= 1100px`) para preencher com mais autoridade o primeiro ecrã (ex.: `min-height: clamp(600px, 92dvh, 860px)` ou `min-height: 100dvh`), garantindo que `home-1440-00.png` e `home-1280.png` abrem sem texto cortado a meio na borda inferior.
+
+---
+
+#### 3.3 Tickets Motion Lab (`@motion-lab`) — 1 Ticket
+
+##### `ML-R2-01` — Elevar piso de opacidade inicial em `ScrollDrivenCssBand` (`0.18 → >= 0.90`)
+- **Severidade:** Baixa
+- **Responsável:** `@motion-lab`
+- **Ficheiro(s) exatos:** `motion-lab/src/motion/ScrollDrivenCssBand.css` (linhas 117–128 e fallback JS)
+- **Problema observado:** O módulo de referência `ScrollDrivenCssBand.css` inicia `.sdcb-card` em `opacity: 0.18`, padrão que propagou contraste transitório `< 4.5:1` fora da dobra para V1 e V2.
+- **Critério mensurável de aceitação:** Elevar o piso de opacidade de `sdcb-card-unveil` e do fallback JS para `>= 0,90` (ou `1`, mantendo `clip-path`, `transform: translate3d/scale` e `.sdcb-horizon`), validando `npx tsc --noEmit` e `npm run build`.
+
+---
+
+### 4. Resumo de Contagem de Tickets — Ronda 2
+
+| Responsável | Crítica | Alta | Média | Baixa | Total R2 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `@builder-v1` | 0 | 1 | 3 | 1 | **5** |
+| `@builder-v2` | 0 | 2 | 1 | 1 | **4** |
+| `@motion-lab` | 0 | 0 | 0 | 1 | **1** |
+| **Total Ronda 2** | **0** | **3** | **4** | **3** | **10** |
+
+---
+
+### 5. Gate de Aprovação Final (Ronda 3)
+
+Com o fecho dos 10 tickets cirúrgicos acima (`0` Críticos, `0` Altos, `0` falhas WCAG AA com opacidade efetiva em `scrollY = 0`, `og-image.png` visualmente limpos em V1 e V2, e `reduced-motion` `"Estático"` restaurado na V2), **ambas as versões estarão em posição de aprovação final com pontuação `>= 9,0 / 10`**.
