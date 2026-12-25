@@ -116,7 +116,7 @@
 
   @keyframes sdcb-card-unveil {
     from {
-      opacity: 0.18;
+      opacity: 0.92;
       clip-path: inset(16% 0% 16% 0% round 12px);
       transform: translate3d(0, 34px, 0) scale(0.95);
     }
@@ -191,7 +191,7 @@
 .sdcb-root[data-engine="js-fallback"][data-reduced-motion="false"] .sdcb-card {
   --card-r: var(--sdcb-reveal, 1);
   --card-inset: calc((1 - var(--card-r)) * 16%);
-  opacity: calc(0.18 + var(--card-r) * 0.82);
+  opacity: calc(0.92 + var(--card-r) * 0.08);
   clip-path: inset(var(--card-inset) 0% var(--card-inset) 0% round 12px);
   transform: translate3d(
       0,

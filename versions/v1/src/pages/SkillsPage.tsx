@@ -4,6 +4,15 @@ import { useDocumentMeta } from "../hooks/useDocumentMeta";
 import { BlueprintPathDiagram } from "../motion/BlueprintPathDiagram";
 import styles from "./SkillsPage.module.css";
 
+function renderUnbrokenTitle(title: string) {
+  return title.split(" ").map((word, idx) => (
+    <span key={`${word}-${idx}`}>
+      {idx > 0 ? " " : ""}
+      {word.includes("-") ? <span className={styles.noWrap}>{word}</span> : word}
+    </span>
+  ));
+}
+
 export function SkillsPage() {
   useDocumentMeta({
     title: "Competências — José Fernandes",
@@ -51,7 +60,7 @@ export function SkillsPage() {
               <div className={`v1-container ${styles.bandGrid}`}>
                 <div className={styles.bandTitleCol}>
                   <h2 id={`heading-${domain.id}`} className={styles.bandTitle}>
-                    {domain.title}
+                    {renderUnbrokenTitle(domain.title)}
                   </h2>
                 </div>
 

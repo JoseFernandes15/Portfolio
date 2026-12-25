@@ -7,7 +7,7 @@
   /* Câmara Hero Monumental */
   .hero {
     position: relative;
-    min-height: clamp(540px, 84dvh, 760px);
+    min-height: 100dvh;
     padding: clamp(2.5rem, 6vw, 4.75rem) var(--v2-chamber-pad-x);
     display: flex;
     align-items: stretch;

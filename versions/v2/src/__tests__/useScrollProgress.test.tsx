@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TIMELINE_CHAPTERS } from "../data/portfolio";
@@ -132,5 +132,46 @@ describe("useScrollProgress cleanup, paused e prefers-reduced-motion", () => {
       "aria-pressed",
       "true",
     );
+  });
+
+  it("mantém o readout 'Estático' em StickyChapterMorph sob reducedMotion mesmo após transições de IntersectionObserver", () => {
+    const callbacks: Array<(entries: Partial<IntersectionObserverEntry>[]) => void> = [];
+    const OriginalIO = globalThis.IntersectionObserver;
+
+    class TriggerableIO {
+      constructor(cb: (entries: Partial<IntersectionObserverEntry>[]) => void) {
+        callbacks.push(cb);
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+
+    globalThis.IntersectionObserver =
+      TriggerableIO as unknown as typeof IntersectionObserver;
+
+    try {
+      render(
+        <MotionOverrideProvider reducedMotion={true}>
+          <StickyChapterMorph heading="Percurso" chapters={TIMELINE_CHAPTERS} />
+        </MotionOverrideProvider>,
+      );
+
+      expect(screen.getByText("Estático")).toBeInTheDocument();
+      expect(screen.queryByText("50%")).not.toBeInTheDocument();
+
+      // Simula saída e reentrada na viewport via IntersectionObserver
+      act(() => {
+        for (const cb of callbacks) {
+          cb([{ isIntersecting: false }]);
+          cb([{ isIntersecting: true }]);
+        }
+      });
+
+      expect(screen.getByText("Estático")).toBeInTheDocument();
+      expect(screen.queryByText("50%")).not.toBeInTheDocument();
+    } finally {
+      globalThis.IntersectionObserver = OriginalIO;
+    }
   });
 });

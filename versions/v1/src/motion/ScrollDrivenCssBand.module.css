@@ -108,9 +108,9 @@
 
   @keyframes v1-strip-unveil {
     from {
-      opacity: 0.25;
-      clip-path: inset(0% 0% 18% 0%);
-      transform: translate3d(0, 22px, 0);
+      opacity: 0.94;
+      clip-path: inset(0% 0% 10% 0%);
+      transform: translate3d(0, 14px, 0);
     }
     to {
       opacity: 1;
@@ -139,15 +139,15 @@
 /* Camada 2: Fallback JS */
 .root[data-engine="js-fallback"][data-reduced-motion="false"] .horizon {
   transform: scaleX(calc(0.18 + var(--sdcb-reveal, 1) * 0.82));
-  opacity: calc(0.45 + var(--sdcb-reveal, 1) * 0.55);
+  opacity: calc(0.85 + var(--sdcb-reveal, 1) * 0.15);
 }
 
 .root[data-engine="js-fallback"][data-reduced-motion="false"] .strip {
   --r: var(--sdcb-reveal, 1);
-  --inset-b: calc((1 - var(--r)) * 18%);
-  opacity: calc(0.25 + var(--r) * 0.75);
+  --inset-b: calc((1 - var(--r)) * 10%);
+  opacity: calc(0.94 + var(--r) * 0.06);
   clip-path: inset(0% 0% var(--inset-b) 0%);
-  transform: translate3d(0, calc((1 - var(--r)) * 20px), 0);
+  transform: translate3d(0, calc((1 - var(--r)) * 14px), 0);
 }
 
 /* Camada 3: Fallback estático rigoroso em prefers-reduced-motion */

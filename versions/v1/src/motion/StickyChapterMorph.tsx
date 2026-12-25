@@ -77,67 +77,72 @@ export function StickyChapterMorph({
   );
 
   const applyBlueprintProgress = useCallback(
-    (rawProgress: number, syncActiveFromViewport: boolean) => {
+    (rawProgress: number, syncActiveFromViewport: boolean, compactStepIndex?: number) => {
       const p = clamp01(rawProgress);
 
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
       }
       if (readoutRef.current) {
-        readoutRef.current.textContent = isReduced
-          ? "Sistema completo"
-          : `${Math.round(p * 100)}%`;
+        if (isReduced) {
+          readoutRef.current.textContent = "Sistema completo";
+        } else if (isCompact) {
+          const idx = compactStepIndex ?? activeIndex;
+          readoutRef.current.textContent = `Etapa ${idx + 1}/${stages.length}`;
+        } else {
+          readoutRef.current.textContent = `${Math.round(p * 100)}%`;
+        }
       }
 
-      // 0% -> 20%: Contorno ortogonal da planta-base e retícula de requisitos
-      const planT = smoothstep(0, 0.18, p);
+      // 0% -> 16%: Contorno ortogonal da planta-base e retícula de requisitos
+      const planT = smoothstep(0, 0.14, p);
       if (outlineRef.current) {
         outlineRef.current.style.strokeDashoffset = `${((1 - planT) * 100).toFixed(2)}`;
       }
-      // Retícula de planeamento visível apenas na fase 0%..20%, desvanece a 0 antes das lajes
+      // Retícula de planeamento visível apenas na fase 0%..16%, desvanece antes da laje de dados
       if (planReticleRef.current) {
-        const fadeOut = 1 - smoothstep(0.14, 0.24, p);
+        const fadeOut = 1 - smoothstep(0.11, 0.18, p);
         planReticleRef.current.style.opacity = isReduced ? "0" : fadeOut.toFixed(3);
       }
 
-      // 18% -> 40%: Laje Base de Dados (y = 336..412) — oculta (opacity 0) antes de p=0.18
-      const dbT = smoothstep(0.18, 0.38, p);
+      // 14% -> 25%: Laje Base de Dados (nítida >= 0.95 já aos 25% em home-1440-25.png)
+      const dbT = smoothstep(0.14, 0.25, p);
       if (dbSlabRef.current) {
-        const y = lerp(18, 0, dbT);
+        const y = lerp(14, 0, dbT);
         dbSlabRef.current.style.opacity = dbT <= 0.005 ? "0" : dbT.toFixed(3);
         dbSlabRef.current.style.transform = `translate3d(0px, ${y.toFixed(2)}px, 0px)`;
       }
       if (dbKeysRef.current) {
-        const keyDraw = segmentProgress(p, 0.24, 0.42);
+        const keyDraw = segmentProgress(p, 0.16, 0.26);
         dbKeysRef.current.style.strokeDashoffset = `${((1 - keyDraw) * 100).toFixed(2)}`;
       }
 
-      // 40% -> 64%: Conectores + Laje Lógica Back-End (y = 212..292) — oculta antes de p=0.40
-      const conn1T = segmentProgress(p, 0.38, 0.5);
+      // 34% -> 50%: Conectores + Laje Lógica Back-End
+      const conn1T = segmentProgress(p, 0.34, 0.44);
       if (connDbToBackRef.current) {
         connDbToBackRef.current.style.strokeDashoffset = `${((1 - conn1T) * 100).toFixed(2)}`;
         connDbToBackRef.current.style.opacity = conn1T <= 0.01 ? "0" : "1";
       }
-      const backT = smoothstep(0.42, 0.62, p);
+      const backT = smoothstep(0.38, 0.5, p);
       if (backSlabRef.current) {
-        const y = lerp(18, 0, backT);
+        const y = lerp(14, 0, backT);
         backSlabRef.current.style.opacity = backT <= 0.005 ? "0" : backT.toFixed(3);
         backSlabRef.current.style.transform = `translate3d(0px, ${y.toFixed(2)}px, 0px)`;
       }
       if (backRoutesRef.current) {
-        const routeDraw = segmentProgress(p, 0.48, 0.68);
+        const routeDraw = segmentProgress(p, 0.42, 0.54);
         backRoutesRef.current.style.strokeDashoffset = `${((1 - routeDraw) * 100).toFixed(2)}`;
       }
 
-      // 64% -> 88%: Conectores + Laje Interface Front-End (y = 82..168) — oculta antes de p=0.64
-      const conn2T = segmentProgress(p, 0.62, 0.74);
+      // 58% -> 74%: Conectores + Laje Interface Front-End
+      const conn2T = segmentProgress(p, 0.58, 0.68);
       if (connBackToFrontRef.current) {
         connBackToFrontRef.current.style.strokeDashoffset = `${((1 - conn2T) * 100).toFixed(2)}`;
         connBackToFrontRef.current.style.opacity = conn2T <= 0.01 ? "0" : "1";
       }
-      const frontT = smoothstep(0.66, 0.86, p);
+      const frontT = smoothstep(0.62, 0.74, p);
       if (frontSlabRef.current) {
-        const y = lerp(16, 0, frontT);
+        const y = lerp(14, 0, frontT);
         frontSlabRef.current.style.opacity = frontT <= 0.005 ? "0" : frontT.toFixed(3);
         frontSlabRef.current.style.transform = `translate3d(0px, ${y.toFixed(2)}px, 0px)`;
       }
@@ -147,8 +152,8 @@ export function StickyChapterMorph({
         frontGridRef.current.style.opacity = frontT <= 0.005 ? "0" : "1";
       }
 
-      // 86% -> 100%: Enquadramento contínuo cobalto #1446A0 (sistema publicado)
-      const publishT = smoothstep(0.86, 1, p);
+      // 84% -> 100%: Enquadramento contínuo cobalto #1446A0 (sistema publicado)
+      const publishT = smoothstep(0.84, 1, p);
       if (finalFrameRef.current) {
         finalFrameRef.current.style.strokeDashoffset = `${((1 - publishT) * 100).toFixed(2)}`;
         finalFrameRef.current.style.opacity = publishT > 0.02 ? "1" : "0";
@@ -182,7 +187,7 @@ export function StickyChapterMorph({
         setActiveIndex((prev) => (prev === resolvedIdx ? prev : resolvedIdx));
       }
     },
-    [isReduced, stages.length],
+    [isReduced, isCompact, activeIndex, stages.length],
   );
 
   const handleScrollProgress = useCallback(
@@ -209,7 +214,7 @@ export function StickyChapterMorph({
     }
     if (isCompact) {
       const targetProgress = STAGE_PROGRESS_TARGETS[activeIndex] ?? 1;
-      applyBlueprintProgress(targetProgress, false);
+      applyBlueprintProgress(targetProgress, false, activeIndex);
     }
   }, [isReduced, isCompact, activeIndex, stages.length, applyBlueprintProgress]);
 
@@ -219,7 +224,7 @@ export function StickyChapterMorph({
     setActiveIndex(index);
     if (!isReduced) {
       const targetProgress = STAGE_PROGRESS_TARGETS[index] ?? 1;
-      applyBlueprintProgress(targetProgress, false);
+      applyBlueprintProgress(targetProgress, false, index);
     }
   };
 
@@ -304,7 +309,11 @@ export function StickyChapterMorph({
                     {activeStage ? activeStage.title : "Planta em Camadas"}
                   </span>
                   <span ref={readoutRef} className={`${styles.stageReadout} v1-tabular`}>
-                    {isReduced ? "Sistema completo" : "0%"}
+                    {isReduced
+                      ? "Sistema completo"
+                      : isCompact
+                        ? `Etapa ${activeIndex + 1}/${stages.length}`
+                        : "0%"}
                   </span>
                 </div>
 
@@ -319,7 +328,7 @@ export function StickyChapterMorph({
                     role="img"
                     aria-label="Planta técnica em camadas: Planeamento, Base de Dados, Lógica Back-End e Interface Front-End"
                   >
-                    {/* Eixos estruturais de folha de planta */}
+                    {/* Eixos estruturais e cotas subtis de elevação */}
                     <g>
                       <line x1="36" y1="444" x2="564" y2="444" stroke="#CBD4DF" strokeWidth="1" />
                       <line x1="36" y1="34" x2="36" y2="444" stroke="#CBD4DF" strokeWidth="1" />
@@ -328,6 +337,31 @@ export function StickyChapterMorph({
                         y1="48"
                         x2="300"
                         y2="436"
+                        stroke="#E4E9F0"
+                        strokeWidth="1"
+                        strokeDasharray="4 6"
+                      />
+                      {/* Cotas de nível das 3 lajes no eixo esquerdo */}
+                      <line x1="32" y1="125" x2="42" y2="125" stroke="#68788C" strokeWidth="1.25" />
+                      <line x1="32" y1="252" x2="42" y2="252" stroke="#68788C" strokeWidth="1.25" />
+                      <line x1="32" y1="374" x2="42" y2="374" stroke="#68788C" strokeWidth="1.25" />
+                      {/* Guias subtis de reserva para as lajes superiores (sem texto sobreposto) */}
+                      <rect
+                        x="76"
+                        y="82"
+                        width="448"
+                        height="86"
+                        fill="none"
+                        stroke="#E4E9F0"
+                        strokeWidth="1"
+                        strokeDasharray="4 6"
+                      />
+                      <rect
+                        x="76"
+                        y="212"
+                        width="448"
+                        height="80"
+                        fill="none"
                         stroke="#E4E9F0"
                         strokeWidth="1"
                         strokeDasharray="4 6"

@@ -259,6 +259,7 @@ export function StickyChapterMorph({
 
   const handleScrollProgress = useCallback(
     (progress: number) => {
+      if (isReduced) return;
       applyVisualState(progress, false);
       const nextIdx = Math.min(
         chapters.length - 1,
@@ -266,7 +267,7 @@ export function StickyChapterMorph({
       );
       setActiveIndex((prev) => (prev === nextIdx ? prev : nextIdx));
     },
-    [applyVisualState, chapters.length],
+    [isReduced, applyVisualState, chapters.length],
   );
 
   // Separação rigorosa: `disabled` apenas para reduced-motion; `paused` para compacto/fora da viewport

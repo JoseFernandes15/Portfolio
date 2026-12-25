@@ -124,9 +124,9 @@
 
     @keyframes v2-row-unveil {
       from {
-        opacity: 0.25;
-        clip-path: inset(0% 0% 18% 0%);
-        transform: translate3d(0, 20px, 0);
+        opacity: 1;
+        clip-path: inset(0% 0% 10% 0%);
+        transform: translate3d(0, 14px, 0);
       }
       to {
         opacity: 1;
@@ -168,16 +168,16 @@
   .v2-craft-band[data-engine="js-fallback"][data-reduced-motion="false"]
     .v2-craft-band__horizon {
     transform: scaleX(calc(0.12 + var(--v2-band-reveal, 1) * 0.88));
-    opacity: calc(0.35 + var(--v2-band-reveal, 1) * 0.65);
+    opacity: calc(0.45 + var(--v2-band-reveal, 1) * 0.55);
   }
 
   .v2-craft-band[data-engine="js-fallback"][data-reduced-motion="false"]
     .v2-craft-band__row {
     --row-r: var(--v2-band-reveal, 1);
-    --row-inset: calc((1 - var(--row-r)) * 18%);
-    opacity: calc(0.25 + var(--row-r) * 0.75);
+    --row-inset: calc((1 - var(--row-r)) * 10%);
+    opacity: 1;
     clip-path: inset(0% 0% var(--row-inset) 0%);
-    transform: translate3d(0, calc((1 - var(--row-r)) * 20px), 0);
+    transform: translate3d(0, calc((1 - var(--row-r)) * 14px), 0);
   }
 
   /* Camada 3: Fallback estático rigoroso em prefers-reduced-motion */
