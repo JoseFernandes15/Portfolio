@@ -250,3 +250,41 @@ Ambas as versões implementam as mesmas **4 rotas funcionais + rota 404 (`*`)** 
 - Link "Saltar para o conteúdo principal" (*skip link*) visível ao foco de teclado.
 - Um único `<h1>` por rota, hierarquia sequencial de cabeçalhos sem saltos (`h1 → h2 → h3`), `:focus-visible` nítido com contraste ≥ 3:1, `aria-current="page"` na navegação ativa, `rel="noopener noreferrer"` em todos os links externos, e suporte completo a `prefers-reduced-motion: reduce`.
 - Dados estruturados JSON-LD (`Person`) no `index.html` apenas com factos reais (nome, localidade Guimarães, domínio `https://josefernandes.dev`, `sameAs` GitHub e LinkedIn).
+
+---
+
+## Extensão V3
+
+Com **V1** (`9,18/10`) e **V2** (`9,25/10`) acima de `9,0/10` em todos os 6 critérios do Gatekeeper e prontas para congelamento após a Ronda 5, o projeto expande-se com uma **terceira identidade independente (`versions/v3/`)** — **«Monografia Penha & Pinho»** — especificada integralmente em `DESIGN_V3.md`.
+
+### 1. Diferenciação Estrutural do Tríptico (V1 vs V2 vs V3)
+
+| Eixo | V1 — «Planta & Cantaria» | V2 — «Estúdio de Precisão Abissal» | V3 — «Monografia Penha & Pinho» |
+| --- | --- | --- | --- |
+| **Polaridade** | Claro mineral (`#F2F4F7` / `#FFFFFF`) | Escuro abissal (`#0A151B` / `#11222B`) | **Duotone 50/50** Pinho Atlântico (`#10261F`) + Pedra-Sabão (`#EDF1EC`) |
+| **Acento** | Cobalto Cianótipo (`#1446A0`) | Âmbar-Latão Sóbrio (`#E0AB5E`) | **Borgonha-Lacre (`#8C1D40`)** / Quartzo-Rosa em Pinho (`#F2B8C6`) |
+| **Tipografia (`@fontsource`)** | `Bricolage Grotesque` + `IBM Plex Sans` | `Syne` + `Hanken Grotesk` | **`Bitter@5.3.1`** (slab técnico) + **`Instrument Sans@5.3.1`** |
+| **Navegação** | Barra horizontal fixa no topo | Calha lateral esquerda (`210px` desktop) + menu móvel | **Cabeçalho corrido estático + Dock de Índice Inferior sólido (`#10261F`)** |
+| **Peças centrais no scroll** | `StickyChapterMorph` + `BlueprintPathDiagram` (SVG isométrico) | `ScrollReactiveCanvasField` (Canvas 2D) + `StickyChapterMorph` | **`#6 HorizontalEditorialTrack`** (fólio horizontal `2019–2023+`) + **`#7 SplitDepthCurtain`** (inversão duotone SVG) |
+
+### 2. Padrão de Excelência Consolidado desde o Dia 1 em `versions/v3/`
+Todas as melhorias descobertas nas Rondas 1–5 de V1 e V2 são obrigatórias na construção inicial de V3:
+1. **Bundle e LCP**:
+   - `vite.config.ts` com `base: "/"` e `build.rollupOptions.output.manualChunks` (função compatível com Vite 8/Rolldown) isolando `vendor-react` (`react`, `react-dom`, `react-router`, `scheduler`): chunk aplicacional `index-*.js <= 25 KB gz9` e soma inicial JS (`index + vendor-react + runtime`) `<= 95 KB gz9`.
+   - Plugin Vite injetando `<link rel="preload" as="font" type="font/woff2" crossorigin>` **apenas** para as 2 fontes críticas acima da dobra (`bitter-latin-700-normal.woff2` e `instrument-sans-latin-400-normal.woff2`), garantindo `0` warnings *unused preload* e `0` fontes inlined em `data:font/`.
+   - **Lazy loading** de rotas secundárias (`/competencias`, `/projetos`, `/contacto`, `*`) com `Suspense` e fallback mínimo sem CLS.
+2. **Cloudflare Workers e SEO Técnico**:
+   - `wrangler.jsonc` com `"name": "josefernandes-portfolio-v3"`, `main: "src/worker.ts"`, `assets: { directory: "./dist", binding: "ASSETS", not_found_handling: "single-page-application", run_worker_first: ["/api/*"] }`, validado com `npx wrangler deploy --dry-run`.
+   - `public/_headers` idêntico ao contrato CSP estrito (§6.2) sem `'unsafe-inline'`, compatível com JSON-LD `@graph` (`Person` com `knowsAbout` estritamente de `CONTENT.md` + `sameAs` apenas perfis pessoais + `WebSite` em `pt-PT`).
+   - `public/favicon.svg`, `public/og-image.png` (`1200×630` dedicado à identidade Pinho/Pedra-Sabão), `public/robots.txt`, `public/sitemap.xml`, e sincronização em `useDocumentMeta.ts` de `og:image:type="image/png"`, `og:image:alt` e `twitter:image:alt`.
+3. **Ergonomia Mobile `390×844`, Transições e Contacto**:
+   - **Alvos táteis `>= 44×44px` nativos** em 100% dos botões, links do Dock inferior, links do rodapé, seletores de ano/camada e canais de contacto em `390px`.
+   - Reserva obrigatória `padding-bottom: calc(5.75rem + env(safe-area-inset-bottom))` no `<footer>` para o Dock inferior nunca cobrir links ou texto.
+   - Transição discreta por rota (`key={pathname}`, `160ms`, `opacity 0.94 → 1` + `translateY 4px → 0`, `animation: none` em `prefers-reduced-motion`).
+   - Foco automático no 1.º campo inválido (`emailInputRef` / `messageInputRef`) em `ContactPage.tsx`, mantendo `POST /api/contact` + fallback estático `mailto:geral@josefernandes.dev` funcional sem env vars.
+4. **Protótipos `#6` e `#7` e Suite Vitest**:
+   - `@motion-lab` implementa e mede **`HorizontalEditorialTrack` (#6)** e **`SplitDepthCurtain` (#7)** em `motion-lab/src/motion/` (com `emitState: false`, `overflow-x: clip`, `ResizeObserver`, `aria-hidden="true"` na camada duplicada da cortina, degradação limpa em `390px` e `prefers-reduced-motion`), copiáveis diretamente para `versions/v3/src/motion/`.
+   - Suite Vitest inicial em `versions/v3/` com **`>= 28` testes** cobrindo datas `Europe/Lisbon`, validação/foco do formulário, rotas + 404 + `useDocumentMeta` + JSON-LD `@graph`, acessibilidade do Dock inferior e comportamento/fallback `reduced-motion` de `#6` e `#7`.
+5. **Comparação local (`serve-compare.mjs` e `compare.html`)**:
+   - `versions/v3/dist` preparada para ser servida numa porta dedicada (ex.: `http://localhost:4174` ou porta definida pelo coordenador/QA) mantendo `base: "/"`, comparável lado a lado com V1 e V2.
+
