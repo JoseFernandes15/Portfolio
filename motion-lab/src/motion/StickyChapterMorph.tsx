@@ -6,7 +6,8 @@ import "./StickyChapterMorph.css";
 
 export interface StickyChapterItem {
   id: string;
-  code: string;
+  /** Etiqueta curta opcional (ex.: anos reais "2019–2020"). Omitida por defeito para evitar numeração decorativa. */
+  code?: string;
   title: string;
   description: string;
   tags: readonly string[];
@@ -23,7 +24,6 @@ export interface StickyChapterMorphProps {
 const DEFAULT_CHAPTERS: readonly StickyChapterItem[] = [
   {
     id: "planeamento",
-    code: "01",
     title: "Planeamento e requisitos",
     description:
       "Levantamento de requisitos com o cliente, definição de fluxos e desenho da estrutura antes da primeira linha de código.",
@@ -31,7 +31,6 @@ const DEFAULT_CHAPTERS: readonly StickyChapterItem[] = [
   },
   {
     id: "base-de-dados",
-    code: "02",
     title: "Base de dados relacional",
     description:
       "Modelação personalizada com relações íntegras e consultas previsíveis para suportar o crescimento da aplicação.",
@@ -39,7 +38,6 @@ const DEFAULT_CHAPTERS: readonly StickyChapterItem[] = [
   },
   {
     id: "backend",
-    code: "03",
     title: "Lógica Back-End e APIs",
     description:
       "Regras de negócio, endpoints RESTful e testes automatizados para garantir estabilidade entre servidor e cliente.",
@@ -47,7 +45,6 @@ const DEFAULT_CHAPTERS: readonly StickyChapterItem[] = [
   },
   {
     id: "frontend",
-    code: "04",
     title: "Interface Front-End e publicação",
     description:
       "Interfaces responsivas e rápidas, ligadas à API e publicadas em produção com atenção ao detalhe visual.",
@@ -129,24 +126,24 @@ function applyStageTransforms(stageRoot: HTMLElement, progress: number): void {
 
   // Camada de Dados: emerge forte no capítulo 2 (p ~ 0.33) e estabiliza na base
   const p1Focus = smoothstep(0.12, 0.38, p);
-  s.setProperty("--scm-p1-x", `${lerp(-24, 0, p1Focus).toFixed(1)}px`);
-  s.setProperty("--scm-p1-y", `${lerp(72, 48, p1Focus).toFixed(1)}px`);
-  s.setProperty("--scm-p1-scale", lerp(0.86, 1, p1Focus).toFixed(3));
-  s.setProperty("--scm-p1-op", lerp(0.35, 1, p1Focus).toFixed(3));
+  s.setProperty("--scm-p1-x", `${lerp(-18, 0, p1Focus).toFixed(1)}px`);
+  s.setProperty("--scm-p1-y", `${lerp(66, 48, p1Focus).toFixed(1)}px`);
+  s.setProperty("--scm-p1-scale", lerp(0.92, 1, p1Focus).toFixed(3));
+  s.setProperty("--scm-p1-op", lerp(0.76, 1, p1Focus).toFixed(3));
 
   // Camada Back-End: emerge no capítulo 3 (p ~ 0.66) ao centro
   const p2Focus = smoothstep(0.42, 0.7, p);
-  s.setProperty("--scm-p2-x", `${lerp(28, 0, p2Focus).toFixed(1)}px`);
-  s.setProperty("--scm-p2-y", `${lerp(14, 0, p2Focus).toFixed(1)}px`);
-  s.setProperty("--scm-p2-scale", lerp(0.86, 1.02, p2Focus).toFixed(3));
-  s.setProperty("--scm-p2-op", lerp(0.25, 1, p2Focus).toFixed(3));
+  s.setProperty("--scm-p2-x", `${lerp(20, 0, p2Focus).toFixed(1)}px`);
+  s.setProperty("--scm-p2-y", `${lerp(10, 0, p2Focus).toFixed(1)}px`);
+  s.setProperty("--scm-p2-scale", lerp(0.92, 1.02, p2Focus).toFixed(3));
+  s.setProperty("--scm-p2-op", lerp(0.74, 1, p2Focus).toFixed(3));
 
   // Camada Front-End: completa a pilha no capítulo 4 (p ~ 0.95) no topo
   const p3Focus = smoothstep(0.7, 0.96, p);
-  s.setProperty("--scm-p3-x", `${lerp(-20, 0, p3Focus).toFixed(1)}px`);
-  s.setProperty("--scm-p3-y", `${lerp(-74, -48, p3Focus).toFixed(1)}px`);
-  s.setProperty("--scm-p3-scale", lerp(0.86, 1, p3Focus).toFixed(3));
-  s.setProperty("--scm-p3-op", lerp(0.2, 1, p3Focus).toFixed(3));
+  s.setProperty("--scm-p3-x", `${lerp(-16, 0, p3Focus).toFixed(1)}px`);
+  s.setProperty("--scm-p3-y", `${lerp(-66, -48, p3Focus).toFixed(1)}px`);
+  s.setProperty("--scm-p3-scale", lerp(0.92, 1, p3Focus).toFixed(3));
+  s.setProperty("--scm-p3-op", lerp(0.72, 1, p3Focus).toFixed(3));
 }
 
 export function StickyChapterMorph({
@@ -227,7 +224,9 @@ export function StickyChapterMorph({
                 data-active={!isReduced && index === activeIndex ? "true" : "false"}
               >
                 <div className="scm-chapter-top">
-                  <span className="scm-chapter-index">{chapter.code}</span>
+                  {chapter.code ? (
+                    <span className="scm-chapter-index">{chapter.code}</span>
+                  ) : null}
                   <h4 className="scm-chapter-title">{chapter.title}</h4>
                 </div>
                 <p className="scm-chapter-desc">{chapter.description}</p>
@@ -260,7 +259,7 @@ export function StickyChapterMorph({
             </div>
 
             <div className="scm-stage-caption">
-              <span>{activeChapter ? `Fase ${activeChapter.code}` : "Fase 01"}</span>
+              <span>{activeChapter?.code ?? "Etapa ativa"}</span>
               <span>{activeChapter?.title ?? ""}</span>
             </div>
           </div>

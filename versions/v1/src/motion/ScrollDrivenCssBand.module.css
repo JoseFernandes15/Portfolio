@@ -1,6 +1,6 @@
 .root {
   background-color: var(--v1-bg);
-  padding-block: clamp(3.5rem, 7vw, 5.5rem);
+  padding-block: clamp(3.25rem, 6.5vw, 5.25rem);
 }
 
 .header {
@@ -62,7 +62,7 @@
 
 .stripInner {
   display: grid;
-  grid-template-columns: minmax(0, 0.4fr) minmax(0, 0.6fr);
+  grid-template-columns: minmax(0, 0.38fr) minmax(0, 0.62fr);
   gap: 1.25rem 2.5rem;
   align-items: start;
 }
@@ -70,13 +70,6 @@
 .stripLeft {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-}
-
-.discipline {
-  font-size: var(--v1-text-meta);
-  font-weight: 500;
-  color: var(--v1-accent);
 }
 
 .stripTitle {
@@ -100,7 +93,7 @@
   color: var(--v1-ink);
 }
 
-/* Camada 1: CSS Scroll-Driven Animations nativo (compositor-thread) */
+/* Camada 1: CSS Scroll-Driven Animations nativo */
 @supports (animation-timeline: view()) {
   @keyframes v1-horizon-grow {
     from {

@@ -354,6 +354,10 @@ body {
   text-align: center;
 }
 
+.lab-runway--end {
+  margin-top: 2rem;
+}
+
 .lab-footer {
   margin-top: 4.5rem;
   padding-top: 1.5rem;

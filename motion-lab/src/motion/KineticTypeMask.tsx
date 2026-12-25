@@ -56,7 +56,8 @@ export function KineticTypeMask({
 
   useScrollProgress(rootRef, {
     mode: "viewport",
-    disabled: isReduced || !inViewport,
+    disabled: isReduced,
+    paused: !inViewport,
     fallbackProgress: 1,
     emitState: false,
     onProgress: handleProgress,

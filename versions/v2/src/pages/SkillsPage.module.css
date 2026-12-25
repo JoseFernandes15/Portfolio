@@ -89,7 +89,7 @@
 
   .bandInner {
     display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: clamp(1.5rem, 4vw, 3.5rem);
     align-items: start;
   }
@@ -104,9 +104,14 @@
     font-family: var(--v2-font-display);
     font-weight: 700;
     font-size: var(--v2-text-section);
-    line-height: 1.12;
+    line-height: 1.14;
     letter-spacing: -0.02em;
-    max-width: 24ch;
+    max-width: 26ch;
+    text-wrap: balance;
+  }
+
+  .noWrap {
+    white-space: nowrap;
   }
 
   .bandSummary {
@@ -185,7 +190,7 @@
     max-width: 62ch;
   }
 
-  @media (max-width: 840px) {
+  @media (max-width: 880px) {
     .bandInner {
       grid-template-columns: 1fr;
       gap: 1.5rem;

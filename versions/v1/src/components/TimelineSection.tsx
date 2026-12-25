@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { TIMELINE_ENTRIES, type TimelineEntry } from "../data/portfolio";
-import { useInViewport, usePrefersReducedMotion } from "../motion";
+import { useInViewport } from "../motion/useInViewport";
+import { usePrefersReducedMotion } from "../motion/usePrefersReducedMotion";
 import styles from "./TimelineSection.module.css";
 
 interface TimelineRowProps {

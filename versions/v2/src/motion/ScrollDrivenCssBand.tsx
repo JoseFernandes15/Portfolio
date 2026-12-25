@@ -54,11 +54,10 @@ export function ScrollDrivenCssBand({
     node.style.setProperty("--v2-band-shift", shift.toFixed(4));
   }, []);
 
-  const jsDisabled = isReduced || useNative || !inViewport;
-
   useScrollProgress(rootRef, {
     mode: "viewport",
-    disabled: jsDisabled,
+    disabled: isReduced || useNative,
+    paused: !inViewport,
     fallbackProgress: 1,
     emitState: false,
     onProgress: handleFallbackProgress,

@@ -15,7 +15,7 @@ export interface TopographyDrawOptions {
 /**
  * Desenho Canvas 2D determinístico da identidade V2 («Estúdio de Precisão Abissal»).
  * Zero neon, zero gradientes decorativos: apenas superfícies #0A151B/#11222B,
- * malha ortogonal/topográfica em #1A313E/#233C4A e eixo técnico em latão #E0AB5E (<= 0.34).
+ * malha ortogonal/topográfica em #1A313E/#233C4A/#6D8C9C e eixo técnico em latão #E0AB5E (<= 0.34).
  */
 export function drawAbysmalTopography(
   ctx: CanvasRenderingContext2D,
@@ -34,14 +34,12 @@ export function drawAbysmalTopography(
   const isNarrow = compact || width < 480;
 
   if (variant === "ambient") {
-    // Malha estrutural discreta + curvas topográficas serenas em #1A313E / #233C4A
     const contourCount = isNarrow ? 5 : 8;
     const stepPx = isNarrow ? 14 : 10;
     const phase = p * Math.PI * 1.4;
 
-    // Linhas de referência verticais muito subtis
     const gridCols = isNarrow ? 5 : 9;
-    ctx.strokeStyle = "rgba(35, 60, 74, 0.36)";
+    ctx.strokeStyle = "rgba(35, 60, 74, 0.42)";
     ctx.lineWidth = 1;
     for (let c = 1; c < gridCols; c += 1) {
       const gx = Math.round((width / gridCols) * c) + 0.5;
@@ -60,9 +58,9 @@ export function drawAbysmalTopography(
       ctx.lineWidth = i === Math.floor(contourCount / 2) ? 1.4 : 1;
       ctx.strokeStyle =
         i === Math.floor(contourCount / 2)
-          ? "rgba(224, 171, 94, 0.22)"
+          ? "rgba(224, 171, 94, 0.24)"
           : ratio % 0.5 < 0.25
-            ? "rgba(35, 60, 74, 0.82)"
+            ? "rgba(35, 60, 74, 0.85)"
             : "rgba(26, 49, 62, 0.95)";
 
       for (let x = 0; x <= width + stepPx; x += stepPx) {
@@ -84,22 +82,19 @@ export function drawAbysmalTopography(
   }
 
   // Modo "topology": 5 marcos contínuos de 0% a 100% conforme DESIGN_V2.md §7
-  // 0% -> malha ortogonal regular
-  // 25% -> curvas topográficas suaves
-  // 50% -> feixes paralelos convergentes com eixo latão (#E0AB5E <= 0.34)
-  // 75% -> ondas longas contínuas (integração Full-Stack)
-  // 100% -> horizonte sereno de baixa frequência
-  const gridFade = 1 - smoothstep(0.08, 0.45, p) * 0.55;
-  const curveWeight = smoothstep(0.05, 0.32, p) * (1 - smoothstep(0.84, 1, p) * 0.65);
+  const gridFade = 1 - smoothstep(0.08, 0.48, p) * 0.42;
+  const curveWeight =
+    smoothstep(0.04, 0.28, p) * (1 - smoothstep(0.84, 1, p) * 0.62);
   const convergeWeight =
     smoothstep(0.32, 0.52, p) * (1 - smoothstep(0.58, 0.78, p));
-  const waveWeight = smoothstep(0.6, 0.8, p) * (1 - smoothstep(0.88, 1, p) * 0.72);
+  const waveWeight =
+    smoothstep(0.6, 0.8, p) * (1 - smoothstep(0.88, 1, p) * 0.7);
   const calmHorizonWeight = smoothstep(0.82, 1, p);
 
-  // 1. Malha ortogonal base (forte aos 0%, atenua ao avançar)
+  // 1. Malha ortogonal base
   const cols = isNarrow ? 6 : 10;
   const rows = isNarrow ? 5 : 10;
-  ctx.strokeStyle = `rgba(35, 60, 74, ${(0.85 * gridFade).toFixed(3)})`;
+  ctx.strokeStyle = `rgba(109, 140, 156, ${(0.28 * gridFade).toFixed(3)})`;
   ctx.lineWidth = 1;
 
   for (let c = 1; c < cols; c += 1) {
@@ -117,7 +112,7 @@ export function drawAbysmalTopography(
     ctx.stroke();
   }
 
-  // 2. Curvas topográficas e convergência central
+  // 2. Curvas topográficas e convergência central com definição nítida aos 0%–25%
   const lineCount = isNarrow ? 6 : 12;
   const stepPx = isNarrow ? 12 : 8;
   const centerY = height * 0.5;
@@ -133,18 +128,22 @@ export function drawAbysmalTopography(
     baseY = lerp(baseY, horizonY, calmHorizonWeight * 0.72);
 
     const amp =
-      lerp(4, 24, curveWeight) * (1 - convergeWeight * 0.72) +
+      lerp(6, 26, curveWeight) * (1 - convergeWeight * 0.72) +
       waveWeight * 16 * (0.65 + ratio * 0.5);
 
     const isAxis = i === Math.floor(lineCount / 2);
     ctx.beginPath();
-    ctx.lineWidth = isAxis ? 1.7 : 1.05;
+    ctx.lineWidth = isAxis ? 1.8 : 1.15;
     if (isAxis) {
-      const brassAlpha = lerp(0.18, 0.34, Math.max(convergeWeight, waveWeight * 0.8));
+      const brassAlpha = lerp(
+        0.24,
+        0.34,
+        Math.max(convergeWeight, curveWeight * 0.6, waveWeight * 0.8),
+      );
       ctx.strokeStyle = `rgba(224, 171, 94, ${brassAlpha.toFixed(3)})`;
     } else {
-      const slateAlpha = lerp(0.45, 0.85, 0.3 + ratio * 0.5);
-      ctx.strokeStyle = `rgba(109, 140, 156, ${(slateAlpha * 0.42).toFixed(3)})`;
+      const slateAlpha = lerp(0.55, 0.9, 0.3 + ratio * 0.5);
+      ctx.strokeStyle = `rgba(109, 140, 156, ${(slateAlpha * 0.52).toFixed(3)})`;
     }
 
     for (let x = 0; x <= width + stepPx; x += stepPx) {
@@ -169,33 +168,34 @@ export function drawAbysmalTopography(
 
   // 3. Eixo de convergência em latão no marco 50% (opacidade <= 0.34)
   if (convergeWeight > 0.04) {
-    ctx.strokeStyle = `rgba(224, 171, 94, ${(convergeWeight * 0.32).toFixed(3)})`;
-    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = `rgba(224, 171, 94, ${(convergeWeight * 0.34).toFixed(3)})`;
+    ctx.lineWidth = 1.3;
     ctx.beginPath();
     ctx.moveTo(width * 0.1, centerY);
     ctx.lineTo(width * 0.9, centerY);
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.moveTo(width * 0.5, height * 0.16);
-    ctx.lineTo(width * 0.5, height * 0.84);
+    ctx.moveTo(width * 0.5, height * 0.14);
+    ctx.lineTo(width * 0.5, height * 0.86);
     ctx.stroke();
   }
 
   // 4. Marcador de coordenadas discreto no ponto focal
   const focalX = lerp(width * 0.22, width * 0.78, p);
   const focalY =
-    centerY + Math.sin(p * Math.PI * 2) * height * 0.12 * (1 - calmHorizonWeight);
+    centerY +
+    Math.sin(p * Math.PI * 2) * height * 0.12 * (1 - calmHorizonWeight);
 
   ctx.beginPath();
-  ctx.arc(focalX, focalY, 3.5, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(224, 171, 94, 0.78)";
+  ctx.arc(focalX, focalY, 4, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(224, 171, 94, 0.88)";
   ctx.fill();
 
   ctx.beginPath();
-  ctx.arc(focalX, focalY, 12, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(224, 171, 94, 0.28)";
-  ctx.lineWidth = 1;
+  ctx.arc(focalX, focalY, 14, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(224, 171, 94, 0.34)";
+  ctx.lineWidth = 1.15;
   ctx.stroke();
 }
 
@@ -304,7 +304,8 @@ export function ScrollReactiveCanvasField({
 
   useScrollProgress(boxRef, {
     mode: "viewport",
-    disabled: isReduced || staticOnly || !inViewport,
+    disabled: isReduced || staticOnly,
+    paused: !inViewport,
     fallbackProgress: staticProgress,
     emitState: false,
     onProgress: handleScroll,

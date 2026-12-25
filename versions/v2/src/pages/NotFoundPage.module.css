@@ -1,7 +1,9 @@
 @layer components {
   .chamber {
     position: relative;
-    min-height: clamp(460px, 72dvh, 680px);
+    flex: 1;
+    width: 100%;
+    min-height: 100%;
     padding: var(--v2-chamber-pad-y) var(--v2-chamber-pad-x);
     display: flex;
     align-items: center;

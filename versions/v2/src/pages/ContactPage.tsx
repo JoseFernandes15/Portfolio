@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { IDENTITY, ROUTE_META } from "../data/portfolio";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
 import styles from "./ContactPage.module.css";
@@ -12,6 +12,8 @@ interface FormErrors {
   email?: string;
   mensagem?: string;
 }
+
+type CopyState = "idle" | "copied" | "failed";
 
 type SubmitState =
   | { status: "idle" }
@@ -27,7 +29,10 @@ function validateContactForm(email: string, mensagem: string): FormErrors {
 
   if (!trimmedEmail) {
     errors.email = "Por favor, introduza o seu endereço de email.";
-  } else if (trimmedEmail.length > MAX_EMAIL_LEN || !EMAIL_PATTERN.test(trimmedEmail)) {
+  } else if (
+    trimmedEmail.length > MAX_EMAIL_LEN ||
+    !EMAIL_PATTERN.test(trimmedEmail)
+  ) {
     errors.email = "Por favor, introduza um endereço de email válido.";
   }
 
@@ -53,6 +58,39 @@ function buildPrefilledMailto(email: string, mensagem: string): string {
   return `${IDENTITY.mailtoHref}?subject=${subject}&body=${body}`;
 }
 
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Continua para fallback via seleção temporária
+    }
+  }
+
+  if (typeof document === "undefined" || typeof document.execCommand !== "function") {
+    return false;
+  }
+
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "true");
+  textarea.className = "v2-sr-only";
+  document.body.appendChild(textarea);
+
+  let succeeded = false;
+  try {
+    textarea.select();
+    succeeded = document.execCommand("copy");
+  } catch {
+    succeeded = false;
+  } finally {
+    document.body.removeChild(textarea);
+  }
+
+  return succeeded;
+}
+
 export function ContactPage() {
   useDocumentMeta(ROUTE_META.contact);
 
@@ -66,19 +104,34 @@ export function ContactPage() {
   const [mensagem, setMensagem] = useState("");
   const [website, setWebsite] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
-  const [submitState, setSubmitState] = useState<SubmitState>({ status: "idle" });
-  const [copied, setCopied] = useState(false);
+  const [submitState, setSubmitState] = useState<SubmitState>({
+    status: "idle",
+  });
+  const [copyState, setCopyState] = useState<CopyState>("idle");
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const handleCopyEmail = async () => {
-    try {
-      if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(IDENTITY.email);
-      }
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 3200);
-    } catch {
-      setCopied(false);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
     }
+
+    const ok = await copyTextToClipboard(IDENTITY.email);
+    setCopyState(ok ? "copied" : "failed");
+
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopyState("idle");
+      copyTimerRef.current = null;
+    }, 3200);
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -121,8 +174,7 @@ export function ContactPage() {
         setSubmitState({
           status: "success",
           message:
-            payload.message ??
-            "A sua mensagem foi enviada com sucesso.",
+            payload.message ?? "A sua mensagem foi enviada com sucesso.",
         });
         setEmail("");
         setMensagem("");
@@ -139,6 +191,7 @@ export function ContactPage() {
         setSubmitState({
           status: "fallback",
           message:
+            payload?.message ??
             "O servidor de envio automático não está ativo neste ambiente. A sua mensagem foi mantida abaixo para envio direto pelo seu cliente de email.",
         });
         return;
@@ -160,6 +213,12 @@ export function ContactPage() {
   };
 
   const prefilledMailto = buildPrefilledMailto(email, mensagem);
+  const copyButtonLabel =
+    copyState === "copied"
+      ? "Endereço copiado"
+      : copyState === "failed"
+        ? "Cópia indisponível"
+        : "Copiar endereço";
 
   return (
     <div className={styles.page}>
@@ -171,7 +230,10 @@ export function ContactPage() {
         </p>
       </header>
 
-      <section className={styles.grid} aria-label="Canais de contacto e formulário">
+      <section
+        className={styles.grid}
+        aria-label="Canais de contacto e formulário"
+      >
         {/* Bloco esquerdo: Acesso direto */}
         <div className={styles.directColumn}>
           <div className={styles.directBlock}>
@@ -186,13 +248,13 @@ export function ContactPage() {
                 <button
                   type="button"
                   className={
-                    copied
+                    copyState === "copied"
                       ? `${styles.copyButton} ${styles.copyButtonCopied}`
                       : styles.copyButton
                   }
                   onClick={handleCopyEmail}
                 >
-                  {copied ? "Endereço copiado" : "Copiar endereço"}
+                  {copyButtonLabel}
                 </button>
                 <a href={IDENTITY.mailtoHref} className={styles.mailtoButton}>
                   Abrir cliente de email
@@ -200,9 +262,11 @@ export function ContactPage() {
               </div>
 
               <span className="v2-sr-only" role="status" aria-live="polite">
-                {copied
+                {copyState === "copied"
                   ? `Endereço ${IDENTITY.email} copiado para a área de transferência.`
-                  : ""}
+                  : copyState === "failed"
+                    ? `Não foi possível copiar automaticamente. Endereço: ${IDENTITY.email}.`
+                    : ""}
               </span>
             </div>
 
@@ -381,7 +445,7 @@ export function ContactPage() {
                         className={styles.copyButton}
                         onClick={handleCopyEmail}
                       >
-                        {copied ? "Endereço copiado" : "Copiar endereço"}
+                        {copyButtonLabel}
                       </button>
                     </div>
                   </div>

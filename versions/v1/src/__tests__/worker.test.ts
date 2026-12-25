@@ -21,6 +21,35 @@ describe("Cloudflare Worker (src/worker.ts)", () => {
     expect(env.ASSETS.fetch).toHaveBeenCalledTimes(1);
   });
 
+  it("devolve 405 com cabeçalho Allow: POST para métodos não suportados em /api/contact", async () => {
+    const env = createEnv();
+    const request = new Request("https://josefernandes.dev/api/contact", {
+      method: "GET",
+    });
+
+    const response = await worker.fetch(request, env);
+    expect(response.status).toBe(405);
+    expect(response.headers.get("Allow")).toBe("POST");
+  });
+
+  it("rejeita Content-Type diferente de application/json com HTTP 415", async () => {
+    const env = createEnv();
+    const request = new Request("https://josefernandes.dev/api/contact", {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain",
+        Origin: "https://josefernandes.dev",
+      },
+      body: "email=teste@exemplo.pt",
+    });
+
+    const response = await worker.fetch(request, env);
+    expect(response.status).toBe(415);
+    const data = (await response.json()) as { ok: boolean; error: string };
+    expect(data.ok).toBe(false);
+    expect(data.error).toContain("application/json");
+  });
+
   it("rejeita email ou mensagem inválidos em POST /api/contact com 400", async () => {
     const env = createEnv();
     const request = new Request("https://josefernandes.dev/api/contact", {
@@ -37,6 +66,27 @@ describe("Cloudflare Worker (src/worker.ts)", () => {
     const data = (await response.json()) as { ok: boolean; error: string };
     expect(data.ok).toBe(false);
     expect(data.error).toContain("email");
+  });
+
+  it("ignora silenciosamente submissões com campo honeypot preenchido devolvendo 200", async () => {
+    const env = createEnv();
+    const request = new Request("https://josefernandes.dev/api/contact", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "https://josefernandes.dev",
+      },
+      body: JSON.stringify({
+        email: "bot@exemplo.com",
+        mensagem: "Mensagem automatizada.",
+        website: "https://spam.example",
+      }),
+    });
+
+    const response = await worker.fetch(request, env);
+    expect(response.status).toBe(200);
+    const data = (await response.json()) as { ok: boolean };
+    expect(data.ok).toBe(true);
   });
 
   it("devolve 501 mailto_fallback honesto quando não há chave de envio configurada", async () => {

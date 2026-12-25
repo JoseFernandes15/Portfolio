@@ -11,8 +11,16 @@ export interface UseScrollProgressOptions {
    * - `reveal`: 0 quando o topo entra pela base da viewport; 1 quando atinge ~22% do topo.
    */
   mode?: ScrollProgressMode;
-  /** Desativa os listeners (ideal para `prefers-reduced-motion` ou fora de ecrã). */
+  /**
+   * Desativa totalmente a interpolação (ex.: `prefers-reduced-motion: reduce`),
+   * aplicando de imediato `fallbackProgress` via `onProgress` e estado.
+   */
   disabled?: boolean;
+  /**
+   * Pausa os listeners de scroll/resize e cancela `rAF` (ex.: elemento fora da viewport
+   * ou modo compacto manual) SEM sobrescrever o progresso atual nem invocar `onProgress(fallbackProgress)`.
+   */
+  paused?: boolean;
   /** Progresso devolvido enquanto `disabled` está ativo. Por omissão: `1`. */
   fallbackProgress?: number;
   /** Diferença mínima para atualizar o estado React e evitar re-renders redundantes. */
@@ -65,6 +73,7 @@ export function useScrollProgress<T extends Element>(
   const {
     mode = "viewport",
     disabled = false,
+    paused = false,
     fallbackProgress = 1,
     epsilon = 0.0005,
     emitState = true,
@@ -91,7 +100,7 @@ export function useScrollProgress<T extends Element>(
       return;
     }
 
-    if (typeof window === "undefined") {
+    if (paused || typeof window === "undefined") {
       return;
     }
 
@@ -142,7 +151,7 @@ export function useScrollProgress<T extends Element>(
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [ref, mode, disabled, fallbackProgress, epsilon, emitState]);
+  }, [ref, mode, disabled, paused, fallbackProgress, epsilon, emitState]);
 
   return progress;
 }

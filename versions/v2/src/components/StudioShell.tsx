@@ -169,13 +169,19 @@ export function StudioShell({ children }: StudioShellProps) {
         <footer className={styles.footer}>
           <div className={styles.footerIdentity}>
             <span className={styles.footerName}>{IDENTITY.displayName}</span>
-            <span className={styles.footerMeta}>
-              {IDENTITY.location} — <span className="v2-tabular">{anoAtual}</span>
+            <span className={`${styles.footerMeta} ${styles.mobileOnly}`}>
+              {IDENTITY.location}
+            </span>
+            <span className={`${styles.footerMeta} v2-tabular`}>
+              {anoAtual}
             </span>
           </div>
 
           <div className={styles.footerLinks}>
-            <a href={IDENTITY.mailtoHref} className={styles.footerLink}>
+            <a
+              href={IDENTITY.mailtoHref}
+              className={`${styles.footerLink} ${styles.mobileOnly}`}
+            >
               {IDENTITY.email}
             </a>
             <a

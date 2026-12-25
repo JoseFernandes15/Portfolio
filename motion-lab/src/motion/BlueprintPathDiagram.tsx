@@ -159,7 +159,8 @@ export function BlueprintPathDiagram({
 
   useScrollProgress(rootRef, {
     mode: "viewport",
-    disabled: isReduced || !inViewport,
+    disabled: isReduced,
+    paused: !inViewport,
     fallbackProgress: 1,
     emitState: false,
     onProgress: applySvgState,

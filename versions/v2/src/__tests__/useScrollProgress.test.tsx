@@ -1,16 +1,20 @@
 import { render, screen } from "@testing-library/react";
 import { useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { TIMELINE_CHAPTERS } from "../data/portfolio";
 import { MotionOverrideProvider } from "../motion/motionContext";
+import { StickyChapterMorph } from "../motion/StickyChapterMorph";
 import { usePrefersReducedMotion } from "../motion/usePrefersReducedMotion";
 import { useScrollProgress } from "../motion/useScrollProgress";
 
 function ScrollHarness({
   onProgress,
   fallbackProgress = 0.5,
+  paused = false,
 }: {
   onProgress: (progress: number) => void;
   fallbackProgress?: number;
+  paused?: boolean;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const reduced = usePrefersReducedMotion();
@@ -18,6 +22,7 @@ function ScrollHarness({
   useScrollProgress(ref, {
     mode: "sticky",
     disabled: reduced,
+    paused,
     fallbackProgress,
     emitState: false,
     onProgress,
@@ -34,7 +39,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("useScrollProgress cleanup e prefers-reduced-motion", () => {
+describe("useScrollProgress cleanup, paused e prefers-reduced-motion", () => {
   it("não regista listeners de scroll e emite fallbackProgress imediato quando prefers-reduced-motion está ativo", () => {
     const addSpy = vi.spyOn(window, "addEventListener");
     const onProgress = vi.fn();
@@ -48,6 +53,21 @@ describe("useScrollProgress cleanup e prefers-reduced-motion", () => {
     expect(screen.getByText("reduced")).toBeInTheDocument();
     expect(onProgress).toHaveBeenCalledWith(0.5);
 
+    const scrollCalls = addSpy.mock.calls.filter(([event]) => event === "scroll");
+    expect(scrollCalls).toHaveLength(0);
+  });
+
+  it("suspende listeners sem invocar onProgress(fallbackProgress) quando paused está ativo", () => {
+    const addSpy = vi.spyOn(window, "addEventListener");
+    const onProgress = vi.fn();
+
+    render(
+      <MotionOverrideProvider reducedMotion={false}>
+        <ScrollHarness onProgress={onProgress} fallbackProgress={0.5} paused={true} />
+      </MotionOverrideProvider>,
+    );
+
+    expect(onProgress).not.toHaveBeenCalled();
     const scrollCalls = addSpy.mock.calls.filter(([event]) => event === "scroll");
     expect(scrollCalls).toHaveLength(0);
   });
@@ -71,21 +91,46 @@ describe("useScrollProgress cleanup e prefers-reduced-motion", () => {
     );
 
     expect(rafSpy).toHaveBeenCalled();
-    expect(
-      addSpy.mock.calls.some(([event]) => event === "scroll"),
-    ).toBe(true);
-    expect(
-      addSpy.mock.calls.some(([event]) => event === "resize"),
-    ).toBe(true);
+    expect(addSpy.mock.calls.some(([event]) => event === "scroll")).toBe(true);
+    expect(addSpy.mock.calls.some(([event]) => event === "resize")).toBe(true);
 
     unmount();
 
     expect(cancelSpy).toHaveBeenCalledWith(42);
-    expect(
-      removeSpy.mock.calls.some(([event]) => event === "scroll"),
-    ).toBe(true);
-    expect(
-      removeSpy.mock.calls.some(([event]) => event === "resize"),
-    ).toBe(true);
+    expect(removeSpy.mock.calls.some(([event]) => event === "scroll")).toBe(
+      true,
+    );
+    expect(removeSpy.mock.calls.some(([event]) => event === "resize")).toBe(
+      true,
+    );
+  });
+
+  it("inicia StickyChapterMorph em modo compacto (< 960px) na etapa 2019–2020 (Etapa 1/4, nunca 28%)", () => {
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (query: string) =>
+        ({
+          matches: query.includes("max-width: 959px"),
+          media: query,
+          onchange: null,
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        }) as unknown as MediaQueryList,
+    );
+
+    render(
+      <MotionOverrideProvider reducedMotion={false}>
+        <StickyChapterMorph heading="Percurso" chapters={TIMELINE_CHAPTERS} />
+      </MotionOverrideProvider>,
+    );
+
+    expect(screen.getByText("Etapa 1/4")).toBeInTheDocument();
+    expect(screen.queryByText("28%")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "2019–2020" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 });

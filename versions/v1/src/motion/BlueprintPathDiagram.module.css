@@ -30,6 +30,10 @@
   padding: 0.75rem;
 }
 
+.mobileDiagram {
+  display: none;
+}
+
 .svg {
   width: 100%;
   height: auto;
@@ -39,7 +43,7 @@
 .nodeLabel {
   font-family: var(--v1-font-display);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   fill: #121C27;
 }
 
@@ -57,6 +61,27 @@
   fill: #465567;
 }
 
+.mobileLabel {
+  font-family: var(--v1-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  fill: #121C27;
+}
+
+.mobileLabelAccent {
+  font-family: var(--v1-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  fill: #1446A0;
+}
+
+.mobileSub {
+  font-family: var(--v1-font-body);
+  font-size: 13px;
+  font-weight: 500;
+  fill: #465567;
+}
+
 .layers {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -67,19 +92,14 @@
 .layerItem {
   padding: 1rem 0 0.25rem 1rem;
   border-left: 2px solid var(--v1-rule);
-  opacity: 0.6;
-  transition:
-    border-color var(--v1-dur-base) ease,
-    opacity var(--v1-dur-base) ease;
+  transition: border-color var(--v1-dur-base) ease;
 }
 
 .layerItem[data-active="true"] {
-  opacity: 1;
   border-left-color: var(--v1-accent);
 }
 
 .root[data-reduced-motion="true"] .layerItem {
-  opacity: 1;
   border-left-color: var(--v1-accent);
   transition: none;
 }
@@ -100,9 +120,16 @@
     grid-template-columns: 1fr;
     gap: 1rem;
   }
+}
 
-  .canvasWrap {
-    padding: 0.45rem;
+@media (max-width: 640px) {
+  .desktopDiagram {
+    display: none;
+  }
+
+  .mobileDiagram {
+    display: block;
+    padding: 0.5rem;
   }
 }
 

@@ -20,10 +20,6 @@ const STATIC_PROGRESS = 0.5;
 const STAGE_PROGRESS_POINTS = [0, 0.28, 0.52, 0.82] as const;
 
 // 4 formas geométricas de abertura (8 vértices para interpolação suave sem saltos)
-// 0%: quadrado geométrico inset(16%)
-// 25%: quadrado expandido com foco em 3 camadas
-// 50%: chanfro octogonal técnico (2022)
-// 75%-100%: abertura ampla inset(4%)
 const APERTURE_KEYFRAMES: readonly (readonly [number, number][])[] = [
   // 0% — Quadrado geométrico (inset 16%)
   [
@@ -36,16 +32,16 @@ const APERTURE_KEYFRAMES: readonly (readonly [number, number][])[] = [
     [16, 84],
     [16, 16],
   ],
-  // 25% — Moldura estruturada para 3 camadas (inset 12%)
+  // 25% — Moldura estruturada para 3 camadas (inset 11%)
   [
-    [12, 12],
-    [88, 12],
-    [88, 12],
-    [88, 88],
-    [88, 88],
-    [12, 88],
-    [12, 88],
-    [12, 12],
+    [11, 11],
+    [89, 11],
+    [89, 11],
+    [89, 89],
+    [89, 89],
+    [11, 89],
+    [11, 89],
+    [11, 11],
   ],
   // 50% — Chanfro octogonal técnico (marco 2022)
   [
@@ -58,7 +54,7 @@ const APERTURE_KEYFRAMES: readonly (readonly [number, number][])[] = [
     [8, 80],
     [8, 20],
   ],
-  // 75% — Abertura alargada (inset 4%)
+  // 75%–100% — Abertura alargada (inset 4%)
   [
     [4, 4],
     [96, 4],
@@ -95,7 +91,11 @@ function interpolateApertureClip(progress: number): string {
   return `polygon(${pts.join(", ")})`;
 }
 
-function applyChamberVars(chamber: HTMLElement, progress: number, isStatic: boolean): void {
+function applyChamberVars(
+  chamber: HTMLElement,
+  progress: number,
+  isStatic: boolean,
+): void {
   const p = clamp01(progress);
   const s = chamber.style;
 
@@ -107,31 +107,38 @@ function applyChamberVars(chamber: HTMLElement, progress: number, isStatic: bool
       : interpolateApertureClip(p),
   );
 
-  // Núcleo de 3 anéis concêntricos (ativo no marco 25% -> 2021)
-  const ringsPresence = smoothstep(0.12, 0.28, p) * (1 - smoothstep(0.68, 0.9, p) * 0.45);
-  const ringRot = lerp(0, 22, smoothstep(0.15, 0.55, p));
-  const ringScale = lerp(0.92, 1, smoothstep(0.15, 0.45, p));
+  // Núcleo de 3 anéis concêntricos com nitidez clara desde 0%–25%
+  const ringsPresence =
+    smoothstep(0.05, 0.25, p) * (1 - smoothstep(0.72, 0.94, p) * 0.35);
+  const ringRot = lerp(0, 22, smoothstep(0.12, 0.55, p));
+  const ringScale = lerp(0.92, 1, smoothstep(0.12, 0.45, p));
 
-  s.setProperty("--v2-rings-op", (0.22 + ringsPresence * 0.78).toFixed(3));
+  s.setProperty("--v2-rings-op", (0.58 + ringsPresence * 0.42).toFixed(3));
   s.setProperty("--v2-rings-rot", `${ringRot.toFixed(2)}deg`);
   s.setProperty("--v2-rings-scale", ringScale.toFixed(3));
 
   // Eixo de convergência 2022 (50%)
   const axisPresence =
     smoothstep(0.36, 0.52, p) * (1 - smoothstep(0.64, 0.84, p));
-  s.setProperty("--v2-axis-op", (0.14 + axisPresence * 0.86).toFixed(3));
+  s.setProperty("--v2-axis-op", (0.28 + axisPresence * 0.72).toFixed(3));
 }
 
 function useCompactViewport(): boolean {
   const [compact, setCompact] = useState<boolean>(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    if (
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function"
+    ) {
       return false;
     }
     return window.matchMedia(COMPACT_MEDIA_QUERY).matches;
   });
 
   useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    if (
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function"
+    ) {
       return;
     }
     const mq = window.matchMedia(COMPACT_MEDIA_QUERY);
@@ -162,7 +169,7 @@ export function StickyChapterMorph({
   const isReduced = usePrefersReducedMotion(reducedMotion);
   const isCompact = useCompactViewport();
 
-  const sectionRef = useRef<HTMLElement | null>(null);
+  const layoutRef = useRef<HTMLDivElement | null>(null);
   const chamberRef = useRef<HTMLDivElement | null>(null);
   const canvasBoxRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -176,7 +183,7 @@ export function StickyChapterMorph({
 
   const [activeIndex, setActiveIndex] = useState<number>(isReduced ? 2 : 0);
 
-  const inViewport = useInViewport(sectionRef, {
+  const inViewport = useInViewport(layoutRef, {
     rootMargin: "160px 0px",
     threshold: 0,
     initialValue: true,
@@ -236,16 +243,15 @@ export function StickyChapterMorph({
   }, [isReduced, renderCanvas]);
 
   const applyVisualState = useCallback(
-    (progress: number, isStatic: boolean) => {
+    (progress: number, isStatic: boolean, readoutLabel?: string) => {
       progressRef.current = progress;
       if (chamberRef.current) {
         applyChamberVars(chamberRef.current, progress, isStatic);
       }
       renderCanvas(progress);
       if (readoutRef.current) {
-        readoutRef.current.textContent = isStatic
-          ? "Estático"
-          : `${Math.round(progress * 100)}%`;
+        readoutRef.current.textContent =
+          readoutLabel ?? (isStatic ? "Estático" : `${Math.round(progress * 100)}%`);
       }
     },
     [renderCanvas],
@@ -263,11 +269,11 @@ export function StickyChapterMorph({
     [applyVisualState, chapters.length],
   );
 
-  const scrollDrivenDisabled = isReduced || isCompact || !inViewport;
-
-  useScrollProgress(sectionRef, {
+  // Separação rigorosa: `disabled` apenas para reduced-motion; `paused` para compacto/fora da viewport
+  useScrollProgress(layoutRef, {
     mode: "sticky",
-    disabled: scrollDrivenDisabled,
+    disabled: isReduced,
+    paused: isCompact || !inViewport,
     fallbackProgress: STATIC_PROGRESS,
     emitState: false,
     onProgress: handleScrollProgress,
@@ -276,30 +282,43 @@ export function StickyChapterMorph({
   // Em movimento reduzido: fotograma estático calibrado (50%) e abertura plena
   useEffect(() => {
     if (isReduced) {
-      applyVisualState(STATIC_PROGRESS, true);
+      applyVisualState(STATIC_PROGRESS, true, "Estático");
       setActiveIndex(2);
     }
   }, [isReduced, applyVisualState]);
 
-  // Em viewport compacta (< 960px): seleção manual controla a etapa do Canvas
+  // Em viewport compacta (< 960px): seleção manual controla a etapa do Canvas sem saltar a scrollY=0
   useEffect(() => {
     if (isCompact && !isReduced) {
       const targetProgress = STAGE_PROGRESS_POINTS[activeIndex] ?? 0;
-      applyVisualState(targetProgress, false);
+      applyVisualState(
+        targetProgress,
+        false,
+        `Etapa ${activeIndex + 1}/${chapters.length}`,
+      );
     }
-  }, [isCompact, isReduced, activeIndex, applyVisualState]);
+  }, [isCompact, isReduced, activeIndex, chapters.length, applyVisualState]);
 
   const activeChapter = chapters[activeIndex] ?? chapters[0];
 
   const handleSelectStage = (index: number) => {
     setActiveIndex(index);
     const targetProgress = STAGE_PROGRESS_POINTS[index] ?? 0;
-    applyVisualState(targetProgress, isReduced);
+    applyVisualState(
+      targetProgress,
+      isReduced,
+      isReduced ? "Estático" : `Etapa ${index + 1}/${chapters.length}`,
+    );
   };
+
+  const initialReadout = isReduced
+    ? "Estático"
+    : isCompact
+      ? `Etapa ${activeIndex + 1}/${chapters.length}`
+      : "0%";
 
   return (
     <section
-      ref={sectionRef}
       className={className ? `v2-topology ${className}` : "v2-topology"}
       data-reduced-motion={isReduced ? "true" : "false"}
       data-compact={isCompact ? "true" : "false"}
@@ -313,11 +332,11 @@ export function StickyChapterMorph({
           {intro && <p className="v2-topology__intro">{intro}</p>}
         </div>
         <span ref={readoutRef} className="v2-topology__readout v2-tabular">
-          {isReduced ? "Estático" : "0%"}
+          {initialReadout}
         </span>
       </div>
 
-      <div className="v2-topology__layout">
+      <div ref={layoutRef} className="v2-topology__layout">
         <div className="v2-topology__sticky-col">
           <div ref={chamberRef} className="v2-topology__chamber">
             <div ref={canvasBoxRef} className="v2-topology__canvas-box">

@@ -34,7 +34,7 @@ export function ProjectsPage() {
 
         <ol className={styles.dossierList}>
           {DOCUMENTED_WORKS.map((work) => (
-            <li key={work.id} className={styles.dossierRow} tabIndex={0}>
+            <li key={work.id} className={styles.dossierRow}>
               <div className={styles.periodCol}>
                 <span className={`${styles.periodValue} v2-tabular`}>
                   {work.period}

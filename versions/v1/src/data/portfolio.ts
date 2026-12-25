@@ -223,7 +223,8 @@ export const DOCUMENTED_WORKS: readonly DocumentedWork[] = [
     title: "Primeira aplicação web",
     summary:
       "Aplicação web própria integrando base de dados, interface de utilizador e lógica interna.",
-    detail: "Projeto formativo de consolidação Full-Stack.",
+    detail:
+      "Concluída em 2021 no âmbito do Curso Técnico de Programação e Gestão de Sistemas Informáticos.",
   },
   {
     period: "Código aberto",

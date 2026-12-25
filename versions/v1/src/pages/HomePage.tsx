@@ -6,9 +6,9 @@ import { SITE_IDENTITY, SKILL_DOMAINS } from "../data/portfolio";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
 import {
   ScrollDrivenCssBand,
-  StickyChapterMorph,
   type BandDisciplineItem,
-} from "../motion";
+} from "../motion/ScrollDrivenCssBand";
+import { StickyChapterMorph } from "../motion/StickyChapterMorph";
 import { getProfileMetrics } from "../utils/profileMetrics";
 import styles from "./HomePage.module.css";
 
@@ -26,7 +26,6 @@ export function HomePage() {
     () =>
       SKILL_DOMAINS.slice(0, 3).map((domain) => ({
         id: domain.id,
-        discipline: domain.shortTitle,
         title: domain.title,
         summary: domain.description,
         stack: domain.groups.flatMap((g) => g.items).join(", "),
@@ -40,7 +39,7 @@ export function HomePage() {
     <>
       <section className={styles.hero} aria-labelledby="hero-nome">
         <div className="v1-container">
-          <div className={styles.heroGrid}>
+          <div className={styles.heroLayout}>
             <div className={styles.heroCopy}>
               <h1 id="hero-nome" className={styles.heroTitle}>
                 {SITE_IDENTITY.displayName}
@@ -71,26 +70,26 @@ export function HomePage() {
             <div className={styles.heroDiagram}>
               <HeroAxonometricSvg />
             </div>
-          </div>
 
-          <dl className={styles.specSheet}>
-            <div className={styles.specCol}>
-              <dt className={styles.specTerm}>Localização</dt>
-              <dd className={styles.specValue}>{SITE_IDENTITY.location}</dd>
-            </div>
-            <div className={styles.specCol}>
-              <dt className={styles.specTerm}>Experiência</dt>
-              <dd className={`${styles.specValue} v1-tabular`}>
-                {experienciaAnos} anos (desde abril de 2022)
-              </dd>
-            </div>
-            <div className={styles.specCol}>
-              <dt className={styles.specTerm}>Formação atual</dt>
-              <dd className={styles.specValue}>
-                CTeSP em Desenvolvimento Web e Multimédia, IPCA
-              </dd>
-            </div>
-          </dl>
+            <dl className={styles.specSheet}>
+              <div className={styles.specCol}>
+                <dt className={styles.specTerm}>Localização</dt>
+                <dd className={styles.specValue}>{SITE_IDENTITY.location}</dd>
+              </div>
+              <div className={styles.specCol}>
+                <dt className={styles.specTerm}>Experiência</dt>
+                <dd className={`${styles.specValue} v1-tabular`}>
+                  {experienciaAnos} anos (desde abril de 2022)
+                </dd>
+              </div>
+              <div className={styles.specCol}>
+                <dt className={styles.specTerm}>Formação atual</dt>
+                <dd className={styles.specValue}>
+                  CTeSP em Desenvolvimento Web e Multimédia, IPCA
+                </dd>
+              </div>
+            </dl>
+          </div>
         </div>
       </section>
 

@@ -39,9 +39,9 @@
   .v2-topology__readout {
     font-size: var(--v2-text-caption);
     font-weight: 500;
-    color: var(--v2-ink-muted);
+    color: var(--v2-ink);
     padding: 0.25rem 0.65rem;
-    border: 1px solid var(--v2-rule);
+    border: 1px solid var(--v2-border-ui);
     border-radius: var(--v2-radius);
     background-color: var(--v2-surface);
   }
@@ -53,15 +53,23 @@
     align-items: start;
   }
 
-  /* Pista sticky em desktop (>= 960px) */
+  /* Pista sticky em desktop (>= 960px): altura decorre 100% dos 4 capítulos (zero vazio morto) */
   @media (min-width: 960px) {
-    .v2-topology[data-reduced-motion="false"] {
-      min-height: 270vh;
-    }
-
     .v2-topology__sticky-col {
       position: sticky;
       top: 3.5rem;
+    }
+
+    .v2-topology[data-reduced-motion="false"] .v2-topology__chapters {
+      gap: clamp(1.5rem, 3vw, 2.5rem);
+      padding-bottom: 2rem;
+    }
+
+    .v2-topology[data-reduced-motion="false"] .v2-topology__chapter {
+      min-height: 50vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .v2-topology[data-reduced-motion="true"] .v2-topology__sticky-col {
@@ -73,10 +81,10 @@
   .v2-topology__chamber {
     --v2-topo-p: 0;
     --v2-topo-clip: polygon(16% 16%, 84% 16%, 84% 16%, 84% 84%, 84% 84%, 16% 84%, 16% 84%, 16% 16%);
-    --v2-rings-op: 0.22;
+    --v2-rings-op: 0.58;
     --v2-rings-rot: 0deg;
     --v2-rings-scale: 0.92;
-    --v2-axis-op: 0.14;
+    --v2-axis-op: 0.28;
 
     background-color: var(--v2-surface);
     border: 1px solid var(--v2-rule);
@@ -100,12 +108,12 @@
     height: 100%;
   }
 
-  /* Lente geométrica recortada por clip-path */
+  /* Lente geométrica recortada por clip-path (definição nítida sem neon) */
   .v2-topology__lens {
     position: absolute;
     inset: 10%;
-    border: 1px solid var(--v2-accent);
-    background-color: rgba(10, 21, 27, 0.32);
+    border: 1.5px solid rgba(224, 171, 94, 0.72);
+    background-color: rgba(10, 21, 27, 0.44);
     clip-path: var(--v2-topo-clip);
     display: grid;
     place-items: center;
@@ -126,24 +134,27 @@
 
   .v2-topology__ring {
     position: absolute;
-    border: 1px solid var(--v2-border-ui);
+    border-style: solid;
     border-radius: var(--v2-radius);
   }
 
   .v2-topology__ring--outer {
     inset: 0;
-    border-color: rgba(109, 140, 156, 0.52);
+    border-width: 1.5px;
+    border-color: rgba(109, 140, 156, 0.85);
   }
 
   .v2-topology__ring--mid {
     inset: 18%;
-    border-color: rgba(224, 171, 94, 0.45);
+    border-width: 1.5px;
+    border-color: rgba(224, 171, 94, 0.74);
     transform: rotate(15deg);
   }
 
   .v2-topology__ring--inner {
     inset: 36%;
-    border-color: rgba(236, 240, 236, 0.45);
+    border-width: 1.5px;
+    border-color: rgba(236, 240, 236, 0.72);
     transform: rotate(30deg);
   }
 
@@ -163,15 +174,15 @@
 
   .v2-topology__axis::before {
     left: 50%;
-    top: 12%;
-    bottom: 12%;
+    top: 10%;
+    bottom: 10%;
     width: 1px;
   }
 
   .v2-topology__axis::after {
     top: 50%;
-    left: 12%;
-    right: 12%;
+    left: 10%;
+    right: 10%;
     height: 1px;
   }
 
@@ -185,8 +196,8 @@
     align-items: baseline;
     gap: 0.75rem;
     padding: 0.65rem 0.9rem;
-    background-color: rgba(10, 21, 27, 0.9);
-    border: 1px solid var(--v2-rule);
+    background-color: rgba(10, 21, 27, 0.92);
+    border: 1px solid var(--v2-border-ui);
     border-left: 3px solid var(--v2-accent);
     border-radius: var(--v2-radius);
   }
@@ -229,6 +240,10 @@
     margin-top: 0.9rem;
   }
 
+  .v2-topology[data-compact="true"] .v2-topology__stage-controls {
+    display: flex;
+  }
+
   .v2-topology__stage-btn {
     padding: 0.45rem 0.85rem;
     border-radius: var(--v2-radius-pill);
@@ -255,26 +270,27 @@
     font-weight: 600;
   }
 
-  /* Coluna direita — 4 capítulos cronológicos */
+  /* Coluna direita — 4 capítulos cronológicos com contraste >= 7:1 sempre (zero opacity dimming) */
   .v2-topology__chapters {
     display: flex;
     flex-direction: column;
-    gap: clamp(2.25rem, 6vw, 4.75rem);
-    padding-top: 0.5rem;
+    gap: clamp(1.75rem, 4vw, 2.75rem);
   }
 
   .v2-topology__chapter {
     position: relative;
-    padding: 1.5rem 0 1.5rem 1.5rem;
-    border-left: 2px solid var(--v2-rule);
-    opacity: 0.62;
+    padding: 1.5rem 1.5rem 1.5rem 1.6rem;
+    border-left: 3px solid var(--v2-rule);
+    border-radius: 0 var(--v2-radius) var(--v2-radius) 0;
+    background-color: transparent;
+    opacity: 1;
     transition:
-      opacity var(--v2-dur-mid) var(--v2-ease-out),
+      background-color var(--v2-dur-mid) var(--v2-ease-out),
       border-color var(--v2-dur-mid) var(--v2-ease-out);
   }
 
   .v2-topology__chapter[data-active="true"] {
-    opacity: 1;
+    background-color: var(--v2-surface);
     border-left-color: var(--v2-accent);
   }
 
@@ -284,8 +300,13 @@
     font-size: clamp(1.75rem, 2.2vw, 2.1rem);
     line-height: 1.1;
     letter-spacing: -0.02em;
-    color: var(--v2-accent);
+    color: var(--v2-ink);
     margin-bottom: 0.5rem;
+    transition: color var(--v2-dur-mid) var(--v2-ease-out);
+  }
+
+  .v2-topology__chapter[data-active="true"] .v2-topology__chapter-period {
+    color: var(--v2-accent);
   }
 
   .v2-topology__chapter-title {
@@ -294,6 +315,7 @@
     letter-spacing: -0.01em;
     margin-bottom: 0.75rem;
     max-width: 42ch;
+    color: var(--v2-ink);
   }
 
   .v2-topology__chapter-body {
@@ -312,7 +334,7 @@
     font-size: var(--v2-text-caption);
     font-weight: 500;
     color: var(--v2-ink);
-    background-color: var(--v2-surface);
+    background-color: var(--v2-surface-alt);
     border: 1px solid var(--v2-rule);
     border-radius: var(--v2-radius);
     padding: 0.22rem 0.6rem;
@@ -320,10 +342,6 @@
 
   /* Degradação mobile e tablet (< 960px, incluindo 390px) */
   @media (max-width: 959px) {
-    .v2-topology {
-      min-height: auto;
-    }
-
     .v2-topology__layout {
       grid-template-columns: 1fr;
       gap: 2rem;
@@ -344,25 +362,24 @@
     }
 
     .v2-topology__chapters {
-      gap: 1.75rem;
-      padding-top: 0;
+      gap: 1.5rem;
     }
 
     .v2-topology__chapter {
-      opacity: 1;
-      padding: 1rem 0 1rem 1.15rem;
+      padding: 1.15rem 1rem 1.15rem 1.15rem;
     }
   }
 
   /* Fallback rigoroso para prefers-reduced-motion */
-  .v2-topology[data-reduced-motion="true"] {
+  .v2-topology[data-reduced-motion="true"] .v2-topology__chapter {
     min-height: auto;
+    border-left-color: var(--v2-border-ui);
+    background-color: var(--v2-surface);
+    transition: none;
   }
 
-  .v2-topology[data-reduced-motion="true"] .v2-topology__chapter {
-    opacity: 1;
-    border-left-color: var(--v2-border-ui);
-    transition: none;
+  .v2-topology[data-reduced-motion="true"] .v2-topology__chapter-period {
+    color: var(--v2-accent);
   }
 
   .v2-topology[data-reduced-motion="true"] .v2-topology__lens,
@@ -376,17 +393,13 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .v2-topology {
-      min-height: auto;
-    }
-
     .v2-topology__sticky-col {
       position: relative;
       top: 0;
     }
 
     .v2-topology__chapter {
-      opacity: 1;
+      min-height: auto;
       transition: none;
     }
 

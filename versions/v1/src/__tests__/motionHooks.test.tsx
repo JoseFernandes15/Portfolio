@@ -6,14 +6,16 @@ import { MotionOverrideProvider, usePrefersReducedMotion, useScrollProgress } fr
 interface HarnessProps {
   onProgress: (p: number) => void;
   reducedOverride?: boolean | null;
+  paused?: boolean;
 }
 
-function ScrollHarness({ onProgress, reducedOverride }: HarnessProps) {
+function ScrollHarness({ onProgress, reducedOverride, paused = false }: HarnessProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const reduced = usePrefersReducedMotion(reducedOverride);
   useScrollProgress(ref, {
     mode: "sticky",
     disabled: reduced,
+    paused,
     fallbackProgress: 1,
     emitState: false,
     onProgress,
@@ -21,7 +23,7 @@ function ScrollHarness({ onProgress, reducedOverride }: HarnessProps) {
   return <div ref={ref} data-reduced={reduced ? "true" : "false"} />;
 }
 
-describe("Hooks de motion: cleanup StrictMode e prefers-reduced-motion", () => {
+describe("Hooks de motion: cleanup StrictMode, paused e prefers-reduced-motion", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -52,6 +54,17 @@ describe("Hooks de motion: cleanup StrictMode e prefers-reduced-motion", () => {
     expect(scrollRemoves.length).toBe(scrollAdds.length);
     expect(resizeRemoves.length).toBe(resizeAdds.length);
     expect(cancelRafSpy).toHaveBeenCalledWith(42);
+  });
+
+  it("em modo paused suspende listeners sem disparar onProgress(fallbackProgress)", () => {
+    const addSpy = vi.spyOn(window, "addEventListener");
+    const onProgress = vi.fn();
+
+    render(<ScrollHarness onProgress={onProgress} reducedOverride={false} paused={true} />);
+
+    const scrollAdds = addSpy.mock.calls.filter(([event]) => event === "scroll");
+    expect(scrollAdds).toHaveLength(0);
+    expect(onProgress).not.toHaveBeenCalled();
   });
 
   it("em prefers-reduced-motion não regista listeners de scroll e devolve fallbackProgress = 1", () => {

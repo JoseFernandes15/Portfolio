@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Fragment, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   IDENTITY,
   INTERNSHIP_STACK_NOTE,
@@ -25,17 +25,32 @@ function parseHashFilter(hash: string): DomainFilter {
   return VALID_FILTERS.includes(clean) ? clean : "todas";
 }
 
+/** Mantém compostos com hífen (ex.: Front-End, Back-End) inteiros sem partir a meio. */
+function renderUnbrokenCompounds(text: string) {
+  const words = text.split(" ");
+  return words.map((word, index) => (
+    <Fragment key={`${word}-${index}`}>
+      {index > 0 ? " " : null}
+      {word.includes("-") ? (
+        <span className={styles.noWrap}>{word}</span>
+      ) : (
+        word
+      )}
+    </Fragment>
+  ));
+}
+
 export function SkillsPage() {
   useDocumentMeta(ROUTE_META.skills);
-  const { hash } = useLocation();
+  const { pathname, hash } = useLocation();
+  const navigate = useNavigate();
   const [selected, setSelected] = useState<DomainFilter>(() =>
     parseHashFilter(hash),
   );
 
+  // Sincroniza sempre com location.hash, incluindo regresso a hash vazio ("todas")
   useEffect(() => {
-    if (hash) {
-      setSelected(parseHashFilter(hash));
-    }
+    setSelected(parseHashFilter(hash));
   }, [hash]);
 
   const visibleDomains =
@@ -45,11 +60,13 @@ export function SkillsPage() {
 
   const handleSelect = (next: DomainFilter) => {
     setSelected(next);
-    if (typeof window !== "undefined" && typeof window.history?.replaceState === "function") {
-      const nextUrl =
-        next === "todas" ? window.location.pathname : `${window.location.pathname}#${next}`;
-      window.history.replaceState(null, "", nextUrl);
-    }
+    navigate(
+      {
+        pathname,
+        hash: next === "todas" ? "" : `#${next}`,
+      },
+      { replace: true },
+    );
   };
 
   return (
@@ -96,7 +113,7 @@ export function SkillsPage() {
             <div className={styles.bandInner}>
               <div className={styles.bandDescriptionCol}>
                 <h2 id={`dominio-${domain.id}`} className={styles.bandTitle}>
-                  {domain.title}
+                  {renderUnbrokenCompounds(domain.title)}
                 </h2>
                 <p className={styles.bandSummary}>{domain.summary}</p>
               </div>
@@ -121,7 +138,10 @@ export function SkillsPage() {
       </div>
 
       {/* Nota factual sobre AngularJS e APIs RESTful no estágio de 2022 */}
-      <section className={styles.noteSection} aria-labelledby="nota-estagio-titulo">
+      <section
+        className={styles.noteSection}
+        aria-labelledby="nota-estagio-titulo"
+      >
         <div className={styles.notePanel}>
           <h2 id="nota-estagio-titulo" className={styles.noteTitle}>
             {INTERNSHIP_STACK_NOTE.title}

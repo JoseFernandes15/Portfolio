@@ -38,37 +38,37 @@ const LAYERS: readonly LayerSummary[] = [
   },
 ];
 
-// Três polígonos fechados de 8 vértices em torno de (420, 168) para morphing contínuo.
+// Polígonos fechados de 8 vértices largos (>= 188px úteis) centrados em (420, 168) sem clipping de texto.
 const MORPH_SHAPES: readonly (readonly [number, number][])[] = [
   [
-    [364, 140],
-    [420, 128],
-    [476, 140],
-    [484, 168],
-    [476, 196],
-    [420, 208],
-    [364, 196],
-    [356, 168],
+    [320, 128],
+    [420, 118],
+    [520, 128],
+    [532, 168],
+    [520, 208],
+    [420, 218],
+    [320, 208],
+    [308, 168],
   ],
   [
-    [392, 128],
-    [420, 114],
-    [448, 128],
-    [478, 168],
-    [448, 208],
-    [420, 222],
-    [392, 208],
-    [362, 168],
+    [326, 122],
+    [420, 110],
+    [514, 122],
+    [536, 168],
+    [514, 214],
+    [420, 226],
+    [326, 214],
+    [304, 168],
   ],
   [
-    [352, 130],
-    [420, 130],
-    [488, 130],
-    [488, 168],
-    [488, 206],
-    [420, 206],
-    [352, 206],
-    [352, 168],
+    [310, 122],
+    [420, 122],
+    [530, 122],
+    [530, 168],
+    [530, 214],
+    [420, 214],
+    [310, 214],
+    [310, 168],
   ],
 ];
 
@@ -108,10 +108,10 @@ export function BlueprintPathDiagram({
   const packet2Ref = useRef<SVGCircleElement | null>(null);
   const metricRef = useRef<HTMLSpanElement | null>(null);
 
-  const [activeLayer, setActiveLayer] = useState<number>(2);
+  const [activeLayer, setActiveLayer] = useState<number>(() => (isReduced ? 2 : 0));
 
   const inViewport = useInViewport(rootRef, {
-    rootMargin: "140px 0px",
+    rootMargin: "120px 0px",
     threshold: 0,
   });
 
@@ -134,12 +134,12 @@ export function BlueprintPathDiagram({
       morphPathRef.current.setAttribute("d", buildMorphedPath(p));
     }
     if (packet1Ref.current) {
-      const x1 = lerp(214, 352, seg1);
+      const x1 = lerp(206, 308, seg1);
       packet1Ref.current.setAttribute("transform", `translate(${x1.toFixed(1)}, 168)`);
       packet1Ref.current.style.opacity = seg1 > 0.02 ? "1" : "0";
     }
     if (packet2Ref.current) {
-      const x2 = lerp(488, 626, seg2);
+      const x2 = lerp(532, 634, seg2);
       packet2Ref.current.setAttribute("transform", `translate(${x2.toFixed(1)}, 168)`);
       packet2Ref.current.style.opacity = seg2 > 0.02 ? "1" : "0";
     }
@@ -153,7 +153,8 @@ export function BlueprintPathDiagram({
 
   useScrollProgress(rootRef, {
     mode: "viewport",
-    disabled: isReduced || !inViewport,
+    disabled: isReduced,
+    paused: !inViewport,
     fallbackProgress: 1,
     emitState: false,
     onProgress: applySvgState,
@@ -185,50 +186,43 @@ export function BlueprintPathDiagram({
         </span>
       </div>
 
-      <div className={styles.canvasWrap}>
+      {/* Vista desktop/tablet horizontal */}
+      <div className={`${styles.canvasWrap} ${styles.desktopDiagram}`}>
         <svg
           className={styles.svg}
           viewBox="0 0 840 300"
           role="img"
           aria-label="Diagrama técnico ligando Base de Dados, Lógica Back-End e Interface Front-End"
         >
-          <rect
-            x="16"
-            y="16"
-            width="808"
-            height="268"
-            fill="none"
-            stroke="#CBD4DF"
-            strokeWidth="1"
-          />
+          <rect x="14" y="14" width="812" height="272" fill="none" stroke="#CBD4DF" strokeWidth="1" />
 
           {/* Trilhos guia */}
           <path
-            d="M 214 168 L 352 168"
+            d="M 206 168 L 308 168"
             fill="none"
             stroke="#CBD4DF"
             strokeWidth="2"
             strokeDasharray="4 4"
           />
           <path
-            d="M 488 168 L 626 168"
+            d="M 532 168 L 634 168"
             fill="none"
             stroke="#CBD4DF"
             strokeWidth="2"
             strokeDasharray="4 4"
           />
           <path
-            d="M 712 112 L 712 60 L 128 60 L 128 112"
+            d="M 724 110 L 724 58 L 116 58 L 116 110"
             fill="none"
             stroke="#CBD4DF"
             strokeWidth="1.5"
             strokeDasharray="4 5"
           />
 
-          {/* Caminhos ativos em cobalto e ardósia */}
+          {/* Caminhos ativos */}
           <path
             ref={lineDbToApiRef}
-            d="M 214 168 L 352 168"
+            d="M 206 168 L 308 168"
             pathLength={100}
             fill="none"
             stroke="#1446A0"
@@ -238,7 +232,7 @@ export function BlueprintPathDiagram({
           />
           <path
             ref={lineApiToUiRef}
-            d="M 488 168 L 626 168"
+            d="M 532 168 L 634 168"
             pathLength={100}
             fill="none"
             stroke="#1446A0"
@@ -248,7 +242,7 @@ export function BlueprintPathDiagram({
           />
           <path
             ref={lineFeedbackRef}
-            d="M 712 112 L 712 60 L 128 60 L 128 112"
+            d="M 724 110 L 724 58 L 116 58 L 116 110"
             pathLength={100}
             fill="none"
             stroke="#121C27"
@@ -260,26 +254,26 @@ export function BlueprintPathDiagram({
           {/* Nó Base de Dados */}
           <g>
             <rect
-              x="44"
-              y="112"
-              width="170"
-              height="112"
+              x="26"
+              y="110"
+              width="180"
+              height="116"
               fill="#FFFFFF"
               stroke="#121C27"
               strokeWidth="1.5"
             />
-            <text x="129" y="156" textAnchor="middle" className={styles.nodeLabel}>
+            <text x="116" y="152" textAnchor="middle" className={styles.nodeLabel}>
               Base de Dados
             </text>
-            <text x="129" y="180" textAnchor="middle" className={styles.nodeSub}>
+            <text x="116" y="176" textAnchor="middle" className={styles.nodeSub}>
               MySQL, MariaDB
             </text>
-            <text x="129" y="198" textAnchor="middle" className={styles.nodeSub}>
+            <text x="116" y="194" textAnchor="middle" className={styles.nodeSub}>
               PostgreSQL
             </text>
           </g>
 
-          {/* Nó Central com morphing contínuo */}
+          {/* Nó Central largo com morphing contínuo (sem clipping) */}
           <g>
             <path
               ref={morphPathRef}
@@ -288,37 +282,40 @@ export function BlueprintPathDiagram({
               stroke="#1446A0"
               strokeWidth="2"
             />
-            <text x="420" y="162" textAnchor="middle" className={styles.nodeLabelAccent}>
+            <text x="420" y="152" textAnchor="middle" className={styles.nodeLabelAccent}>
               Lógica Back-End
             </text>
-            <text x="420" y="184" textAnchor="middle" className={styles.nodeSub}>
-              Laravel, Node.js, ExpressJS
+            <text x="420" y="176" textAnchor="middle" className={styles.nodeSub}>
+              PHP, Laravel
+            </text>
+            <text x="420" y="194" textAnchor="middle" className={styles.nodeSub}>
+              Node.js, ExpressJS, Jest
             </text>
           </g>
 
-          {/* Nó Interface Front-End */}
+          {/* Nó Interface Web */}
           <g>
             <rect
-              x="626"
-              y="112"
-              width="170"
-              height="112"
+              x="634"
+              y="110"
+              width="180"
+              height="116"
               fill="#FFFFFF"
               stroke="#121C27"
               strokeWidth="1.5"
             />
-            <text x="711" y="156" textAnchor="middle" className={styles.nodeLabel}>
+            <text x="724" y="152" textAnchor="middle" className={styles.nodeLabel}>
               Interface Web
             </text>
-            <text x="711" y="180" textAnchor="middle" className={styles.nodeSub}>
+            <text x="724" y="176" textAnchor="middle" className={styles.nodeSub}>
               HTML, CSS, JS, TS
             </text>
-            <text x="711" y="198" textAnchor="middle" className={styles.nodeSub}>
-              Angular, Blade
+            <text x="724" y="194" textAnchor="middle" className={styles.nodeSub}>
+              Angular, Laravel (Blade)
             </text>
           </g>
 
-          <text x="420" y="48" textAnchor="middle" className={styles.nodeSub}>
+          <text x="420" y="44" textAnchor="middle" className={styles.nodeSub}>
             Ciclo completo: pedido HTTP, validação, persistência e resposta
           </text>
 
@@ -328,7 +325,7 @@ export function BlueprintPathDiagram({
             fill="#1446A0"
             stroke="#FFFFFF"
             strokeWidth="2"
-            transform={isReduced ? "translate(352, 168)" : "translate(214, 168)"}
+            transform={isReduced ? "translate(308, 168)" : "translate(206, 168)"}
           />
           <circle
             ref={packet2Ref}
@@ -336,8 +333,49 @@ export function BlueprintPathDiagram({
             fill="#121C27"
             stroke="#FFFFFF"
             strokeWidth="2"
-            transform={isReduced ? "translate(626, 168)" : "translate(488, 168)"}
+            transform={isReduced ? "translate(634, 168)" : "translate(532, 168)"}
           />
+        </svg>
+      </div>
+
+      {/* Vista vertical legível dedicada para telemóvel <= 640px */}
+      <div className={`${styles.canvasWrap} ${styles.mobileDiagram}`} aria-hidden="true">
+        <svg className={styles.svg} viewBox="0 0 320 354">
+          <rect x="18" y="14" width="284" height="84" fill="#FFFFFF" stroke="#121C27" strokeWidth="1.5" />
+          <text x="160" y="46" textAnchor="middle" className={styles.mobileLabel}>
+            Base de Dados
+          </text>
+          <text x="160" y="72" textAnchor="middle" className={styles.mobileSub}>
+            MySQL, MariaDB, PostgreSQL
+          </text>
+
+          <line x1="160" y1="98" x2="160" y2="134" stroke="#1446A0" strokeWidth="2.5" />
+          <circle cx="160" cy="116" r="4" fill="#1446A0" />
+
+          <rect x="18" y="134" width="284" height="86" fill="#E9EFF9" stroke="#1446A0" strokeWidth="2" />
+          <text x="160" y="164" textAnchor="middle" className={styles.mobileLabelAccent}>
+            Lógica Back-End
+          </text>
+          <text x="160" y="186" textAnchor="middle" className={styles.mobileSub}>
+            PHP, Laravel, Node.js
+          </text>
+          <text x="160" y="204" textAnchor="middle" className={styles.mobileSub}>
+            ExpressJS, Jest
+          </text>
+
+          <line x1="160" y1="220" x2="160" y2="256" stroke="#1446A0" strokeWidth="2.5" />
+          <circle cx="160" cy="238" r="4" fill="#121C27" />
+
+          <rect x="18" y="256" width="284" height="84" fill="#FFFFFF" stroke="#121C27" strokeWidth="1.5" />
+          <text x="160" y="286" textAnchor="middle" className={styles.mobileLabel}>
+            Interface Web
+          </text>
+          <text x="160" y="308" textAnchor="middle" className={styles.mobileSub}>
+            HTML, CSS, JS, TypeScript
+          </text>
+          <text x="160" y="326" textAnchor="middle" className={styles.mobileSub}>
+            Angular, Laravel (Blade)
+          </text>
         </svg>
       </div>
 

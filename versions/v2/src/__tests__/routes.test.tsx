@@ -12,7 +12,7 @@ function renderRoute(initialEntry: string) {
 }
 
 describe("Rotas e metadados V2", () => {
-  it("renderiza a rota inicial (/) com <h1> único, percurso real e zero projetos inventados", () => {
+  it("renderiza a rota inicial (/) com <h1> único, metadados PNG/Twitter e percurso real", () => {
     renderRoute("/");
 
     const headings = screen.getAllByRole("heading", { level: 1 });
@@ -27,26 +27,47 @@ describe("Rotas e metadados V2", () => {
     expect(
       document.head.querySelector('meta[name="robots"]')?.getAttribute("content"),
     ).toBe("index, follow");
+    expect(
+      document.head
+        .querySelector('meta[property="og:image"]')
+        ?.getAttribute("content"),
+    ).toBe("https://josefernandes.dev/og-image.png");
+    expect(
+      document.head
+        .querySelector('meta[name="twitter:title"]')
+        ?.getAttribute("content"),
+    ).toBe("José Fernandes — Desenvolvedor Full-Stack");
+    expect(
+      document.head
+        .querySelector('meta[name="twitter:image"]')
+        ?.getAttribute("content"),
+    ).toBe("https://josefernandes.dev/og-image.png");
   });
 
-  it("renderiza /competencias com filtro funcional e apenas a stack real do repositório", async () => {
-    renderRoute("/competencias");
+  it("renderiza /competencias com filtro sincronizado por rota, título Extra sem duplicação e apenas stack real", async () => {
+    renderRoute("/competencias#front-end");
 
     expect(
       await screen.findByRole("heading", { level: 1, name: "Competências" }),
     ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Front-End" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.queryByText("PostgreSQL")).not.toBeInTheDocument();
+
+    // Repor para Todas e confirmar todas as bandas incluindo Extra sem duplicação
+    fireEvent.click(screen.getByRole("button", { name: "Todas" }));
     expect(screen.getByText("PostgreSQL")).toBeInTheDocument();
     expect(screen.getByText("Laravel (Blade)")).toBeInTheDocument();
     expect(screen.getByText("ExpressJS")).toBeInTheDocument();
     expect(screen.getByText("Metodologia ágil Scrum")).toBeInTheDocument();
-
-    // Filtra apenas Base de Dados
-    fireEvent.click(screen.getByRole("button", { name: "Base de Dados" }));
-    expect(screen.getByText("MySQL")).toBeInTheDocument();
-    expect(screen.queryByText("Figma")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Extra" }),
+    ).toBeInTheDocument();
   });
 
-  it("renderiza /projetos com estado honesto, obras documentadas e laboratório interativo sem iframe", async () => {
+  it("renderiza /projetos com estado honesto, obras sem tabIndex em <li> e laboratório interativo sem iframe", async () => {
     const { container } = renderRoute("/projetos");
 
     expect(
@@ -58,6 +79,7 @@ describe("Rotas e metadados V2", () => {
     expect(screen.getByText(/PAP na Casual Design/i)).toBeInTheDocument();
     expect(screen.getAllByText(/19\/20 valores/i).length).toBeGreaterThan(0);
     expect(container.querySelector("iframe")).toBeNull();
+    expect(container.querySelector("li[tabindex]")).toBeNull();
 
     // Interação no laboratório de camadas e viewport
     const dbButton = screen.getByRole("button", { name: "Base de Dados" });

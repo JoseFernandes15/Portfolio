@@ -1,7 +1,9 @@
 import { useEffect } from "react";
 
 const SITE_ORIGIN = "https://josefernandes.dev";
-const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og-image.svg`;
+const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og-image.png`;
+const DEFAULT_OG_IMAGE_ALT =
+  "José Pedro Fernandes — Desenvolvedor Full-Stack em Guimarães, Portugal";
 
 export interface DocumentMetaOptions {
   title: string;
@@ -55,6 +57,9 @@ export function useDocumentMeta({
     upsertMeta("property", "og:type", ogType);
     upsertMeta("property", "og:url", canonicalUrl);
     upsertMeta("property", "og:image", DEFAULT_OG_IMAGE);
+    upsertMeta("property", "og:image:width", "1200");
+    upsertMeta("property", "og:image:height", "630");
+    upsertMeta("property", "og:image:alt", DEFAULT_OG_IMAGE_ALT);
 
     upsertMeta("name", "twitter:card", "summary_large_image");
     upsertMeta("name", "twitter:title", title);

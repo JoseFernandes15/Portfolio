@@ -11,15 +11,23 @@ export interface UseScrollProgressOptions {
    * - `reveal`: 0 quando o topo entra pela base da viewport; 1 quando atinge ~22% do topo.
    */
   mode?: ScrollProgressMode;
-  /** Desativa os listeners (ideal para `prefers-reduced-motion` ou fora de ecrã). */
+  /**
+   * Desativa em modo estático (ideal para `prefers-reduced-motion`):
+   * remove listeners e aplica imediatamente `fallbackProgress`.
+   */
   disabled?: boolean;
+  /**
+   * Suspende temporariamente os listeners (ex.: fora da viewport ou modo manual compacto)
+   * sem sobrescrever o progresso atual nem disparar `onProgress(fallbackProgress)`.
+   */
+  paused?: boolean;
   /** Progresso devolvido enquanto `disabled` está ativo. Por omissão: `1`. */
   fallbackProgress?: number;
   /** Diferença mínima para atualizar o estado React e evitar re-renders redundantes. */
   epsilon?: number;
   /**
    * Quando `false`, não chama `setState` durante o scroll (apenas invoca `onProgress`),
-   * permitindo atualizar CSS custom properties ou Canvas a 60fps sem reconciliação React.
+   * permitindo atualizar CSS custom properties ou SVG a 60fps sem reconciliação React.
    */
   emitState?: boolean;
   /** Callback executado dentro do frame de `requestAnimationFrame` sempre que o progresso muda. */
@@ -65,6 +73,7 @@ export function useScrollProgress<T extends Element>(
   const {
     mode = "viewport",
     disabled = false,
+    paused = false,
     fallbackProgress = 1,
     epsilon = 0.0005,
     emitState = true,
@@ -88,6 +97,10 @@ export function useScrollProgress<T extends Element>(
       if (emitState) {
         setProgress(target);
       }
+      return;
+    }
+
+    if (paused) {
       return;
     }
 
@@ -127,7 +140,6 @@ export function useScrollProgress<T extends Element>(
       rafId = window.requestAnimationFrame(measure);
     };
 
-    // Medição inicial imediata para sincronizar reloads a meio da página.
     schedule();
 
     window.addEventListener("scroll", schedule, { passive: true });
@@ -142,7 +154,7 @@ export function useScrollProgress<T extends Element>(
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [ref, mode, disabled, fallbackProgress, epsilon, emitState]);
+  }, [ref, mode, disabled, paused, fallbackProgress, epsilon, emitState]);
 
   return progress;
 }

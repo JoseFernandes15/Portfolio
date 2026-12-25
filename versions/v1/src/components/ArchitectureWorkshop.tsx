@@ -10,6 +10,8 @@ interface LayerSpec {
   title: string;
   summary: string;
   stack: string;
+  line1: string;
+  line2: string;
   practices: readonly string[];
 }
 
@@ -21,6 +23,8 @@ const LAYER_SPECS: readonly LayerSpec[] = [
     summary:
       "Estruturação de entidades, relações e restrições com base nos requisitos definidos em reunião com o cliente.",
     stack: "MySQL, MariaDB, PostgreSQL",
+    line1: "MySQL, MariaDB",
+    line2: "PostgreSQL",
     practices: [
       "Modelação relacional normalizada",
       "Integridade referencial entre tabelas",
@@ -34,6 +38,8 @@ const LAYER_SPECS: readonly LayerSpec[] = [
     summary:
       "Validação de regras de negócio, encaminhamento de pedidos e construção de APIs RESTful testadas.",
     stack: "PHP, Laravel, Node.js, ExpressJS, Jest",
+    line1: "PHP, Laravel, Node.js",
+    line2: "ExpressJS, Jest",
     practices: [
       "Separação clara entre controladores e regras de domínio",
       "Endpoints RESTful com validação consistente",
@@ -47,6 +53,8 @@ const LAYER_SPECS: readonly LayerSpec[] = [
     summary:
       "Interfaces semânticas que adaptam a grelha e a medida de leitura de telemóvel a ecrã largo sem quebras horizontais.",
     stack: "HTML, CSS, JavaScript, TypeScript, Angular, Laravel (Blade)",
+    line1: "HTML, CSS, JS, TS",
+    line2: "Angular, Laravel (Blade)",
     practices: [
       "HTML semântico com hierarquia de cabeçalhos limpa",
       "Composição fluida sem dependências de iframes",
@@ -58,28 +66,31 @@ const LAYER_SPECS: readonly LayerSpec[] = [
 interface ViewportSpec {
   width: ViewportWidth;
   label: string;
+  layoutTitle: string;
   layoutNote: string;
-  columns: number;
 }
 
 const VIEWPORT_SPECS: readonly ViewportSpec[] = [
   {
     width: 390,
     label: "390px",
-    layoutNote: "Telemóvel: coluna única fluida, menu compacto e alvos táteis amplos.",
-    columns: 1,
+    layoutTitle: "1 coluna fluida",
+    layoutNote:
+      "Telemóvel: coluna única fluida, menu compacto e alvos táteis amplos sem scroll horizontal.",
   },
   {
     width: 768,
     label: "768px",
-    layoutNote: "Tablet: grelha intermédia equilibrada com leitura contida abaixo de 64ch.",
-    columns: 2,
+    layoutTitle: "Grelha intermédia de 2 colunas",
+    layoutNote:
+      "Tablet: composição em 2 colunas com leitura confortável abaixo de 64ch.",
   },
   {
     width: 1280,
     label: "1280px",
-    layoutNote: "Ecrã largo: composição assimétrica 62/38 com margens laterais generosas.",
-    columns: 3,
+    layoutTitle: "Grelha larga (58/42 + base em 3 colunas)",
+    layoutNote:
+      "Ecrã largo: composição assimétrica em 2 colunas no topo, ficha técnica em 3 colunas na base e margens laterais generosas.",
   },
 ];
 
@@ -107,7 +118,7 @@ export function ArchitectureWorkshop() {
         <div className={styles.controlsBar}>
           <div className={styles.controlGroup} role="group" aria-label="Selecionar camada técnica">
             <span className={styles.controlLabel}>Camada</span>
-            <div className={styles.buttonRow}>
+            <div className={styles.buttonGrid}>
               {LAYER_SPECS.map((item) => (
                 <button
                   key={item.id}
@@ -132,7 +143,7 @@ export function ArchitectureWorkshop() {
             aria-label="Selecionar largura de pré-visualização"
           >
             <span className={styles.controlLabel}>Largura</span>
-            <div className={styles.buttonRow}>
+            <div className={styles.buttonGrid}>
               {VIEWPORT_SPECS.map((item) => (
                 <button
                   key={item.width}
@@ -154,74 +165,81 @@ export function ArchitectureWorkshop() {
 
         <div className={styles.workspace}>
           <div className={styles.diagramPanel}>
+            {/* Esquema horizontal desktop/tablet */}
             <svg
-              className={styles.svg}
-              viewBox="0 0 560 340"
+              className={`${styles.svg} ${styles.desktopSvg}`}
+              viewBox="0 0 580 364"
               role="img"
               aria-label={`Esquema técnico da camada ${layer.label} na largura ${viewport.label}`}
             >
-              <rect x="10" y="10" width="540" height="320" fill="#FFFFFF" stroke="#CBD4DF" strokeWidth="1" />
+              <rect x="8" y="8" width="564" height="348" fill="#FFFFFF" stroke="#CBD4DF" strokeWidth="1" />
 
-              {/* Esquema das 3 camadas à esquerda */}
+              {/* Camadas técnicas à esquerda com stack completa */}
               <g>
                 <rect
-                  x="32"
-                  y="44"
-                  width="180"
-                  height="68"
+                  x="26"
+                  y="34"
+                  width="206"
+                  height="80"
                   fill={selectedLayer === "front-end" ? "#E9EFF9" : "#F2F4F7"}
                   stroke={selectedLayer === "front-end" ? "#1446A0" : "#68788C"}
                   strokeWidth={selectedLayer === "front-end" ? "2" : "1.25"}
                 />
                 <text
-                  x="122"
-                  y="74"
+                  x="129"
+                  y="60"
                   textAnchor="middle"
                   className={selectedLayer === "front-end" ? styles.svgTitleActive : styles.svgTitle}
                 >
                   Interface Front-End
                 </text>
-                <text x="122" y="94" textAnchor="middle" className={styles.svgMeta}>
-                  HTML, CSS, TS, Angular
+                <text x="129" y="80" textAnchor="middle" className={styles.svgMeta}>
+                  HTML, CSS, JS, TS
+                </text>
+                <text x="129" y="98" textAnchor="middle" className={styles.svgMeta}>
+                  Angular, Laravel (Blade)
                 </text>
 
-                <line x1="122" y1="112" x2="122" y2="136" stroke="#1446A0" strokeWidth="1.5" />
+                <line x1="129" y1="114" x2="129" y2="142" stroke="#1446A0" strokeWidth="1.5" />
 
                 <rect
-                  x="32"
-                  y="136"
-                  width="180"
-                  height="68"
+                  x="26"
+                  y="142"
+                  width="206"
+                  height="80"
                   fill={selectedLayer === "back-end" ? "#E9EFF9" : "#F2F4F7"}
                   stroke={selectedLayer === "back-end" ? "#1446A0" : "#68788C"}
                   strokeWidth={selectedLayer === "back-end" ? "2" : "1.25"}
                 />
                 <text
-                  x="122"
-                  y="166"
+                  x="129"
+                  y="168"
                   textAnchor="middle"
                   className={selectedLayer === "back-end" ? styles.svgTitleActive : styles.svgTitle}
                 >
                   Lógica Back-End
                 </text>
-                <text x="122" y="186" textAnchor="middle" className={styles.svgMeta}>
+                <text x="129" y="188" textAnchor="middle" className={styles.svgMeta}>
                   PHP, Laravel, Node.js
                 </text>
+                <text x="129" y="206" textAnchor="middle" className={styles.svgMeta}>
+                  ExpressJS, Jest
+                </text>
 
-                <line x1="122" y1="204" x2="122" y2="228" stroke="#1446A0" strokeWidth="1.5" />
+                <line x1="129" y1="222" x2="129" y2="250" stroke="#1446A0" strokeWidth="1.5" />
 
                 <rect
-                  x="32"
-                  y="228"
-                  width="180"
-                  height="68"
+                  x="26"
+                  y="250"
+                  width="206"
+                  height="80"
                   fill={selectedLayer === "base-de-dados" ? "#E9EFF9" : "#F2F4F7"}
                   stroke={selectedLayer === "base-de-dados" ? "#1446A0" : "#68788C"}
                   strokeWidth={selectedLayer === "base-de-dados" ? "2" : "1.25"}
                 />
                 <text
-                  x="122"
-                  y="258"
+                  x="129"
+                  y="276"
                   textAnchor="middle"
                   className={
                     selectedLayer === "base-de-dados" ? styles.svgTitleActive : styles.svgTitle
@@ -229,51 +247,111 @@ export function ArchitectureWorkshop() {
                 >
                   Base de Dados
                 </text>
-                <text x="122" y="278" textAnchor="middle" className={styles.svgMeta}>
-                  MySQL, MariaDB, PostgreSQL
+                <text x="129" y="296" textAnchor="middle" className={styles.svgMeta}>
+                  MySQL, MariaDB
+                </text>
+                <text x="129" y="314" textAnchor="middle" className={styles.svgMeta}>
+                  PostgreSQL
                 </text>
               </g>
 
               {/* Pré-visualização esquemática da largura selecionada à direita */}
               <g>
-                <text x="382" y="34" textAnchor="middle" className={styles.svgMeta}>
+                <text x="404" y="34" textAnchor="middle" className={styles.svgMeta}>
                   Esquema responsivo ({viewport.label})
                 </text>
 
                 {selectedWidth === 390 && (
-                  <g transform="translate(322, 48)">
-                    <rect width="120" height="248" fill="#F2F4F7" stroke="#121C27" strokeWidth="1.5" />
-                    <rect x="12" y="14" width="96" height="16" fill="#FFFFFF" stroke="#CBD4DF" />
-                    <rect x="12" y="42" width="96" height="58" fill="#E9EFF9" stroke="#1446A0" strokeWidth="1.5" />
-                    <rect x="12" y="112" width="96" height="52" fill="#FFFFFF" stroke="#68788C" />
-                    <rect x="12" y="176" width="96" height="56" fill="#E4E9F0" stroke="#68788C" />
+                  <g transform="translate(344, 52)">
+                    <rect width="120" height="278" fill="#F2F4F7" stroke="#121C27" strokeWidth="1.5" />
+                    <rect x="12" y="14" width="96" height="18" fill="#FFFFFF" stroke="#CBD4DF" />
+                    <rect x="12" y="44" width="96" height="68" fill="#E9EFF9" stroke="#1446A0" strokeWidth="1.5" />
+                    <rect x="12" y="124" width="96" height="62" fill="#FFFFFF" stroke="#68788C" />
+                    <rect x="12" y="198" width="96" height="64" fill="#E4E9F0" stroke="#68788C" />
                   </g>
                 )}
 
                 {selectedWidth === 768 && (
-                  <g transform="translate(278, 56)">
-                    <rect width="208" height="232" fill="#F2F4F7" stroke="#121C27" strokeWidth="1.5" />
-                    <rect x="14" y="14" width="180" height="18" fill="#FFFFFF" stroke="#CBD4DF" />
-                    <rect x="14" y="44" width="102" height="78" fill="#E9EFF9" stroke="#1446A0" strokeWidth="1.5" />
-                    <rect x="126" y="44" width="68" height="78" fill="#FFFFFF" stroke="#68788C" />
-                    <rect x="14" y="134" width="84" height="82" fill="#FFFFFF" stroke="#68788C" />
-                    <rect x="110" y="134" width="84" height="82" fill="#E4E9F0" stroke="#68788C" />
+                  <g transform="translate(296, 60)">
+                    <rect width="216" height="258" fill="#F2F4F7" stroke="#121C27" strokeWidth="1.5" />
+                    <rect x="14" y="14" width="188" height="20" fill="#FFFFFF" stroke="#CBD4DF" />
+                    <rect x="14" y="46" width="106" height="86" fill="#E9EFF9" stroke="#1446A0" strokeWidth="1.5" />
+                    <rect x="130" y="46" width="72" height="86" fill="#FFFFFF" stroke="#68788C" />
+                    <rect x="14" y="146" width="88" height="96" fill="#FFFFFF" stroke="#68788C" />
+                    <rect x="114" y="146" width="88" height="96" fill="#E4E9F0" stroke="#68788C" />
                   </g>
                 )}
 
                 {selectedWidth === 1280 && (
-                  <g transform="translate(246, 62)">
-                    <rect width="276" height="218" fill="#F2F4F7" stroke="#121C27" strokeWidth="1.5" />
-                    <rect x="14" y="14" width="248" height="18" fill="#FFFFFF" stroke="#CBD4DF" />
-                    <rect x="14" y="44" width="150" height="84" fill="#E9EFF9" stroke="#1446A0" strokeWidth="1.5" />
-                    <rect x="174" y="44" width="88" height="84" fill="#FFFFFF" stroke="#1446A0" />
-                    <rect x="14" y="140" width="76" height="62" fill="#FFFFFF" stroke="#68788C" />
-                    <rect x="100" y="140" width="76" height="62" fill="#FFFFFF" stroke="#68788C" />
-                    <rect x="186" y="140" width="76" height="62" fill="#E4E9F0" stroke="#68788C" />
+                  <g transform="translate(262, 66)">
+                    <rect width="284" height="244" fill="#F2F4F7" stroke="#121C27" strokeWidth="1.5" />
+                    <rect x="14" y="14" width="256" height="20" fill="#FFFFFF" stroke="#CBD4DF" />
+                    <rect x="14" y="46" width="144" height="98" fill="#E9EFF9" stroke="#1446A0" strokeWidth="1.5" />
+                    <rect x="168" y="46" width="102" height="98" fill="#FFFFFF" stroke="#1446A0" />
+                    <rect x="14" y="158" width="78" height="70" fill="#FFFFFF" stroke="#68788C" />
+                    <rect x="103" y="158" width="78" height="70" fill="#FFFFFF" stroke="#68788C" />
+                    <rect x="192" y="158" width="78" height="70" fill="#E4E9F0" stroke="#68788C" />
                   </g>
                 )}
               </g>
             </svg>
+
+            {/* Vista vertical nativa de alta legibilidade para mobile <= 640px */}
+            <div className={styles.mobileVisual} aria-hidden="true">
+              <div className={styles.mobileStack}>
+                {[LAYER_SPECS[2]!, LAYER_SPECS[1]!, LAYER_SPECS[0]!].map((item) => (
+                  <div
+                    key={item.id}
+                    className={
+                      selectedLayer === item.id
+                        ? `${styles.mobileLayerBox} ${styles.mobileLayerBoxActive}`
+                        : styles.mobileLayerBox
+                    }
+                  >
+                    <p className={styles.mobileLayerTitle}>{item.label}</p>
+                    <p className={styles.mobileLayerStack}>{item.stack}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className={styles.mobileViewportBox}>
+                <p className={styles.mobileViewportCaption}>
+                  Esquema responsivo ({viewport.label})
+                </p>
+                <svg className={styles.mobileViewportSvg} viewBox="0 0 280 156">
+                  {selectedWidth === 390 && (
+                    <g transform="translate(94, 8)">
+                      <rect width="92" height="140" fill="#F2F4F7" stroke="#121C27" strokeWidth="1.5" />
+                      <rect x="10" y="10" width="72" height="12" fill="#FFFFFF" stroke="#CBD4DF" />
+                      <rect x="10" y="30" width="72" height="36" fill="#E9EFF9" stroke="#1446A0" strokeWidth="1.5" />
+                      <rect x="10" y="74" width="72" height="24" fill="#FFFFFF" stroke="#68788C" />
+                      <rect x="10" y="106" width="72" height="24" fill="#E4E9F0" stroke="#68788C" />
+                    </g>
+                  )}
+                  {selectedWidth === 768 && (
+                    <g transform="translate(46, 12)">
+                      <rect width="188" height="132" fill="#F2F4F7" stroke="#121C27" strokeWidth="1.5" />
+                      <rect x="12" y="10" width="164" height="14" fill="#FFFFFF" stroke="#CBD4DF" />
+                      <rect x="12" y="32" width="92" height="44" fill="#E9EFF9" stroke="#1446A0" strokeWidth="1.5" />
+                      <rect x="112" y="32" width="64" height="44" fill="#FFFFFF" stroke="#68788C" />
+                      <rect x="12" y="84" width="78" height="38" fill="#FFFFFF" stroke="#68788C" />
+                      <rect x="98" y="84" width="78" height="38" fill="#E4E9F0" stroke="#68788C" />
+                    </g>
+                  )}
+                  {selectedWidth === 1280 && (
+                    <g transform="translate(18, 12)">
+                      <rect width="244" height="132" fill="#F2F4F7" stroke="#121C27" strokeWidth="1.5" />
+                      <rect x="12" y="10" width="220" height="14" fill="#FFFFFF" stroke="#CBD4DF" />
+                      <rect x="12" y="32" width="124" height="48" fill="#E9EFF9" stroke="#1446A0" strokeWidth="1.5" />
+                      <rect x="144" y="32" width="88" height="48" fill="#FFFFFF" stroke="#1446A0" />
+                      <rect x="12" y="88" width="68" height="34" fill="#FFFFFF" stroke="#68788C" />
+                      <rect x="88" y="88" width="68" height="34" fill="#FFFFFF" stroke="#68788C" />
+                      <rect x="164" y="88" width="68" height="34" fill="#E4E9F0" stroke="#68788C" />
+                    </g>
+                  )}
+                </svg>
+              </div>
+            </div>
           </div>
 
           <div className={styles.notesPanel} aria-live="polite">
@@ -296,8 +374,8 @@ export function ArchitectureWorkshop() {
 
             <div className={styles.viewportNote}>
               <span className={styles.metaLabel}>
-                Comportamento a <span className="v1-tabular">{viewport.label}</span> (
-                {viewport.columns} {viewport.columns === 1 ? "coluna" : "colunas"})
+                Comportamento a <span className="v1-tabular">{viewport.label}</span> —{" "}
+                {viewport.layoutTitle}
               </span>
               <p className={styles.metaDesc}>{viewport.layoutNote}</p>
             </div>

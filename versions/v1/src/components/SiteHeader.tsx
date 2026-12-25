@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { NAV_ITEMS, SITE_IDENTITY } from "../data/portfolio";
 import styles from "./SiteHeader.module.css";
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const { pathname } = useLocation();
 
   // Fecha o menu móvel ao mudar de rota
@@ -12,12 +13,13 @@ export function SiteHeader() {
     setMenuOpen(false);
   }, [pathname]);
 
-  // Fecha o menu móvel com Escape
+  // Fecha o menu móvel com Escape e devolve foco ao botão de controlo
   useEffect(() => {
     if (!menuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMenuOpen(false);
+        menuButtonRef.current?.focus();
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -33,10 +35,12 @@ export function SiteHeader() {
         </Link>
 
         <button
+          ref={menuButtonRef}
           type="button"
           className={styles.menuToggle}
           aria-expanded={menuOpen}
           aria-controls="navegacao-principal"
+          aria-label={menuOpen ? "Fechar menu de navegação" : "Abrir menu de navegação"}
           onClick={() => setMenuOpen((prev) => !prev)}
         >
           {menuOpen ? "Fechar" : "Menu"}

@@ -18,10 +18,9 @@ export function ProjectsPage() {
           <h1 className={styles.title}>Projetos</h1>
 
           <div className={styles.statusPanel} role="note" aria-label="Estado atual de publicação">
-            <h2 className={styles.statusHeading}>Estado atual de publicação</h2>
-            <p className={styles.statusPrimary}>
+            <h2 className={styles.statusPrimary}>
               Os meus projetos ainda não estão disponíveis online.
-            </p>
+            </h2>
             <p className={styles.statusSecondary}>
               Estou neste momento a configurar os servidores e domínios para os disponibilizar.
             </p>

@@ -82,7 +82,7 @@
   }
 
   .dossierRow:hover,
-  .dossierRow:focus-visible {
+  .dossierRow:focus-within {
     border-bottom-color: var(--v2-border-ui);
   }
 
@@ -102,7 +102,7 @@
   }
 
   .dossierRow:hover .periodValue,
-  .dossierRow:focus-visible .periodValue {
+  .dossierRow:focus-within .periodValue {
     color: var(--v2-accent);
   }
 

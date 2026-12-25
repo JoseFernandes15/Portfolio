@@ -32,12 +32,17 @@ const MAX_EMAIL_LEN = 254;
 const MIN_MSG_LEN = 10;
 const MAX_MSG_LEN = 2000;
 
-function jsonResponse(body: Record<string, unknown>, status: number): Response {
+function jsonResponse(
+  body: Record<string, unknown>,
+  status: number,
+  extraHeaders?: Record<string, string>,
+): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
+      ...extraHeaders,
     },
   });
 }
@@ -179,8 +184,10 @@ async function handleContactPost(
       return jsonResponse(
         {
           ok: false,
+          mode: "mailto_fallback",
+          email: PUBLIC_CONTACT_EMAIL,
           message:
-            "Não foi possível concluir o envio neste momento. Por favor, contacte diretamente geral@josefernandes.dev.",
+            "Não foi possível concluir o envio neste momento. Pode utilizar o cliente de email para geral@josefernandes.dev.",
         },
         502,
       );
@@ -197,8 +204,10 @@ async function handleContactPost(
     return jsonResponse(
       {
         ok: false,
+        mode: "mailto_fallback",
+        email: PUBLIC_CONTACT_EMAIL,
         message:
-          "Erro temporário de ligação ao serviço de email. Utilize geral@josefernandes.dev.",
+          "Erro temporário de ligação ao serviço de email. Pode utilizar o cliente de email para geral@josefernandes.dev.",
       },
       502,
     );
@@ -223,6 +232,7 @@ export default {
           message: "Método não permitido.",
         },
         405,
+        { Allow: "POST" },
       );
     }
 

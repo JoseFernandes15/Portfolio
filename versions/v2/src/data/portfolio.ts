@@ -185,7 +185,7 @@ export const SKILL_DOMAINS: readonly SkillDomain[] = [
   {
     id: "extra",
     filterLabel: "Extra",
-    title: "Conhecimentos extra",
+    title: "Extra",
     shortTitle: "Extra",
     summary:
       "Alguns conhecimentos complementares, como design de UI, repositórios Git e metodologia ágil.",
@@ -261,7 +261,7 @@ export const ARCHITECTURE_LAYERS: readonly ArchitectureLayerSpec[] = [
     id: "backend",
     label: "Back-End",
     title: "Lógica interna, APIs RESTful e validação",
-    role: "Regras de negócio, exposição de endpoints RESTful, autenticação de fluxos e testes unitários da lógica aplicacional.",
+    role: "Regras de negócio, exposição de endpoints RESTful, validação de pedidos e testes unitários com Jest.",
     technologies: ["PHP", "Laravel", "JavaScript", "Node.js", "ExpressJS", "Jest"],
     responsibilities: [
       "Processamento de pedidos e regras de domínio",

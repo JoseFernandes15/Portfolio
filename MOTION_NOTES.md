@@ -13,10 +13,11 @@
 
 | Ficheiro | Tamanho Raw | Tamanho Gzip (nível 9 / Vite) | Observações |
 | --- | ---: | ---: | --- |
-| `dist/index.html` | 607 B | 404 B | Entrada PT-PT limpa, zero CDNs externos |
-| `dist/assets/index-oklHxWQF.css` | 22 105 B (22,10 kB) | 4 844 B (4,87 kB) | CSS da sandbox + 5 protótipos combinados |
-| `dist/assets/index-DOwUuWdq.js` | 246 171 B (246,17 kB) | 76 011 B (76,96 kB) | Inclui runtime React 19 + ReactDOM (~68 kB gzip) + sandbox + 5 protótipos |
-| **Total `dist/`** | **268 883 B (268,9 kB)** | **81 259 B (~81,3 kB)** | Sem dependências de animação externas |
+| `dist/index.html` | 672 B | 434 B | Entrada PT-PT limpa com `<link rel="icon">`, zero CDNs externos |
+| `dist/favicon.svg` | 306 B | 228 B | Ícone vetorial local da sandbox (0 erros 404 na consola) |
+| `dist/assets/index-C14ODgFq.css` | 22 144 B (22,14 kB) | 4 848 B (4,87 kB) | CSS da sandbox + 5 protótipos combinados (zero estilos inline JSX) |
+| `dist/assets/index-C3mVUNal.js` | 246 185 B (246,18 kB) | 76 014 B (76,97 kB) | Inclui runtime React 19 + ReactDOM (~68 kB gzip) + sandbox + 5 protótipos |
+| **Total `dist/`** | **269 307 B (269,3 kB)** | **81 524 B (~81,5 kB)** | Sem dependências de animação externas |
 
 ### 1.2 Peso Isolado dos Módulos em `src/motion/` (Minificado, excluindo `react`)
 
@@ -44,7 +45,7 @@
 ## 2. Arquitetura dos Hooks Base (`src/motion/`)
 
 - **`usePrefersReducedMotion(override?)`**: lê `(prefers-reduced-motion: reduce)` de forma síncrona no primeiro render (evitando flash de animação), subscreve eventos `change` do `MediaQueryList` (com cleanup e compatibilidade legada), e aceita tanto override direto por prop como via `MotionOverrideProvider` (usado na sandbox; desnecessário em produção, onde o contexto devolve `null`).
-- **`useScrollProgress(ref, options)`**: calcula progresso determinístico `0..1` nos modos `sticky`, `viewport` e `reveal`. Usa listener `scroll` e `resize` com `{ passive: true }`, limita medições a um único `requestAnimationFrame` por frame, e suporta `emitState: false` com callback `onProgress` para atualizar CSS custom properties, atributos SVG ou Canvas diretamente no frame sem disparar reconciliação React.
+- **`useScrollProgress(ref, options)`**: calcula progresso determinístico `0..1` nos modos `sticky`, `viewport` e `reveal`. Usa listener `scroll` e `resize` com `{ passive: true }`, limita medições a um único `requestAnimationFrame` por frame, e suporta `emitState: false` com callback `onProgress` para atualizar CSS custom properties, atributos SVG ou Canvas diretamente no frame sem disparar reconciliação React. Separa explicitamente **`disabled`** (para `prefers-reduced-motion`, que aplica de imediato `fallbackProgress`) de **`paused`** (para `!inViewport` ou modo compacto manual, que suspende listeners e cancela `rAF` **sem** invocar `onProgress(fallbackProgress)` nem sobrescrever o progresso atual).
 - **`useInViewport(ref, options)`**: envolve `IntersectionObserver` com serialização estável de `threshold` (evita recriação em StrictMode), modo `once`, e `observer.disconnect()` no cleanup.
 
 ---

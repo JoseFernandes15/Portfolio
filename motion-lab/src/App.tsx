@@ -179,7 +179,7 @@ function useLightweightFps(paused: boolean): number | null {
 export function App() {
   const [activeView, setActiveView] = useState<PrototypeView>("overview");
   const [simulateReducedMotion, setSimulateReducedMotion] = useState<boolean>(false);
-  const [fpsPaused, setFpsPaused] = useState<boolean>(false);
+  const [fpsPaused, setFpsPaused] = useState<boolean>(true);
   const [forceCssBandFallback, setForceCssBandFallback] = useState<boolean>(false);
 
   const systemReduced = useSystemPrefersReducedMotion();
@@ -246,8 +246,8 @@ export function App() {
               type="button"
               className="lab-pill lab-pill-btn"
               onClick={() => setFpsPaused((prev) => !prev)}
-              aria-pressed={fpsPaused}
-              title="Pausar ou retomar o contador de FPS"
+              aria-pressed={!fpsPaused}
+              title={fpsPaused ? "Ativar contador de FPS" : "Pausar contador de FPS"}
             >
               {fpsPaused ? "FPS em pausa" : `FPS ${fps ?? "--"}`}
             </button>
@@ -350,7 +350,7 @@ export function App() {
         </div>
 
         {activeView !== "overview" && (
-          <div className="lab-runway" style={{ marginTop: "2rem" }} aria-hidden="true">
+          <div className="lab-runway lab-runway--end" aria-hidden="true">
             Fim do percurso de teste para o protótipo selecionado.
           </div>
         )}

@@ -42,7 +42,7 @@ function useIsCompactViewport(): boolean {
   return compact;
 }
 
-const STAGE_PROGRESS_TARGETS = [0.12, 0.36, 0.64, 1] as const;
+const STAGE_PROGRESS_TARGETS = [0.14, 0.4, 0.68, 1] as const;
 
 export function StickyChapterMorph({
   heading = "Do planeamento até à publicação",
@@ -55,18 +55,19 @@ export function StickyChapterMorph({
   const useStaticInteractive = isReduced || isCompact;
 
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const stageShellRef = useRef<HTMLDivElement | null>(null);
+  const chapterRefs = useRef<(HTMLLIElement | null)[]>([]);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const readoutRef = useRef<HTMLSpanElement | null>(null);
 
   // Refs diretas para mutação SVG/CSSOM em rAF (zero re-render a 60Hz)
   const outlineRef = useRef<SVGPathElement | null>(null);
-  const axesRef = useRef<SVGGElement | null>(null);
+  const planReticleRef = useRef<SVGGElement | null>(null);
   const dbSlabRef = useRef<SVGGElement | null>(null);
   const dbKeysRef = useRef<SVGPathElement | null>(null);
+  const connDbToBackRef = useRef<SVGPathElement | null>(null);
   const backSlabRef = useRef<SVGGElement | null>(null);
   const backRoutesRef = useRef<SVGPathElement | null>(null);
-  const connectorsRef = useRef<SVGPathElement | null>(null);
+  const connBackToFrontRef = useRef<SVGPathElement | null>(null);
   const frontSlabRef = useRef<SVGGElement | null>(null);
   const frontGridRef = useRef<SVGGElement | null>(null);
   const finalFrameRef = useRef<SVGRectElement | null>(null);
@@ -76,7 +77,7 @@ export function StickyChapterMorph({
   );
 
   const applyBlueprintProgress = useCallback(
-    (rawProgress: number, updateChapterIndex: boolean) => {
+    (rawProgress: number, syncActiveFromViewport: boolean) => {
       const p = clamp01(rawProgress);
 
       if (progressBarRef.current) {
@@ -88,68 +89,97 @@ export function StickyChapterMorph({
           : `${Math.round(p * 100)}%`;
       }
 
-      // 0% -> 22%: Contorno ortogonal da planta-base e eixos
-      const planT = smoothstep(0, 0.22, p);
+      // 0% -> 20%: Contorno ortogonal da planta-base e retícula de requisitos
+      const planT = smoothstep(0, 0.18, p);
       if (outlineRef.current) {
         outlineRef.current.style.strokeDashoffset = `${((1 - planT) * 100).toFixed(2)}`;
       }
-      if (axesRef.current) {
-        axesRef.current.style.opacity = lerp(0.25, 1, planT).toFixed(3);
+      // Retícula de planeamento visível apenas na fase 0%..20%, desvanece a 0 antes das lajes
+      if (planReticleRef.current) {
+        const fadeOut = 1 - smoothstep(0.14, 0.24, p);
+        planReticleRef.current.style.opacity = isReduced ? "0" : fadeOut.toFixed(3);
       }
 
-      // 18% -> 46%: Laje Base de Dados (MySQL, MariaDB, PostgreSQL)
-      const dbT = smoothstep(0.18, 0.46, p);
+      // 18% -> 40%: Laje Base de Dados (y = 336..412) — oculta (opacity 0) antes de p=0.18
+      const dbT = smoothstep(0.18, 0.38, p);
       if (dbSlabRef.current) {
-        const y = lerp(26, 0, dbT);
-        const sy = lerp(0.86, 1, dbT);
-        dbSlabRef.current.style.opacity = lerp(0.14, 1, dbT).toFixed(3);
-        dbSlabRef.current.style.transform = `translate3d(0px, ${y.toFixed(2)}px, 0px) scaleY(${sy.toFixed(3)})`;
+        const y = lerp(18, 0, dbT);
+        dbSlabRef.current.style.opacity = dbT <= 0.005 ? "0" : dbT.toFixed(3);
+        dbSlabRef.current.style.transform = `translate3d(0px, ${y.toFixed(2)}px, 0px)`;
       }
       if (dbKeysRef.current) {
-        const keyDraw = segmentProgress(p, 0.22, 0.48);
+        const keyDraw = segmentProgress(p, 0.24, 0.42);
         dbKeysRef.current.style.strokeDashoffset = `${((1 - keyDraw) * 100).toFixed(2)}`;
       }
 
-      // 42% -> 72%: Laje Lógica Back-End (sobe -44px desde a base) + conectores verticais
-      const backT = smoothstep(0.42, 0.72, p);
+      // 40% -> 64%: Conectores + Laje Lógica Back-End (y = 212..292) — oculta antes de p=0.40
+      const conn1T = segmentProgress(p, 0.38, 0.5);
+      if (connDbToBackRef.current) {
+        connDbToBackRef.current.style.strokeDashoffset = `${((1 - conn1T) * 100).toFixed(2)}`;
+        connDbToBackRef.current.style.opacity = conn1T <= 0.01 ? "0" : "1";
+      }
+      const backT = smoothstep(0.42, 0.62, p);
       if (backSlabRef.current) {
-        const y = lerp(18, -44, backT);
-        backSlabRef.current.style.opacity = lerp(0.08, 1, backT).toFixed(3);
+        const y = lerp(18, 0, backT);
+        backSlabRef.current.style.opacity = backT <= 0.005 ? "0" : backT.toFixed(3);
         backSlabRef.current.style.transform = `translate3d(0px, ${y.toFixed(2)}px, 0px)`;
       }
       if (backRoutesRef.current) {
-        const routeDraw = segmentProgress(p, 0.48, 0.74);
+        const routeDraw = segmentProgress(p, 0.48, 0.68);
         backRoutesRef.current.style.strokeDashoffset = `${((1 - routeDraw) * 100).toFixed(2)}`;
       }
-      if (connectorsRef.current) {
-        const connDraw = segmentProgress(p, 0.44, 0.84);
-        connectorsRef.current.style.strokeDashoffset = `${((1 - connDraw) * 100).toFixed(2)}`;
-      }
 
-      // 66% -> 92%: Laje Interface Front-End (sobe -88px) + grelha revelada por clip-path
-      const frontT = smoothstep(0.66, 0.92, p);
+      // 64% -> 88%: Conectores + Laje Interface Front-End (y = 82..168) — oculta antes de p=0.64
+      const conn2T = segmentProgress(p, 0.62, 0.74);
+      if (connBackToFrontRef.current) {
+        connBackToFrontRef.current.style.strokeDashoffset = `${((1 - conn2T) * 100).toFixed(2)}`;
+        connBackToFrontRef.current.style.opacity = conn2T <= 0.01 ? "0" : "1";
+      }
+      const frontT = smoothstep(0.66, 0.86, p);
       if (frontSlabRef.current) {
-        const y = lerp(-24, -88, frontT);
-        frontSlabRef.current.style.opacity = lerp(0.06, 1, frontT).toFixed(3);
+        const y = lerp(16, 0, frontT);
+        frontSlabRef.current.style.opacity = frontT <= 0.005 ? "0" : frontT.toFixed(3);
         frontSlabRef.current.style.transform = `translate3d(0px, ${y.toFixed(2)}px, 0px)`;
       }
       if (frontGridRef.current) {
         const insetRight = ((1 - frontT) * 100).toFixed(1);
         frontGridRef.current.style.clipPath = `inset(0% ${insetRight}% 0% 0%)`;
-        frontGridRef.current.style.opacity = lerp(0.15, 1, frontT).toFixed(3);
+        frontGridRef.current.style.opacity = frontT <= 0.005 ? "0" : "1";
       }
 
-      // 88% -> 100%: Enquadramento contínuo em cobalto #1446A0 (sistema publicado)
+      // 86% -> 100%: Enquadramento contínuo cobalto #1446A0 (sistema publicado)
       const publishT = smoothstep(0.86, 1, p);
       if (finalFrameRef.current) {
         finalFrameRef.current.style.strokeDashoffset = `${((1 - publishT) * 100).toFixed(2)}`;
         finalFrameRef.current.style.opacity = publishT > 0.02 ? "1" : "0";
       }
 
-      if (updateChapterIndex) {
-        const idx =
-          p < 0.25 ? 0 : p < 0.52 ? 1 : p < 0.78 ? 2 : Math.min(3, stages.length - 1);
-        setActiveIndex((prev) => (prev === idx ? prev : idx));
+      if (syncActiveFromViewport && typeof window !== "undefined") {
+        // Sincroniza o capítulo ativo com o capítulo fisicamente mais próximo do centro da viewport
+        const vh = window.innerHeight || 1;
+        const focusY = vh * 0.46;
+        let closestIdx = -1;
+        let minDist = Number.POSITIVE_INFINITY;
+
+        for (let i = 0; i < stages.length; i += 1) {
+          const el = chapterRefs.current[i];
+          if (!el) continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.height <= 0) continue;
+          const centerY = rect.top + rect.height / 2;
+          const dist = Math.abs(centerY - focusY);
+          if (dist < minDist) {
+            minDist = dist;
+            closestIdx = i;
+          }
+        }
+
+        const resolvedIdx =
+          closestIdx >= 0
+            ? closestIdx
+            : Math.min(stages.length - 1, Math.floor(p * stages.length * 0.9999));
+
+        setActiveIndex((prev) => (prev === resolvedIdx ? prev : resolvedIdx));
       }
     },
     [isReduced, stages.length],
@@ -164,15 +194,16 @@ export function StickyChapterMorph({
 
   useScrollProgress(trackRef, {
     mode: "sticky",
-    disabled: useStaticInteractive,
+    disabled: isReduced,
+    paused: isCompact,
     fallbackProgress: 1,
     emitState: false,
     onProgress: handleScrollProgress,
   });
 
-  // Em reduced-motion mostra sempre o sistema completo (100%); em mobile sincroniza com o botão selecionado.
   useEffect(() => {
     if (isReduced) {
+      setActiveIndex(stages.length - 1);
       applyBlueprintProgress(1, false);
       return;
     }
@@ -180,7 +211,7 @@ export function StickyChapterMorph({
       const targetProgress = STAGE_PROGRESS_TARGETS[activeIndex] ?? 1;
       applyBlueprintProgress(targetProgress, false);
     }
-  }, [isReduced, isCompact, activeIndex, applyBlueprintProgress]);
+  }, [isReduced, isCompact, activeIndex, stages.length, applyBlueprintProgress]);
 
   const activeStage = stages[activeIndex] ?? stages[0];
 
@@ -211,15 +242,14 @@ export function StickyChapterMorph({
         {useStaticInteractive && (
           <div
             className={styles.stageTabs}
-            role="tablist"
+            role="group"
             aria-label="Selecionar camada da arquitetura"
           >
             {stages.map((stage, index) => (
               <button
                 key={stage.id}
                 type="button"
-                role="tab"
-                aria-selected={index === activeIndex}
+                aria-pressed={index === activeIndex}
                 className={
                   index === activeIndex
                     ? `${styles.stageTab} ${styles.stageTabActive}`
@@ -246,6 +276,9 @@ export function StickyChapterMorph({
                 return (
                   <li
                     key={stage.id}
+                    ref={(el) => {
+                      chapterRefs.current[index] = el;
+                    }}
                     className={styles.chapter}
                     data-active={isActive ? "true" : "false"}
                   >
@@ -264,7 +297,7 @@ export function StickyChapterMorph({
               })}
             </ol>
 
-            <div ref={stageShellRef} className={styles.stickyCol}>
+            <div className={styles.stickyCol}>
               <div className={styles.stagePanel}>
                 <div className={styles.stageHeader}>
                   <span className={styles.stageTitle}>
@@ -286,31 +319,31 @@ export function StickyChapterMorph({
                     role="img"
                     aria-label="Planta técnica em camadas: Planeamento, Base de Dados, Lógica Back-End e Interface Front-End"
                   >
-                    {/* Grelha arquitetónica sutil */}
-                    <g ref={axesRef} className={styles.svgAxes}>
-                      <line x1="40" y1="430" x2="560" y2="430" stroke="#CBD4DF" strokeWidth="1" />
-                      <line x1="40" y1="48" x2="40" y2="430" stroke="#CBD4DF" strokeWidth="1" />
+                    {/* Eixos estruturais de folha de planta */}
+                    <g>
+                      <line x1="36" y1="444" x2="564" y2="444" stroke="#CBD4DF" strokeWidth="1" />
+                      <line x1="36" y1="34" x2="36" y2="444" stroke="#CBD4DF" strokeWidth="1" />
                       <line
                         x1="300"
-                        y1="56"
+                        y1="48"
                         x2="300"
-                        y2="424"
-                        stroke="#CBD4DF"
+                        y2="436"
+                        stroke="#E4E9F0"
                         strokeWidth="1"
                         strokeDasharray="4 6"
                       />
-                      <text x="52" y="452" className={styles.svgCoord}>
+                      <text x="48" y="464" className={styles.svgCoord}>
                         Eixo estrutural Full-Stack
                       </text>
-                      <text x="556" y="452" textAnchor="end" className={styles.svgCoord}>
+                      <text x="556" y="464" textAnchor="end" className={styles.svgCoord}>
                         Escala modular
                       </text>
                     </g>
 
-                    {/* 0% — Contorno ortogonal da planta-base */}
+                    {/* 0% — Perímetro ortogonal da planta-base */}
                     <path
                       ref={outlineRef}
-                      d="M 70 398 L 530 398 L 530 76 L 70 76 Z"
+                      d="M 56 426 L 544 426 L 544 54 L 56 54 Z"
                       pathLength={100}
                       fill="none"
                       stroke="#68788C"
@@ -319,88 +352,129 @@ export function StickyChapterMorph({
                       strokeDashoffset={isReduced ? 0 : 100}
                     />
 
-                    {/* Eixos verticais de dados entre lajes */}
+                    {/* Retícula exclusiva da fase Planeamento (0%..18%, desaparece antes das lajes) */}
+                    <g ref={planReticleRef} className={styles.svgPlanReticle}>
+                      <rect
+                        x="140"
+                        y="174"
+                        width="320"
+                        height="124"
+                        fill="#F2F4F7"
+                        stroke="#1446A0"
+                        strokeWidth="1.5"
+                        strokeDasharray="6 4"
+                      />
+                      <line x1="300" y1="194" x2="300" y2="278" stroke="#CBD4DF" strokeWidth="1" />
+                      <line x1="164" y1="236" x2="436" y2="236" stroke="#CBD4DF" strokeWidth="1" />
+                      <text x="300" y="226" textAnchor="middle" className={styles.svgLayerLabelAccent}>
+                        Planeamento e requisitos
+                      </text>
+                      <text x="300" y="252" textAnchor="middle" className={styles.svgCoord}>
+                        Definição de entidades, regras e interface
+                      </text>
+                    </g>
+
+                    {/* Conectores verticais estritamente nas folgas entre lajes (zero cruzamento com texto) */}
                     <path
-                      ref={connectorsRef}
-                      d="M 190 342 L 190 156 M 300 342 L 300 156 M 410 342 L 410 156"
+                      ref={connDbToBackRef}
+                      d="M 180 336 L 180 292 M 300 336 L 300 292 M 420 336 L 420 292"
                       pathLength={100}
                       fill="none"
                       stroke="#1446A0"
-                      strokeWidth="1.5"
+                      strokeWidth="1.75"
+                      strokeDasharray="100"
+                      strokeDashoffset={isReduced ? 0 : 100}
+                    />
+                    <path
+                      ref={connBackToFrontRef}
+                      d="M 180 212 L 180 168 M 300 212 L 300 168 M 420 212 L 420 168"
+                      pathLength={100}
+                      fill="none"
+                      stroke="#1446A0"
+                      strokeWidth="1.75"
                       strokeDasharray="100"
                       strokeDashoffset={isReduced ? 0 : 100}
                     />
 
-                    {/* 25% — Laje Base de Dados */}
+                    {/* 25% — Laje Base de Dados (banda y = 336..412) */}
                     <g ref={dbSlabRef} className={styles.svgSlab}>
-                      <polygon
-                        points="300,294 504,342 300,390 96,342"
+                      <rect
+                        x="76"
+                        y="336"
+                        width="448"
+                        height="76"
                         fill="#E4E9F0"
                         stroke="#121C27"
                         strokeWidth="1.5"
                       />
+                      <text x="94" y="356" className={styles.svgLayerLabel}>
+                        Base de Dados
+                      </text>
                       <rect
-                        x="176"
-                        y="328"
-                        width="68"
-                        height="26"
+                        x="94"
+                        y="368"
+                        width="116"
+                        height="30"
                         fill="#FFFFFF"
                         stroke="#121C27"
                         strokeWidth="1.25"
                       />
                       <rect
-                        x="266"
-                        y="328"
-                        width="68"
-                        height="26"
+                        x="242"
+                        y="368"
+                        width="116"
+                        height="30"
                         fill="#FFFFFF"
                         stroke="#121C27"
                         strokeWidth="1.25"
                       />
                       <rect
-                        x="356"
-                        y="328"
-                        width="68"
-                        height="26"
+                        x="390"
+                        y="368"
+                        width="116"
+                        height="30"
                         fill="#FFFFFF"
                         stroke="#121C27"
                         strokeWidth="1.25"
                       />
                       <path
                         ref={dbKeysRef}
-                        d="M 244 341 L 266 341 M 334 341 L 356 341"
+                        d="M 210 383 L 242 383 M 358 383 L 390 383"
                         pathLength={100}
                         fill="none"
                         stroke="#1446A0"
-                        strokeWidth="2.5"
+                        strokeWidth="2.25"
                         strokeDasharray="100"
                         strokeDashoffset={isReduced ? 0 : 100}
                       />
-                      <text x="210" y="345" textAnchor="middle" className={styles.svgChipText}>
+                      <text x="152" y="387" textAnchor="middle" className={styles.svgChipText}>
                         MySQL
                       </text>
-                      <text x="300" y="345" textAnchor="middle" className={styles.svgChipText}>
+                      <text x="300" y="387" textAnchor="middle" className={styles.svgChipText}>
                         MariaDB
                       </text>
-                      <text x="390" y="345" textAnchor="middle" className={styles.svgChipText}>
+                      <text x="448" y="387" textAnchor="middle" className={styles.svgChipText}>
                         PostgreSQL
-                      </text>
-                      <text x="108" y="384" className={styles.svgLayerLabel}>
-                        Base de Dados
                       </text>
                     </g>
 
-                    {/* 50% — Laje Lógica Back-End */}
+                    {/* 50% — Laje Lógica Back-End (banda y = 212..292) */}
                     <g ref={backSlabRef} className={styles.svgSlab}>
-                      <polygon
-                        points="300,248 504,296 300,344 96,296"
+                      <rect
+                        x="76"
+                        y="212"
+                        width="448"
+                        height="80"
                         fill="#F2F4F7"
                         stroke="#121C27"
                         strokeWidth="1.5"
                       />
+                      <text x="94" y="233" className={styles.svgLayerLabel}>
+                        Lógica Back-End e APIs
+                      </text>
                       <path
                         ref={backRoutesRef}
-                        d="M 164 296 L 236 296 L 262 280 L 338 280 L 364 296 L 436 296"
+                        d="M 110 254 L 220 254 L 248 242 L 352 242 L 380 254 L 490 254"
                         pathLength={100}
                         fill="none"
                         stroke="#1446A0"
@@ -408,53 +482,59 @@ export function StickyChapterMorph({
                         strokeDasharray="100"
                         strokeDashoffset={isReduced ? 0 : 100}
                       />
-                      <circle cx="190" cy="296" r="4" fill="#1446A0" />
-                      <circle cx="300" cy="280" r="4.5" fill="#1446A0" />
-                      <circle cx="410" cy="296" r="4" fill="#121C27" />
-                      <text x="300" y="314" textAnchor="middle" className={styles.svgChipText}>
+                      <circle cx="180" cy="254" r="4" fill="#1446A0" />
+                      <circle cx="300" cy="242" r="4.5" fill="#1446A0" />
+                      <circle cx="420" cy="254" r="4" fill="#121C27" />
+                      <text x="300" y="278" textAnchor="middle" className={styles.svgChipText}>
                         PHP, Laravel, Node.js, ExpressJS, Jest
-                      </text>
-                      <text x="108" y="338" className={styles.svgLayerLabel}>
-                        Lógica Back-End e APIs
                       </text>
                     </g>
 
-                    {/* 75% — Laje Interface Front-End */}
+                    {/* 75% — Laje Interface Front-End (banda y = 82..168) */}
                     <g ref={frontSlabRef} className={styles.svgSlab}>
-                      <polygon
-                        points="300,202 504,250 300,298 96,250"
+                      <rect
+                        x="76"
+                        y="82"
+                        width="448"
+                        height="86"
                         fill="#FFFFFF"
                         stroke="#1446A0"
                         strokeWidth="1.75"
                       />
+                      <text x="94" y="103" className={styles.svgLayerLabelAccent}>
+                        Interface Front-End
+                      </text>
                       <g ref={frontGridRef} className={styles.svgFrontGrid}>
                         <rect
-                          x="182"
-                          y="232"
-                          width="236"
-                          height="36"
-                          fill="#F2F4F7"
+                          x="94"
+                          y="114"
+                          width="412"
+                          height="40"
+                          fill="#E9EFF9"
                           stroke="#1446A0"
                           strokeWidth="1.25"
                         />
-                        <line x1="258" y1="232" x2="258" y2="268" stroke="#68788C" strokeWidth="1" />
-                        <line x1="342" y1="232" x2="342" y2="268" stroke="#68788C" strokeWidth="1" />
-                        <text x="300" y="254" textAnchor="middle" className={styles.svgChipText}>
-                          HTML, CSS, TS, Angular, Blade
+                        <line x1="232" y1="114" x2="232" y2="154" stroke="#68788C" strokeWidth="1" />
+                        <line x1="368" y1="114" x2="368" y2="154" stroke="#68788C" strokeWidth="1" />
+                        <text x="163" y="138" textAnchor="middle" className={styles.svgChipText}>
+                          HTML, CSS
+                        </text>
+                        <text x="300" y="138" textAnchor="middle" className={styles.svgChipText}>
+                          JavaScript, TypeScript
+                        </text>
+                        <text x="437" y="138" textAnchor="middle" className={styles.svgChipText}>
+                          Angular, Blade
                         </text>
                       </g>
-                      <text x="108" y="292" className={styles.svgLayerLabelAccent}>
-                        Interface Front-End
-                      </text>
                     </g>
 
                     {/* 100% — Contorno contínuo de sistema publicado */}
                     <rect
                       ref={finalFrameRef}
-                      x="58"
-                      y="64"
-                      width="484"
-                      height="346"
+                      x="46"
+                      y="44"
+                      width="508"
+                      height="392"
                       pathLength={100}
                       fill="none"
                       stroke="#1446A0"

@@ -188,7 +188,8 @@ export function ScrollReactiveCanvasField({
 
   useScrollProgress(rootRef, {
     mode: "viewport",
-    disabled: isReduced || !inViewport,
+    disabled: isReduced,
+    paused: !inViewport,
     fallbackProgress: STATIC_PROGRESS,
     emitState: false,
     onProgress: handleScroll,

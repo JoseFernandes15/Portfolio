@@ -80,12 +80,11 @@ export function ScrollDrivenCssBand({
     node.style.setProperty("--sdcb-parallax", parallax.toFixed(4));
   }, []);
 
-  // Quando o motor nativo CSS está ativo ou em movimento reduzido, zero listeners JS são registados.
-  const jsDisabled = isReduced || useNative || !inViewport;
-
+  // Quando o motor nativo CSS está ativo ou fora de ecrã, pausa listeners JS sem sobrescrever progresso.
   useScrollProgress(rootRef, {
     mode: "viewport",
-    disabled: jsDisabled,
+    disabled: isReduced,
+    paused: useNative || !inViewport,
     fallbackProgress: 1,
     emitState: false,
     onProgress: handleFallbackProgress,

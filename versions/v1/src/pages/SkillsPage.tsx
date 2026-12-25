@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { INTERNSHIP_TECHNICAL_NOTE, SKILL_DOMAINS } from "../data/portfolio";
 import { useDocumentMeta } from "../hooks/useDocumentMeta";
-import { BlueprintPathDiagram } from "../motion";
+import { BlueprintPathDiagram } from "../motion/BlueprintPathDiagram";
 import styles from "./SkillsPage.module.css";
 
 export function SkillsPage() {

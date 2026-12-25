@@ -9,7 +9,6 @@ import styles from "./ScrollDrivenCssBand.module.css";
 
 export interface BandDisciplineItem {
   id: string;
-  discipline: string;
   title: string;
   summary: string;
   stack: string;
@@ -51,11 +50,10 @@ export function ScrollDrivenCssBand({
     node.style.setProperty("--sdcb-parallax", parallax.toFixed(4));
   }, []);
 
-  const jsDisabled = isReduced || hasNativeCss || !inViewport;
-
   useScrollProgress(rootRef, {
     mode: "viewport",
-    disabled: jsDisabled,
+    disabled: isReduced || hasNativeCss,
+    paused: !inViewport,
     fallbackProgress: 1,
     emitState: false,
     onProgress: handleFallbackProgress,
@@ -95,7 +93,6 @@ export function ScrollDrivenCssBand({
             <article key={item.id} className={styles.strip}>
               <div className={styles.stripInner}>
                 <div className={styles.stripLeft}>
-                  <span className={styles.discipline}>{item.discipline}</span>
                   <h3 className={styles.stripTitle}>{item.title}</h3>
                 </div>
                 <div className={styles.stripRight}>

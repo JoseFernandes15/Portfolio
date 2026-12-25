@@ -11,8 +11,16 @@ export interface UseScrollProgressOptions {
    * - `reveal`: 0 quando o topo entra pela base da viewport; 1 quando atinge ~22% do topo.
    */
   mode?: ScrollProgressMode;
-  /** Desativa os listeners (ideal para `prefers-reduced-motion` ou fora de ecrã). */
+  /**
+   * Desativa em modo estático (ideal para `prefers-reduced-motion`):
+   * remove listeners e emite `fallbackProgress` imediatamente.
+   */
   disabled?: boolean;
+  /**
+   * Pausa temporariamente os listeners (ex.: fora da viewport ou modo compacto manual)
+   * sem sobrescrever o progresso atual nem disparar `onProgress(fallbackProgress)`.
+   */
+  paused?: boolean;
   /** Progresso devolvido enquanto `disabled` está ativo. Por omissão: `1`. */
   fallbackProgress?: number;
   /** Diferença mínima para atualizar o estado React e evitar re-renders redundantes. */
@@ -26,7 +34,11 @@ export interface UseScrollProgressOptions {
   onProgress?: (progress: number) => void;
 }
 
-function computeProgress(rect: DOMRect, vh: number, mode: ScrollProgressMode): number {
+function computeProgress(
+  rect: DOMRect,
+  vh: number,
+  mode: ScrollProgressMode,
+): number {
   switch (mode) {
     case "sticky": {
       const scrollable = rect.height - vh;
@@ -65,6 +77,7 @@ export function useScrollProgress<T extends Element>(
   const {
     mode = "viewport",
     disabled = false,
+    paused = false,
     fallbackProgress = 1,
     epsilon = 0.0005,
     emitState = true,
@@ -88,6 +101,10 @@ export function useScrollProgress<T extends Element>(
       if (emitState) {
         setProgress(target);
       }
+      return;
+    }
+
+    if (paused) {
       return;
     }
 
@@ -142,7 +159,7 @@ export function useScrollProgress<T extends Element>(
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [ref, mode, disabled, fallbackProgress, epsilon, emitState]);
+  }, [ref, mode, disabled, paused, fallbackProgress, epsilon, emitState]);
 
   return progress;
 }

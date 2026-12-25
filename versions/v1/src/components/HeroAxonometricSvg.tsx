@@ -5,66 +5,72 @@ export function HeroAxonometricSvg() {
     <figure className={styles.figure}>
       <svg
         className={styles.svg}
-        viewBox="0 0 420 440"
+        viewBox="0 0 468 396"
         role="img"
         aria-label="Corte axonométrico técnico das três camadas de engenharia Full-Stack: Interface Front-End, Lógica Back-End e Base de Dados"
       >
-        {/* Fundo de folha técnica */}
-        <rect x="12" y="12" width="396" height="416" fill="#FFFFFF" stroke="#CBD4DF" strokeWidth="1" />
+        {/* Folha técnica */}
+        <rect x="8" y="8" width="452" height="380" fill="#FFFFFF" stroke="#CBD4DF" strokeWidth="1" />
 
-        {/* Eixos verticais de dados ligando as três lajes */}
+        {/* Guias verticais de alinhamento axonométrico */}
         <line
-          x1="210"
-          y1="62"
-          x2="210"
-          y2="378"
-          stroke="#CBD4DF"
+          x1="152"
+          y1="42"
+          x2="152"
+          y2="356"
+          stroke="#E4E9F0"
           strokeWidth="1.25"
           strokeDasharray="4 6"
         />
         <line
-          x1="120"
-          y1="112"
-          x2="120"
-          y2="328"
-          stroke="#CBD4DF"
+          x1="84"
+          y1="96"
+          x2="84"
+          y2="304"
+          stroke="#E4E9F0"
           strokeWidth="1"
           strokeDasharray="3 5"
         />
         <line
-          x1="300"
-          y1="112"
-          x2="300"
-          y2="328"
-          stroke="#CBD4DF"
+          x1="220"
+          y1="96"
+          x2="220"
+          y2="304"
+          stroke="#E4E9F0"
           strokeWidth="1"
           strokeDasharray="3 5"
         />
 
-        {/* Laje inferior: Base de Dados */}
-        <g className={styles.slabGroup}>
+        {/* Laje inferior: Base de Dados (cy = 304) */}
+        <g>
           <path
-            d="M 210 272 L 352 324 L 210 376 L 68 324 Z"
+            d="M 152 258 L 256 304 L 152 350 L 48 304 Z"
             pathLength={100}
             fill="#E4E9F0"
             stroke="#121C27"
             strokeWidth="1.5"
             className={styles.drawPath}
           />
-          <line x1="146" y1="324" x2="274" y2="324" stroke="#68788C" strokeWidth="1" />
-          <circle cx="210" cy="324" r="3.5" fill="#121C27" />
-          <text x="64" y="396" className={styles.slabLabel}>
+          <line x1="108" y1="304" x2="196" y2="304" stroke="#68788C" strokeWidth="1.25" />
+          <circle cx="152" cy="304" r="3.5" fill="#121C27" />
+          {/* Linha de chamada e legenda sem cruzamento */}
+          <line x1="256" y1="304" x2="282" y2="304" stroke="#68788C" strokeWidth="1.25" />
+          <circle cx="256" cy="304" r="2.75" fill="#121C27" />
+          <text x="292" y="298" className={styles.slabLabel}>
             Base de Dados
           </text>
-          <text x="356" y="396" textAnchor="end" className={styles.slabSub}>
-            MySQL, MariaDB, PostgreSQL
+          <text x="292" y="316" className={styles.slabSub}>
+            MySQL, MariaDB
+          </text>
+          <text x="292" y="331" className={styles.slabSub}>
+            PostgreSQL
           </text>
         </g>
 
-        {/* Laje intermédia: Lógica Back-End */}
-        <g className={styles.slabGroup}>
+        {/* Laje intermédia: Lógica Back-End (cy = 200) */}
+        <g>
           <path
-            d="M 210 174 L 352 226 L 210 278 L 68 226 Z"
+            d="M 152 154 L 256 200 L 152 246 L 48 200 Z"
             pathLength={100}
             fill="#F2F4F7"
             stroke="#121C27"
@@ -72,24 +78,30 @@ export function HeroAxonometricSvg() {
             className={`${styles.drawPath} ${styles.delayMid}`}
           />
           <polyline
-            points="146,226 184,212 236,240 274,226"
+            points="106,200 134,188 170,212 198,200"
             fill="none"
             stroke="#1446A0"
             strokeWidth="1.5"
           />
-          <circle cx="210" cy="226" r="3.5" fill="#1446A0" />
-          <text x="64" y="294" className={styles.slabLabel}>
+          <circle cx="152" cy="200" r="3.5" fill="#1446A0" />
+          {/* Linha de chamada e legenda sem cruzamento */}
+          <line x1="256" y1="200" x2="282" y2="200" stroke="#68788C" strokeWidth="1.25" />
+          <circle cx="256" cy="200" r="2.75" fill="#121C27" />
+          <text x="292" y="194" className={styles.slabLabel}>
             Lógica Back-End
           </text>
-          <text x="356" y="294" textAnchor="end" className={styles.slabSub}>
-            PHP, Laravel, Node.js, ExpressJS
+          <text x="292" y="212" className={styles.slabSub}>
+            PHP, Laravel, Node.js
+          </text>
+          <text x="292" y="227" className={styles.slabSub}>
+            ExpressJS, Jest
           </text>
         </g>
 
-        {/* Laje superior ativa: Interface Front-End */}
-        <g className={styles.slabGroup}>
+        {/* Laje superior ativa: Interface Front-End (cy = 96) */}
+        <g>
           <path
-            d="M 210 76 L 352 128 L 210 180 L 68 128 Z"
+            d="M 152 50 L 256 96 L 152 142 L 48 96 Z"
             pathLength={100}
             fill="#FFFFFF"
             stroke="#1446A0"
@@ -97,26 +109,32 @@ export function HeroAxonometricSvg() {
             className={`${styles.drawPath} ${styles.delayTop}`}
           />
           <polygon
-            points="210,98 296,128 210,158 124,128"
+            points="152,69 216,96 152,123 88,96"
             fill="#E9EFF9"
             stroke="#1446A0"
             strokeWidth="1"
           />
-          <circle cx="210" cy="128" r="4.5" fill="#1446A0" />
-          <text x="64" y="54" className={styles.slabLabelAccent}>
+          <circle cx="152" cy="96" r="4.25" fill="#1446A0" />
+          {/* Linha de chamada e legenda sem cruzamento */}
+          <line x1="256" y1="96" x2="282" y2="96" stroke="#1446A0" strokeWidth="1.5" />
+          <circle cx="256" cy="96" r="3" fill="#1446A0" />
+          <text x="292" y="90" className={styles.slabLabelAccent}>
             Interface Front-End
           </text>
-          <text x="356" y="54" textAnchor="end" className={styles.slabSub}>
-            HTML, CSS, TS, Angular, Blade
+          <text x="292" y="108" className={styles.slabSub}>
+            HTML, CSS, JS, TS
+          </text>
+          <text x="292" y="123" className={styles.slabSub}>
+            Angular, Laravel (Blade)
           </text>
         </g>
 
-        {/* Eixo central ativo em cobalto */}
+        {/* Eixo vertical central em cobalto */}
         <line
-          x1="210"
-          y1="128"
-          x2="210"
-          y2="324"
+          x1="152"
+          y1="96"
+          x2="152"
+          y2="304"
           pathLength={100}
           stroke="#1446A0"
           strokeWidth="1.5"

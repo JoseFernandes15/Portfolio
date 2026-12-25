@@ -276,7 +276,7 @@ export function ContactPage() {
                   required
                 />
                 {errors.email && (
-                  <p id="contacto-email-erro" className={styles.fieldError}>
+                  <p id="contacto-email-erro" role="alert" className={styles.fieldError}>
                     {errors.email}
                   </p>
                 )}
@@ -288,7 +288,7 @@ export function ContactPage() {
                     Mensagem
                   </label>
                   <span className={`${styles.counter} v1-tabular`}>
-                    {mensagem.length} / {MAX_MESSAGE_LENGTH}
+                    {mensagem.trim().length} / {MAX_MESSAGE_LENGTH}
                   </span>
                 </div>
                 <textarea
@@ -314,7 +314,7 @@ export function ContactPage() {
                   required
                 />
                 {errors.mensagem && (
-                  <p id="contacto-mensagem-erro" className={styles.fieldError}>
+                  <p id="contacto-mensagem-erro" role="alert" className={styles.fieldError}>
                     {errors.mensagem}
                   </p>
                 )}

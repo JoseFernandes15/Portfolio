@@ -139,6 +139,12 @@
   .v2-skip-link:focus {
     top: 1rem;
   }
+
+  .v2-route-loading {
+    padding: var(--v2-chamber-pad-y) var(--v2-chamber-pad-x);
+    color: var(--v2-ink-muted);
+    font-size: var(--v2-text-label);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

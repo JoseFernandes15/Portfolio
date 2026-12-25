@@ -81,6 +81,17 @@ async function handleContact(request: Request, env: WorkerEnv): Promise<Response
     );
   }
 
+  const contentType = request.headers.get("Content-Type") ?? "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    return jsonResponse(
+      {
+        ok: false,
+        error: "Tipo de conteúdo não suportado. Utilize application/json.",
+      },
+      415,
+    );
+  }
+
   let payload: ContactPayload;
   try {
     payload = (await request.json()) as ContactPayload;

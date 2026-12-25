@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import { getProfileMetrics } from "../utils/profileMetrics";
 
@@ -12,8 +12,8 @@ function renderRoute(initialEntry: string) {
   );
 }
 
-describe("Rotas principais e 404 (V1)", () => {
-  it("renderiza a rota / com um único h1, métricas dinâmicas e cronologia real", () => {
+describe("Rotas principais, foco inicial, âncoras lazy e 404 (V1)", () => {
+  it("renderiza a rota / com um único h1, métricas dinâmicas e preserva foco inicial fora de <main>", () => {
     renderRoute("/");
     const { idade, experienciaAnos } = getProfileMetrics();
 
@@ -21,12 +21,32 @@ describe("Rotas principais e 404 (V1)", () => {
     expect(headings).toHaveLength(1);
     expect(headings[0]).toHaveTextContent("José Pedro Fernandes");
 
+    // Na carga inicial, <main> não rouba o foco ao skip-link nem à navbar
     const main = screen.getByRole("main");
+    expect(document.activeElement).not.toBe(main);
+
     expect(main).toHaveTextContent(new RegExp(`${experienciaAnos}\\s+anos de experiência`, "i"));
     expect(main).toHaveTextContent(new RegExp(`Tenho\\s+${idade}\\s+anos`, "i"));
     expect(screen.getByText("2019")).toBeInTheDocument();
     expect(screen.getByText("2023+")).toBeInTheDocument();
     expect(document.title).toBe("José Fernandes — Desenvolvedor Full-Stack");
+  });
+
+  it("resolve âncoras #hash ao navegar de / para a rota lazy /competencias#back-end", async () => {
+    const scrollIntoViewMock = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoViewMock;
+
+    renderRoute("/");
+    const backEndLink = screen.getByRole("link", { name: "Ver detalhe de Back-End" });
+    fireEvent.click(backEndLink);
+
+    const headings = await screen.findAllByRole("heading", { level: 1 });
+    expect(headings[0]).toHaveTextContent("Competências");
+
+    await waitFor(() => {
+      expect(document.getElementById("back-end")).toBeInTheDocument();
+      expect(scrollIntoViewMock).toHaveBeenCalled();
+    });
   });
 
   it("renderiza /competencias com as 4 áreas reais e a nota de estágio", async () => {
@@ -41,7 +61,7 @@ describe("Rotas principais e 404 (V1)", () => {
     expect(document.getElementById("back-end")).toBeInTheDocument();
     expect(document.getElementById("extra")).toBeInTheDocument();
     expect(screen.getAllByText("PostgreSQL").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("Laravel (Blade)")).toBeInTheDocument();
+    expect(screen.getAllByText("Laravel (Blade)").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("Metodologia ágil Scrum")).toBeInTheDocument();
     expect(screen.getByText(/AngularJS e APIs RESTful/i)).toBeInTheDocument();
     expect(document.title).toBe("Competências — José Fernandes");
@@ -55,7 +75,10 @@ describe("Rotas principais e 404 (V1)", () => {
     expect(headings[0]).toHaveTextContent("Projetos");
 
     expect(
-      screen.getByText("Os meus projetos ainda não estão disponíveis online."),
+      screen.getByRole("heading", {
+        level: 2,
+        name: "Os meus projetos ainda não estão disponíveis online.",
+      }),
     ).toBeInTheDocument();
     expect(screen.getByText("PAP — Casual Design")).toBeInTheDocument();
     expect(screen.getByText("Primeira aplicação web")).toBeInTheDocument();
