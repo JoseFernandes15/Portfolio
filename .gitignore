@@ -8,3 +8,7 @@
 .vscode/
 config.php
 portfolio.txt
+node_modules/
+dist/
+.wrangler/
+qa-screenshots/
