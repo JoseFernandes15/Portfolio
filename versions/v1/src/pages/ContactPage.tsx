@@ -67,6 +67,8 @@ export function ContactPage() {
   const [copied, setCopied] = useState(false);
 
   const copyTimerRef = useRef<number | null>(null);
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
+  const messageInputRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
     return () => {
@@ -113,6 +115,11 @@ export function ContactPage() {
         status: "error",
         message: "Verifique os campos assinalados antes de enviar.",
       });
+      if (validationErrors.email) {
+        emailInputRef.current?.focus();
+      } else if (validationErrors.mensagem) {
+        messageInputRef.current?.focus();
+      }
       return;
     }
 
@@ -255,6 +262,7 @@ export function ContactPage() {
                   Endereço de email
                 </label>
                 <input
+                  ref={emailInputRef}
                   id="contacto-email"
                   name="email"
                   type="email"
@@ -292,6 +300,7 @@ export function ContactPage() {
                   </span>
                 </div>
                 <textarea
+                  ref={messageInputRef}
                   id="contacto-mensagem"
                   name="mensagem"
                   rows={6}

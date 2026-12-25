@@ -33,6 +33,9 @@ export function NotFoundPage() {
           <Link to="/" className={styles.primaryButton}>
             Voltar ao início
           </Link>
+          <Link to="/competencias" className={styles.secondaryButton}>
+            Ver competências
+          </Link>
           <Link to="/contacto" className={styles.secondaryButton}>
             Ir para contacto
           </Link>

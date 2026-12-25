@@ -1,9 +1,11 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { ScrollToTop } from "./ScrollToTop";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 
 export function Layout() {
+  const { pathname } = useLocation();
+
   return (
     <div className="v1-app-shell">
       <ScrollToTop />
@@ -12,7 +14,9 @@ export function Layout() {
       </a>
       <SiteHeader />
       <main id="conteudo-principal" tabIndex={-1} className="v1-main">
-        <Outlet />
+        <div key={pathname} className="v1-route-stage">
+          <Outlet />
+        </div>
       </main>
       <SiteFooter />
     </div>

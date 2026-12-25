@@ -146,21 +146,21 @@
   }
 
   .externalLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
     align-self: flex-start;
     color: var(--v2-accent);
     font-weight: 500;
     font-size: var(--v2-text-label);
-    text-decoration: none;
-    border-bottom: 1px solid var(--v2-accent);
-    padding-bottom: 0.12rem;
-    transition:
-      color var(--v2-dur-fast) var(--v2-ease-out),
-      border-color var(--v2-dur-fast) var(--v2-ease-out);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color var(--v2-dur-fast) var(--v2-ease-out);
   }
 
   .externalLink:hover {
     color: var(--v2-accent-hover);
-    border-color: var(--v2-accent-hover);
   }
 
   @media (max-width: 780px) {

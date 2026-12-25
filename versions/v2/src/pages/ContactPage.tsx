@@ -109,6 +109,8 @@ export function ContactPage() {
   });
   const [copyState, setCopyState] = useState<CopyState>("idle");
   const copyTimerRef = useRef<number | null>(null);
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
+  const messageInputRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
     return () => {
@@ -142,6 +144,11 @@ export function ContactPage() {
 
     if (Object.keys(nextErrors).length > 0) {
       setSubmitState({ status: "idle" });
+      if (nextErrors.email) {
+        emailInputRef.current?.focus();
+      } else if (nextErrors.mensagem) {
+        messageInputRef.current?.focus();
+      }
       return;
     }
 
@@ -340,6 +347,7 @@ export function ContactPage() {
                   Endereço de email
                 </label>
                 <input
+                  ref={emailInputRef}
                   id={emailId}
                   name="email"
                   type="email"
@@ -379,6 +387,7 @@ export function ContactPage() {
                   </span>
                 </div>
                 <textarea
+                  ref={messageInputRef}
                   id={msgId}
                   name="mensagem"
                   rows={6}

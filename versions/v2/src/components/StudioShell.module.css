@@ -23,6 +23,10 @@
   }
 
   .mobileBrand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
     font-weight: 600;
     font-size: 1rem;
     color: var(--v2-ink);
@@ -31,7 +35,12 @@
   }
 
   .menuButton {
-    padding: 0.42rem 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.5rem 1rem;
     border-radius: var(--v2-radius);
     border: 1px solid var(--v2-border-ui);
     background-color: var(--v2-surface-alt);
@@ -191,6 +200,10 @@
   }
 
   .footerLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
     color: var(--v2-ink-muted);
     text-decoration: none;
     border-bottom: 1px solid transparent;

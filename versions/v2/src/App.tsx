@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { StudioShell } from "./components/StudioShell";
 import { HomePage } from "./pages/HomePage";
@@ -30,18 +30,22 @@ function RouteLoadingFallback() {
 }
 
 export function AppRoutes() {
+  const { pathname } = useLocation();
+
   return (
     <>
       <ScrollToTop />
       <StudioShell>
         <Suspense fallback={<RouteLoadingFallback />}>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/competencias" element={<SkillsPage />} />
-            <Route path="/projetos" element={<ProjectsPage />} />
-            <Route path="/contacto" element={<ContactPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
+          <div key={pathname} className="v2-route-stage">
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/competencias" element={<SkillsPage />} />
+              <Route path="/projetos" element={<ProjectsPage />} />
+              <Route path="/contacto" element={<ContactPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </div>
         </Suspense>
       </StudioShell>
     </>

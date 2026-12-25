@@ -16,7 +16,7 @@ describe("Formulário de contacto (/contacto)", () => {
     vi.restoreAllMocks();
   });
 
-  it("assinala erros de validação em PT-PT com aria-invalid quando os campos são inválidos", () => {
+  it("assinala erros de validação em PT-PT com aria-invalid e foca o campo de email quando inválido", () => {
     renderContact();
 
     fireEvent.click(screen.getByRole("button", { name: "Enviar mensagem" }));
@@ -26,12 +26,28 @@ describe("Formulário de contacto (/contacto)", () => {
 
     expect(emailInput).toHaveAttribute("aria-invalid", "true");
     expect(msgInput).toHaveAttribute("aria-invalid", "true");
+    expect(document.activeElement).toBe(emailInput);
     expect(
       screen.getByText("Por favor, introduza um endereço de email válido."),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/Por favor, introduza uma mensagem com pelo menos 10 caracteres/i),
     ).toBeInTheDocument();
+  });
+
+  it("move foco automaticamente para a mensagem quando o email é válido e apenas a mensagem falha", () => {
+    renderContact();
+
+    const emailInput = screen.getByLabelText("Endereço de email");
+    const msgInput = screen.getByLabelText("Mensagem");
+
+    fireEvent.change(emailInput, { target: { value: "recrutamento@empresa.pt" } });
+    fireEvent.change(msgInput, { target: { value: "curta" } });
+    fireEvent.click(screen.getByRole("button", { name: "Enviar mensagem" }));
+
+    expect(emailInput).toHaveAttribute("aria-invalid", "false");
+    expect(msgInput).toHaveAttribute("aria-invalid", "true");
+    expect(document.activeElement).toBe(msgInput);
   });
 
   it("apresenta fallback estático honesto com mailto preenchido quando /api/contact devolve 501", async () => {

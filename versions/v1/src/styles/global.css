@@ -122,7 +122,27 @@
 
   .v1-main {
     flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
     overflow-x: clip;
+  }
+
+  .v1-route-stage {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    animation: v1-route-enter 160ms var(--v1-ease-out) both;
+  }
+
+  @keyframes v1-route-enter {
+    from {
+      opacity: 0.94;
+      transform: translate3d(0, 4px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
   }
 
   .v1-container {
@@ -273,6 +293,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .v1-route-stage {
+    animation: none;
+    transform: none;
+    opacity: 1;
+  }
+
   .v1-btn-primary::before,
   .v1-btn-secondary,
   .v1-link-architectural {

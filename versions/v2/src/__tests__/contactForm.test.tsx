@@ -151,4 +151,22 @@ describe("Formulário de contacto e Worker /api/contact", () => {
     expect(assetRes.status).toBe(200);
     expect(assetsFetch).toHaveBeenCalledTimes(1);
   });
+
+  it("move o foco automaticamente para o 1.º campo inválido (email e, depois, mensagem)", () => {
+    renderContact();
+
+    const emailInput = screen.getByLabelText("Endereço de email");
+    const msgInput = screen.getByLabelText("Mensagem");
+    const submitBtn = screen.getByRole("button", { name: "Enviar mensagem" });
+
+    // Ambos inválidos → foco no campo de email
+    fireEvent.click(submitBtn);
+    expect(document.activeElement).toBe(emailInput);
+
+    // Email válido, mensagem curta → foco no campo de mensagem
+    fireEvent.change(emailInput, { target: { value: "teste@exemplo.pt" } });
+    fireEvent.change(msgInput, { target: { value: "Curta" } });
+    fireEvent.click(submitBtn);
+    expect(document.activeElement).toBe(msgInput);
+  });
 });

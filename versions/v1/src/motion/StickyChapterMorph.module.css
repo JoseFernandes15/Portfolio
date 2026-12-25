@@ -28,7 +28,11 @@
 }
 
 .stageTab {
-  min-height: 2.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
   padding: 0.5rem 0.95rem;
   background-color: var(--v1-bg);
   color: var(--v1-ink);

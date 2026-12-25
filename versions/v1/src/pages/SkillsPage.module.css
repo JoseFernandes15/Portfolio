@@ -25,7 +25,9 @@
 .anchorLink {
   display: inline-flex;
   align-items: center;
-  min-height: 2.5rem;
+  justify-content: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
   padding: 0.45rem 0.95rem;
   background-color: var(--v1-surface);
   color: var(--v1-ink);
