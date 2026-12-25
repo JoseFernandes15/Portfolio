@@ -1,0 +1,46 @@
+@layer tokens {
+  :root {
+    /* Paleta base V2 — Estúdio de Precisão Abissal */
+    --v2-bg: #0a151b;
+    --v2-surface: #11222b;
+    --v2-surface-alt: #1a313e;
+    --v2-ink: #ecf0ec;
+    --v2-ink-muted: #9bb1bc;
+    --v2-accent: #e0ab5e;
+
+    /* Derivados funcionais (WCAG AA verificado em todas as superfícies) */
+    --v2-accent-hover: #ecc07e;
+    --v2-border-ui: #6d8c9c;
+    --v2-rule: #233c4a;
+    --v2-error: #f28b82;
+    --v2-success: #6dd5a0;
+
+    /* Tipografia auto-hospedada */
+    --v2-font-display: "Syne", system-ui, -apple-system, sans-serif;
+    --v2-font-body: "Hanken Grotesk", system-ui, -apple-system, sans-serif;
+
+    /* Escala tipográfica fluida (Syne estritamente >= 1.75rem) */
+    --v2-text-hero: clamp(2.5rem, 6.4vw, 5.6rem);
+    --v2-text-page: clamp(2rem, 4.2vw, 3.4rem);
+    --v2-text-section: clamp(1.75rem, 2.6vw, 2.25rem);
+    --v2-text-sub: clamp(1.18rem, 1.35vw, 1.4rem);
+    --v2-text-lead: clamp(1.125rem, 1.06rem + 0.3vw, 1.25rem);
+    --v2-text-body: clamp(1rem, 0.96rem + 0.16vw, 1.0625rem);
+    --v2-text-label: 0.9375rem;
+    --v2-text-caption: 0.875rem;
+
+    /* Arquitetura espacial */
+    --v2-rail-width: 210px;
+    --v2-topbar-height: 56px;
+    --v2-chamber-pad-x: clamp(1.25rem, 4.8vw, 4.75rem);
+    --v2-chamber-pad-y: clamp(2.75rem, 6vw, 5.25rem);
+    --v2-radius: 4px;
+    --v2-radius-pill: 999px;
+    --v2-measure: 62ch;
+
+    /* Tempos de transição táteis */
+    --v2-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --v2-dur-fast: 140ms;
+    --v2-dur-mid: 220ms;
+  }
+}

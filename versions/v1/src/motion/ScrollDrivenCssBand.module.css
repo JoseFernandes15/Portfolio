@@ -1,0 +1,191 @@
+.root {
+  background-color: var(--v1-bg);
+  padding-block: clamp(3.5rem, 7vw, 5.5rem);
+}
+
+.header {
+  max-width: 44rem;
+  margin-bottom: 1.75rem;
+}
+
+.heading {
+  margin-bottom: 0.85rem;
+}
+
+.intro {
+  font-size: var(--v1-text-lead);
+  line-height: 1.58;
+  color: var(--v1-ink-muted);
+}
+
+.horizon {
+  height: 2px;
+  width: 100%;
+  background-color: var(--v1-accent);
+  transform-origin: left center;
+  margin-bottom: 2rem;
+}
+
+.strips {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.strip {
+  position: relative;
+  background-color: var(--v1-surface);
+  border-top: 1px solid var(--v1-rule);
+  border-bottom: 1px solid var(--v1-rule);
+  padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1.25rem, 3vw, 2.25rem);
+  will-change: transform, opacity, clip-path;
+  transition: background-color var(--v1-dur-fast) ease;
+}
+
+.strip::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background-color: var(--v1-accent);
+  transform-origin: top center;
+  transform: scaleY(0);
+  transition: transform 180ms var(--v1-ease-out);
+}
+
+.strip:hover::before,
+.strip:focus-within::before {
+  transform: scaleY(1);
+}
+
+.stripInner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.4fr) minmax(0, 0.6fr);
+  gap: 1.25rem 2.5rem;
+  align-items: start;
+}
+
+.stripLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.discipline {
+  font-size: var(--v1-text-meta);
+  font-weight: 500;
+  color: var(--v1-accent);
+}
+
+.stripTitle {
+  font-size: clamp(1.3rem, 1.8vw, 1.6rem);
+}
+
+.stripRight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.stripSummary {
+  color: var(--v1-ink-muted);
+}
+
+.stripStack {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--v1-ink);
+}
+
+/* Camada 1: CSS Scroll-Driven Animations nativo (compositor-thread) */
+@supports (animation-timeline: view()) {
+  @keyframes v1-horizon-grow {
+    from {
+      transform: scaleX(0.18);
+      opacity: 0.45;
+    }
+    to {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes v1-strip-unveil {
+    from {
+      opacity: 0.25;
+      clip-path: inset(0% 0% 18% 0%);
+      transform: translate3d(0, 22px, 0);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0% 0% 0% 0%);
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .root[data-engine="css-native"][data-reduced-motion="false"] .horizon {
+    animation-name: v1-horizon-grow;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: view();
+    animation-range: entry 5% cover 40%;
+  }
+
+  .root[data-engine="css-native"][data-reduced-motion="false"] .strip {
+    animation-name: v1-strip-unveil;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 34%;
+  }
+}
+
+/* Camada 2: Fallback JS */
+.root[data-engine="js-fallback"][data-reduced-motion="false"] .horizon {
+  transform: scaleX(calc(0.18 + var(--sdcb-reveal, 1) * 0.82));
+  opacity: calc(0.45 + var(--sdcb-reveal, 1) * 0.55);
+}
+
+.root[data-engine="js-fallback"][data-reduced-motion="false"] .strip {
+  --r: var(--sdcb-reveal, 1);
+  --inset-b: calc((1 - var(--r)) * 18%);
+  opacity: calc(0.25 + var(--r) * 0.75);
+  clip-path: inset(0% 0% var(--inset-b) 0%);
+  transform: translate3d(0, calc((1 - var(--r)) * 20px), 0);
+}
+
+/* Camada 3: Fallback estático rigoroso em prefers-reduced-motion */
+.root[data-reduced-motion="true"] .horizon,
+.root[data-reduced-motion="true"] .strip {
+  animation: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+  clip-path: inset(0% 0% 0% 0%) !important;
+  will-change: auto;
+}
+
+@media (max-width: 780px) {
+  .stripInner {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .horizon,
+  .strip {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    clip-path: inset(0% 0% 0% 0%) !important;
+    will-change: auto;
+  }
+
+  .strip,
+  .strip::before {
+    transition: none;
+  }
+}

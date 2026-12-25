@@ -1,0 +1,110 @@
+.pageHead {
+  background-color: var(--v1-bg);
+  padding-top: clamp(2.75rem, 6vw, 4.75rem);
+  padding-bottom: clamp(2.5rem, 5vw, 3.75rem);
+  border-bottom: 1px solid var(--v1-rule);
+}
+
+.title {
+  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.statusPanel {
+  background-color: var(--v1-surface);
+  border-left: 4px solid var(--v1-accent);
+  border-top: 1px solid var(--v1-rule);
+  border-right: 1px solid var(--v1-rule);
+  border-bottom: 1px solid var(--v1-rule);
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  max-width: 52rem;
+}
+
+.statusHeading {
+  font-family: var(--v1-font-body);
+  font-size: var(--v1-text-meta);
+  font-weight: 600;
+  color: var(--v1-accent);
+  margin-bottom: 0.5rem;
+}
+
+.statusPrimary {
+  font-family: var(--v1-font-display);
+  font-weight: 600;
+  font-size: clamp(1.3rem, 2.1vw, 1.7rem);
+  line-height: 1.2;
+  color: var(--v1-ink);
+  margin-bottom: 0.65rem;
+}
+
+.statusSecondary {
+  color: var(--v1-ink-muted);
+}
+
+.worksSection {
+  background-color: var(--v1-surface);
+  padding-block: clamp(3rem, 6vw, 5rem);
+}
+
+.worksHead {
+  max-width: 44rem;
+  margin-bottom: 2.25rem;
+}
+
+.worksHeading {
+  margin-bottom: 0.75rem;
+}
+
+.worksIntro {
+  color: var(--v1-ink-muted);
+}
+
+.worksList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--v1-rule);
+}
+
+.workRow {
+  display: grid;
+  grid-template-columns: minmax(7rem, 12rem) minmax(0, 1fr);
+  gap: 1rem clamp(1.5rem, 4vw, 3.5rem);
+  padding-block: clamp(1.5rem, 3vw, 2.25rem);
+  border-bottom: 1px solid var(--v1-rule);
+  align-items: baseline;
+}
+
+.workPeriod {
+  font-family: var(--v1-font-display);
+  font-weight: 600;
+  font-size: 1.125rem;
+  color: var(--v1-accent);
+}
+
+.workBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.workTitle {
+  font-size: clamp(1.2rem, 1.6vw, 1.45rem);
+}
+
+.workSummary {
+  color: var(--v1-ink-muted);
+}
+
+.workDetail {
+  font-size: var(--v1-text-meta);
+  font-weight: 600;
+  color: var(--v1-ink);
+}
+
+@media (max-width: 680px) {
+  .workRow {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+}

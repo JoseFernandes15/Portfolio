@@ -1,0 +1,190 @@
+.section {
+  background-color: var(--v1-surface-alt);
+  border-top: 1px solid var(--v1-rule);
+  padding-block: clamp(3rem, 6vw, 5rem);
+}
+
+.head {
+  max-width: 46rem;
+  margin-bottom: 2rem;
+}
+
+.heading {
+  margin-bottom: 0.75rem;
+}
+
+.lead {
+  color: var(--v1-ink-muted);
+}
+
+.controlsBar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  margin-bottom: 1.75rem;
+  padding: 1.15rem 1.25rem;
+  background-color: var(--v1-surface);
+  border: 1px solid var(--v1-rule);
+}
+
+.controlGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.controlLabel {
+  font-size: var(--v1-text-meta);
+  font-weight: 600;
+  color: var(--v1-ink-muted);
+}
+
+.buttonRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.toggleBtn {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.9rem;
+  background-color: var(--v1-bg);
+  color: var(--v1-ink);
+  border: 1.5px solid var(--v1-border-ui);
+  border-radius: var(--v1-radius-control);
+  font-size: var(--v1-text-meta);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--v1-dur-fast) ease,
+    border-color var(--v1-dur-fast) ease,
+    color var(--v1-dur-fast) ease;
+}
+
+.toggleBtn:hover {
+  border-color: var(--v1-accent);
+  color: var(--v1-accent);
+}
+
+.toggleBtnActive {
+  background-color: var(--v1-accent);
+  border-color: var(--v1-accent);
+  color: #FFFFFF;
+}
+
+.toggleBtnActive:hover {
+  background-color: var(--v1-accent-hover);
+  border-color: var(--v1-accent-hover);
+  color: #FFFFFF;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.diagramPanel {
+  background-color: var(--v1-surface);
+  border: 1px solid var(--v1-rule);
+  padding: 0.85rem;
+}
+
+.svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.svgTitle {
+  font-family: var(--v1-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  fill: #121C27;
+}
+
+.svgTitleActive {
+  font-family: var(--v1-font-display);
+  font-size: 13px;
+  font-weight: 700;
+  fill: #1446A0;
+}
+
+.svgMeta {
+  font-family: var(--v1-font-body);
+  font-size: 11px;
+  font-weight: 500;
+  fill: #465567;
+}
+
+.notesPanel {
+  background-color: var(--v1-surface);
+  border: 1px solid var(--v1-rule);
+  padding: clamp(1.25rem, 2.5vw, 1.85rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.notesTitle {
+  font-size: 1.25rem;
+}
+
+.notesSummary {
+  color: var(--v1-ink-muted);
+}
+
+.metaBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.metaLabel {
+  font-size: var(--v1-text-meta);
+  font-weight: 600;
+  color: var(--v1-ink);
+}
+
+.metaValue {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--v1-accent);
+}
+
+.practiceList {
+  padding-left: 1.15rem;
+  margin: 0;
+  color: var(--v1-ink-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.viewportNote {
+  padding-top: 1rem;
+  border-top: 1px solid var(--v1-rule);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.metaDesc {
+  font-size: 0.9375rem;
+  color: var(--v1-ink-muted);
+}
+
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggleBtn {
+    transition: none;
+  }
+}

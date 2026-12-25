@@ -1,0 +1,16 @@
+@layer components {
+  .v2-canvas-field {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--v2-bg);
+    pointer-events: none;
+  }
+
+  .v2-canvas-field__canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}

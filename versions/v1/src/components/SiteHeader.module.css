@@ -1,0 +1,150 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: var(--v1-surface);
+  border-bottom: 1px solid var(--v1-rule);
+}
+
+.inner {
+  min-height: var(--v1-header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  color: var(--v1-ink);
+  min-height: 2.75rem;
+}
+
+.brand:hover {
+  color: var(--v1-accent);
+}
+
+.brandMark {
+  width: 0.65rem;
+  height: 1.35rem;
+  background-color: var(--v1-accent);
+  flex-shrink: 0;
+}
+
+.brandName {
+  font-family: var(--v1-font-display);
+  font-weight: 700;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+}
+
+.menuToggle {
+  display: none;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.9rem;
+  background-color: var(--v1-bg);
+  color: var(--v1-ink);
+  border: 1.5px solid var(--v1-border-ui);
+  border-radius: var(--v1-radius-control);
+  font-size: var(--v1-text-meta);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.menuToggle:hover {
+  border-color: var(--v1-accent);
+  color: var(--v1-accent);
+}
+
+.navList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+.navLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-block: 0.4rem;
+  color: var(--v1-ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.navLink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.25rem;
+  height: 2px;
+  background-color: var(--v1-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 160ms ease-out;
+}
+
+.navLink:hover {
+  color: var(--v1-accent);
+}
+
+.navLink:hover::after,
+.navLinkActive::after {
+  transform: scaleX(1);
+}
+
+.navLinkActive {
+  color: var(--v1-accent);
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .inner {
+    flex-wrap: wrap;
+    padding-block: 0.5rem;
+  }
+
+  .menuToggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav {
+    display: none;
+    width: 100%;
+    padding-top: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-top: 1px solid var(--v1-rule);
+  }
+
+  .navOpen {
+    display: block;
+  }
+
+  .navList {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .navLink {
+    width: 100%;
+    padding-block: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navLink::after {
+    transition: none;
+  }
+}

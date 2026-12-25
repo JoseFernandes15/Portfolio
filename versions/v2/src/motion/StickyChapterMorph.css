@@ -1,0 +1,399 @@
+@layer components {
+  .v2-topology {
+    position: relative;
+    width: 100%;
+    padding: var(--v2-chamber-pad-y) var(--v2-chamber-pad-x);
+    border-top: 1px solid var(--v2-rule);
+    background-color: var(--v2-bg);
+  }
+
+  .v2-topology__header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .v2-topology__heading-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .v2-topology__title {
+    font-family: var(--v2-font-display);
+    font-weight: 700;
+    font-size: var(--v2-text-section);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    max-width: 28ch;
+  }
+
+  .v2-topology__intro {
+    color: var(--v2-ink-muted);
+    max-width: 54ch;
+  }
+
+  .v2-topology__readout {
+    font-size: var(--v2-text-caption);
+    font-weight: 500;
+    color: var(--v2-ink-muted);
+    padding: 0.25rem 0.65rem;
+    border: 1px solid var(--v2-rule);
+    border-radius: var(--v2-radius);
+    background-color: var(--v2-surface);
+  }
+
+  .v2-topology__layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.92fr) minmax(0, 1.08fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  /* Pista sticky em desktop (>= 960px) */
+  @media (min-width: 960px) {
+    .v2-topology[data-reduced-motion="false"] {
+      min-height: 270vh;
+    }
+
+    .v2-topology__sticky-col {
+      position: sticky;
+      top: 3.5rem;
+    }
+
+    .v2-topology[data-reduced-motion="true"] .v2-topology__sticky-col {
+      position: relative;
+      top: 0;
+    }
+  }
+
+  .v2-topology__chamber {
+    --v2-topo-p: 0;
+    --v2-topo-clip: polygon(16% 16%, 84% 16%, 84% 16%, 84% 84%, 84% 84%, 16% 84%, 16% 84%, 16% 16%);
+    --v2-rings-op: 0.22;
+    --v2-rings-rot: 0deg;
+    --v2-rings-scale: 0.92;
+    --v2-axis-op: 0.14;
+
+    background-color: var(--v2-surface);
+    border: 1px solid var(--v2-rule);
+    border-radius: var(--v2-radius);
+    overflow: hidden;
+  }
+
+  .v2-topology__canvas-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    min-height: 320px;
+    background-color: var(--v2-surface);
+    overflow: hidden;
+  }
+
+  .v2-topology__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Lente geométrica recortada por clip-path */
+  .v2-topology__lens {
+    position: absolute;
+    inset: 10%;
+    border: 1px solid var(--v2-accent);
+    background-color: rgba(10, 21, 27, 0.32);
+    clip-path: var(--v2-topo-clip);
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    will-change: clip-path;
+  }
+
+  .v2-topology__rings {
+    position: relative;
+    width: 68%;
+    aspect-ratio: 1 / 1;
+    display: grid;
+    place-items: center;
+    opacity: var(--v2-rings-op);
+    transform: rotate(var(--v2-rings-rot)) scale(var(--v2-rings-scale));
+    will-change: transform, opacity;
+  }
+
+  .v2-topology__ring {
+    position: absolute;
+    border: 1px solid var(--v2-border-ui);
+    border-radius: var(--v2-radius);
+  }
+
+  .v2-topology__ring--outer {
+    inset: 0;
+    border-color: rgba(109, 140, 156, 0.52);
+  }
+
+  .v2-topology__ring--mid {
+    inset: 18%;
+    border-color: rgba(224, 171, 94, 0.45);
+    transform: rotate(15deg);
+  }
+
+  .v2-topology__ring--inner {
+    inset: 36%;
+    border-color: rgba(236, 240, 236, 0.45);
+    transform: rotate(30deg);
+  }
+
+  .v2-topology__axis {
+    position: absolute;
+    inset: 0;
+    opacity: var(--v2-axis-op);
+    pointer-events: none;
+  }
+
+  .v2-topology__axis::before,
+  .v2-topology__axis::after {
+    content: "";
+    position: absolute;
+    background-color: rgba(224, 171, 94, 0.34);
+  }
+
+  .v2-topology__axis::before {
+    left: 50%;
+    top: 12%;
+    bottom: 12%;
+    width: 1px;
+  }
+
+  .v2-topology__axis::after {
+    top: 50%;
+    left: 12%;
+    right: 12%;
+    height: 1px;
+  }
+
+  .v2-topology__chamber-meta {
+    position: absolute;
+    left: 1.25rem;
+    right: 1.25rem;
+    bottom: 1.15rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    background-color: rgba(10, 21, 27, 0.9);
+    border: 1px solid var(--v2-rule);
+    border-left: 3px solid var(--v2-accent);
+    border-radius: var(--v2-radius);
+  }
+
+  .v2-topology__period-display {
+    font-family: var(--v2-font-display);
+    font-weight: 700;
+    font-size: 1.75rem;
+    line-height: 1;
+    color: var(--v2-ink);
+  }
+
+  .v2-topology__coordinate {
+    font-size: var(--v2-text-caption);
+    font-weight: 500;
+    color: var(--v2-ink-muted);
+    text-align: right;
+  }
+
+  .v2-topology__progress-bar {
+    height: 3px;
+    width: 100%;
+    background-color: var(--v2-rule);
+  }
+
+  .v2-topology__progress-fill {
+    height: 100%;
+    width: 100%;
+    background-color: var(--v2-accent);
+    transform-origin: left center;
+    transform: scaleX(var(--v2-topo-p, 0));
+    will-change: transform;
+  }
+
+  /* Seletor manual visível em mobile/tablet (< 960px) */
+  .v2-topology__stage-controls {
+    display: none;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+  }
+
+  .v2-topology__stage-btn {
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--v2-radius-pill);
+    border: 1px solid var(--v2-border-ui);
+    background-color: transparent;
+    color: var(--v2-ink);
+    font-size: var(--v2-text-caption);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color var(--v2-dur-fast) var(--v2-ease-out),
+      color var(--v2-dur-fast) var(--v2-ease-out),
+      border-color var(--v2-dur-fast) var(--v2-ease-out);
+  }
+
+  .v2-topology__stage-btn:hover {
+    border-color: var(--v2-accent);
+  }
+
+  .v2-topology__stage-btn[aria-pressed="true"] {
+    background-color: var(--v2-accent);
+    border-color: var(--v2-accent);
+    color: var(--v2-bg);
+    font-weight: 600;
+  }
+
+  /* Coluna direita — 4 capítulos cronológicos */
+  .v2-topology__chapters {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2.25rem, 6vw, 4.75rem);
+    padding-top: 0.5rem;
+  }
+
+  .v2-topology__chapter {
+    position: relative;
+    padding: 1.5rem 0 1.5rem 1.5rem;
+    border-left: 2px solid var(--v2-rule);
+    opacity: 0.62;
+    transition:
+      opacity var(--v2-dur-mid) var(--v2-ease-out),
+      border-color var(--v2-dur-mid) var(--v2-ease-out);
+  }
+
+  .v2-topology__chapter[data-active="true"] {
+    opacity: 1;
+    border-left-color: var(--v2-accent);
+  }
+
+  .v2-topology__chapter-period {
+    font-family: var(--v2-font-display);
+    font-weight: 700;
+    font-size: clamp(1.75rem, 2.2vw, 2.1rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--v2-accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .v2-topology__chapter-title {
+    font-size: var(--v2-text-sub);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.75rem;
+    max-width: 42ch;
+  }
+
+  .v2-topology__chapter-body {
+    color: var(--v2-ink-muted);
+    max-width: 56ch;
+    margin-bottom: 1rem;
+  }
+
+  .v2-topology__highlights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .v2-topology__highlight {
+    font-size: var(--v2-text-caption);
+    font-weight: 500;
+    color: var(--v2-ink);
+    background-color: var(--v2-surface);
+    border: 1px solid var(--v2-rule);
+    border-radius: var(--v2-radius);
+    padding: 0.22rem 0.6rem;
+  }
+
+  /* Degradação mobile e tablet (< 960px, incluindo 390px) */
+  @media (max-width: 959px) {
+    .v2-topology {
+      min-height: auto;
+    }
+
+    .v2-topology__layout {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .v2-topology__canvas-box {
+      aspect-ratio: auto;
+      min-height: 160px;
+      height: 160px;
+    }
+
+    .v2-topology__lens {
+      inset: 12%;
+    }
+
+    .v2-topology__stage-controls {
+      display: flex;
+    }
+
+    .v2-topology__chapters {
+      gap: 1.75rem;
+      padding-top: 0;
+    }
+
+    .v2-topology__chapter {
+      opacity: 1;
+      padding: 1rem 0 1rem 1.15rem;
+    }
+  }
+
+  /* Fallback rigoroso para prefers-reduced-motion */
+  .v2-topology[data-reduced-motion="true"] {
+    min-height: auto;
+  }
+
+  .v2-topology[data-reduced-motion="true"] .v2-topology__chapter {
+    opacity: 1;
+    border-left-color: var(--v2-border-ui);
+    transition: none;
+  }
+
+  .v2-topology[data-reduced-motion="true"] .v2-topology__lens,
+  .v2-topology[data-reduced-motion="true"] .v2-topology__rings,
+  .v2-topology[data-reduced-motion="true"] .v2-topology__progress-fill {
+    will-change: auto;
+  }
+
+  .v2-topology[data-reduced-motion="true"] .v2-topology__progress-fill {
+    transform: scaleX(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .v2-topology {
+      min-height: auto;
+    }
+
+    .v2-topology__sticky-col {
+      position: relative;
+      top: 0;
+    }
+
+    .v2-topology__chapter {
+      opacity: 1;
+      transition: none;
+    }
+
+    .v2-topology__lens,
+    .v2-topology__rings,
+    .v2-topology__progress-fill {
+      will-change: auto;
+    }
+  }
+}

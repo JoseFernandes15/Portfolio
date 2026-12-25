@@ -1,0 +1,200 @@
+@layer components {
+  .page {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .header {
+    padding: var(--v2-chamber-pad-y) var(--v2-chamber-pad-x) clamp(2rem, 4vw, 3rem);
+    background-color: var(--v2-bg);
+    border-bottom: 1px solid var(--v2-rule);
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .title {
+    font-family: var(--v2-font-display);
+    font-weight: 700;
+    font-size: var(--v2-text-page);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    max-width: 20ch;
+  }
+
+  .lead {
+    font-size: var(--v2-text-lead);
+    line-height: 1.58;
+    color: var(--v2-ink-muted);
+    max-width: 54ch;
+  }
+
+  /* Consola segmentada de seleção de domínio (border-radius: 999px) */
+  .filterBar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding-top: 0.65rem;
+  }
+
+  .filterPill {
+    padding: 0.5rem 1.05rem;
+    border-radius: var(--v2-radius-pill);
+    border: 1px solid var(--v2-border-ui);
+    background-color: transparent;
+    color: var(--v2-ink);
+    font-size: var(--v2-text-label);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color var(--v2-dur-fast) var(--v2-ease-out),
+      border-color var(--v2-dur-fast) var(--v2-ease-out),
+      color var(--v2-dur-fast) var(--v2-ease-out);
+  }
+
+  .filterPill:hover {
+    border-color: var(--v2-accent);
+  }
+
+  .filterPill[aria-pressed="true"] {
+    background-color: var(--v2-accent);
+    border-color: var(--v2-accent);
+    color: var(--v2-bg);
+    font-weight: 600;
+  }
+
+  /* Bandas horizontais de largura inteira */
+  .bands {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .band {
+    padding: clamp(2.25rem, 4.5vw, 3.75rem) var(--v2-chamber-pad-x);
+    border-bottom: 1px solid var(--v2-rule);
+    scroll-margin-top: 4.5rem;
+  }
+
+  .surface {
+    background-color: var(--v2-surface);
+  }
+
+  .base {
+    background-color: var(--v2-bg);
+  }
+
+  .alt {
+    background-color: var(--v2-surface-alt);
+  }
+
+  .bandInner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+
+  .bandDescriptionCol {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .bandTitle {
+    font-family: var(--v2-font-display);
+    font-weight: 700;
+    font-size: var(--v2-text-section);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    max-width: 24ch;
+  }
+
+  .bandSummary {
+    color: var(--v2-ink-muted);
+    max-width: 48ch;
+  }
+
+  .bandGroupsCol {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .skillGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--v2-rule);
+  }
+
+  .skillGroup:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .groupLabel {
+    font-size: var(--v2-text-label);
+    font-weight: 600;
+    color: var(--v2-accent);
+  }
+
+  .itemList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .itemToken {
+    padding: 0.42rem 0.85rem;
+    border-radius: var(--v2-radius);
+    border: 1px solid var(--v2-border-ui);
+    background-color: rgba(10, 21, 27, 0.42);
+    color: var(--v2-ink);
+    font-size: var(--v2-text-label);
+    font-weight: 500;
+  }
+
+  /* Nota factual de estágio */
+  .noteSection {
+    padding: clamp(2rem, 4.5vw, 3.5rem) var(--v2-chamber-pad-x);
+    background-color: var(--v2-bg);
+  }
+
+  .notePanel {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background-color: var(--v2-surface);
+    border: 1px solid var(--v2-rule);
+    border-left: 3px solid var(--v2-accent);
+    border-radius: var(--v2-radius);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .noteTitle {
+    font-family: var(--v2-font-display);
+    font-weight: 700;
+    font-size: var(--v2-text-section);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .noteBody {
+    color: var(--v2-ink-muted);
+    max-width: 62ch;
+  }
+
+  @media (max-width: 840px) {
+    .bandInner {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .filterPill {
+      transition: none;
+    }
+  }
+}

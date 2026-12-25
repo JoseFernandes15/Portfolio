@@ -1,0 +1,47 @@
+@layer tokens {
+  :root {
+    /* Paleta mineral base — Polo Claro Arquitetónico */
+    --v1-bg: #F2F4F7;
+    --v1-surface: #FFFFFF;
+    --v1-surface-alt: #E4E9F0;
+    --v1-ink: #121C27;
+    --v1-ink-muted: #465567;
+    --v1-accent: #1446A0;
+
+    /* Derivados funcionais (WCAG AA/AAA auditados) */
+    --v1-accent-hover: #0E347A;
+    --v1-accent-tint: #E9EFF9;
+    --v1-border-ui: #68788C;
+    --v1-rule: #CBD4DF;
+    --v1-error: #B3261E;
+    --v1-error-bg: #FDF2F1;
+    --v1-success: #176B45;
+    --v1-success-bg: #EDF7F2;
+
+    /* Tipografia — estritamente 2 famílias auto-hospedadas */
+    --v1-font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+    --v1-font-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+
+    /* Escala tipográfica fluida */
+    --v1-text-hero: clamp(2.85rem, 6.2vw, 5.4rem);
+    --v1-text-h1: clamp(2.2rem, 4.4vw, 3.6rem);
+    --v1-text-h2: clamp(1.65rem, 2.8vw, 2.35rem);
+    --v1-text-h3: clamp(1.2rem, 1.4vw, 1.45rem);
+    --v1-text-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
+    --v1-text-body: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+    --v1-text-meta: 0.875rem;
+
+    /* Geometria e espaçamento */
+    --v1-radius-surface: 0px;
+    --v1-radius-control: 2px;
+    --v1-container-max: 78rem;
+    --v1-gutter: clamp(1.25rem, 4vw, 3.5rem);
+    --v1-header-h: 4.5rem;
+    --v1-measure: 64ch;
+
+    /* Ritmo de movimento */
+    --v1-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --v1-dur-fast: 160ms;
+    --v1-dur-base: 220ms;
+  }
+}

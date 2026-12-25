@@ -1,0 +1,211 @@
+@layer components {
+  .v2-craft-band {
+    position: relative;
+    width: 100%;
+    padding: var(--v2-chamber-pad-y) var(--v2-chamber-pad-x);
+    border-top: 1px solid var(--v2-rule);
+    background-color: var(--v2-surface);
+  }
+
+  .v2-craft-band__header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .v2-craft-band__heading {
+    font-family: var(--v2-font-display);
+    font-weight: 700;
+    font-size: var(--v2-text-section);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+
+  .v2-craft-band__all-link {
+    font-size: var(--v2-text-label);
+    font-weight: 500;
+    color: var(--v2-accent);
+    text-decoration: none;
+    border-bottom: 1px solid var(--v2-accent);
+    padding-bottom: 0.15rem;
+    transition:
+      color var(--v2-dur-fast) var(--v2-ease-out),
+      border-color var(--v2-dur-fast) var(--v2-ease-out);
+  }
+
+  .v2-craft-band__all-link:hover {
+    color: var(--v2-accent-hover);
+    border-color: var(--v2-accent-hover);
+  }
+
+  .v2-craft-band__horizon {
+    height: 2px;
+    width: 100%;
+    background-color: var(--v2-accent);
+    transform-origin: left center;
+    margin-bottom: 1.75rem;
+  }
+
+  .v2-craft-band__rows {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--v2-rule);
+  }
+
+  .v2-craft-band__row {
+    border-bottom: 1px solid var(--v2-rule);
+    will-change: transform, opacity, clip-path;
+  }
+
+  .v2-craft-band__link {
+    display: grid;
+    grid-template-columns: minmax(210px, 0.38fr) minmax(0, 0.62fr);
+    gap: 1rem 2.5rem;
+    align-items: baseline;
+    padding: clamp(1.35rem, 2.5vw, 2rem) 0.75rem;
+    text-decoration: none;
+    border-left: 3px solid transparent;
+    transition:
+      background-color var(--v2-dur-fast) var(--v2-ease-out),
+      border-color var(--v2-dur-fast) var(--v2-ease-out);
+  }
+
+  .v2-craft-band__link:hover,
+  .v2-craft-band__link:focus-visible {
+    background-color: var(--v2-surface-alt);
+    border-left-color: var(--v2-accent);
+  }
+
+  .v2-craft-band__item-title {
+    font-size: var(--v2-text-sub);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--v2-ink);
+    transition: color var(--v2-dur-fast) var(--v2-ease-out);
+  }
+
+  .v2-craft-band__link:hover .v2-craft-band__item-title,
+  .v2-craft-band__link:focus-visible .v2-craft-band__item-title {
+    color: var(--v2-accent);
+  }
+
+  .v2-craft-band__body-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .v2-craft-band__summary {
+    color: var(--v2-ink-muted);
+    max-width: 58ch;
+  }
+
+  .v2-craft-band__stack {
+    font-size: var(--v2-text-caption);
+    font-weight: 500;
+    color: var(--v2-ink);
+  }
+
+  /* Camada 1: CSS Scroll-Driven Animations nativo (compositor-thread) */
+  @supports (animation-timeline: view()) {
+    @keyframes v2-horizon-grow {
+      from {
+        transform: scaleX(0.12);
+        opacity: 0.35;
+      }
+      to {
+        transform: scaleX(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes v2-row-unveil {
+      from {
+        opacity: 0.25;
+        clip-path: inset(0% 0% 18% 0%);
+        transform: translate3d(0, 20px, 0);
+      }
+      to {
+        opacity: 1;
+        clip-path: inset(0% 0% 0% 0%);
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .v2-craft-band[data-engine="css-native"][data-reduced-motion="false"]
+      .v2-craft-band__horizon {
+      animation-name: v2-horizon-grow;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 42%;
+    }
+
+    .v2-craft-band[data-engine="css-native"][data-reduced-motion="false"]
+      .v2-craft-band__row {
+      animation-name: v2-row-unveil;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 34%;
+    }
+
+    .v2-craft-band[data-engine="css-native"][data-reduced-motion="false"]
+      .v2-craft-band__row:nth-child(2) {
+      animation-range: entry 6% cover 40%;
+    }
+
+    .v2-craft-band[data-engine="css-native"][data-reduced-motion="false"]
+      .v2-craft-band__row:nth-child(3) {
+      animation-range: entry 12% cover 46%;
+    }
+  }
+
+  /* Camada 2: Fallback JS (requestAnimationFrame + IntersectionObserver) */
+  .v2-craft-band[data-engine="js-fallback"][data-reduced-motion="false"]
+    .v2-craft-band__horizon {
+    transform: scaleX(calc(0.12 + var(--v2-band-reveal, 1) * 0.88));
+    opacity: calc(0.35 + var(--v2-band-reveal, 1) * 0.65);
+  }
+
+  .v2-craft-band[data-engine="js-fallback"][data-reduced-motion="false"]
+    .v2-craft-band__row {
+    --row-r: var(--v2-band-reveal, 1);
+    --row-inset: calc((1 - var(--row-r)) * 18%);
+    opacity: calc(0.25 + var(--row-r) * 0.75);
+    clip-path: inset(0% 0% var(--row-inset) 0%);
+    transform: translate3d(0, calc((1 - var(--row-r)) * 20px), 0);
+  }
+
+  /* Camada 3: Fallback estático rigoroso em prefers-reduced-motion */
+  .v2-craft-band[data-reduced-motion="true"] .v2-craft-band__horizon,
+  .v2-craft-band[data-reduced-motion="true"] .v2-craft-band__row {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    clip-path: inset(0% 0% 0% 0%) !important;
+    will-change: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .v2-craft-band__horizon,
+    .v2-craft-band__row {
+      animation: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+      clip-path: inset(0% 0% 0% 0%) !important;
+      will-change: auto;
+    }
+  }
+
+  @media (max-width: 780px) {
+    .v2-craft-band__link {
+      grid-template-columns: 1fr;
+      gap: 0.55rem;
+      padding: 1.25rem 0.5rem;
+    }
+  }
+}

@@ -1,0 +1,281 @@
+@layer components {
+  .lab {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding: clamp(1.5rem, 3.2vw, 2.5rem);
+    background-color: var(--v2-surface);
+    border: 1px solid var(--v2-rule);
+    border-radius: var(--v2-radius);
+  }
+
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .heading {
+    font-family: var(--v2-font-display);
+    font-weight: 700;
+    font-size: var(--v2-text-section);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+
+  .lead {
+    color: var(--v2-ink-muted);
+    max-width: 58ch;
+  }
+
+  .controlsBar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--v2-rule);
+    margin-bottom: 1.75rem;
+  }
+
+  .controlGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .controlLabel {
+    font-size: var(--v2-text-caption);
+    font-weight: 500;
+    color: var(--v2-ink-muted);
+  }
+
+  .buttonRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .controlBtn {
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--v2-radius);
+    border: 1px solid var(--v2-border-ui);
+    background-color: transparent;
+    color: var(--v2-ink);
+    font-size: var(--v2-text-caption);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color var(--v2-dur-fast) var(--v2-ease-out),
+      border-color var(--v2-dur-fast) var(--v2-ease-out),
+      color var(--v2-dur-fast) var(--v2-ease-out);
+  }
+
+  .controlBtn:hover {
+    border-color: var(--v2-accent);
+  }
+
+  .controlBtn[aria-pressed="true"] {
+    background-color: var(--v2-accent);
+    border-color: var(--v2-accent);
+    color: var(--v2-bg);
+    font-weight: 600;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: 1.75rem;
+    align-items: start;
+  }
+
+  .diagramPanel,
+  .viewportPanel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .svg {
+    width: 100%;
+    height: auto;
+    border-radius: var(--v2-radius);
+  }
+
+  .layerDetail {
+    padding: 1.25rem;
+    background-color: var(--v2-bg);
+    border: 1px solid var(--v2-rule);
+    border-left: 3px solid var(--v2-accent);
+    border-radius: var(--v2-radius);
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .layerTitle {
+    font-size: var(--v2-text-sub);
+    line-height: 1.25;
+  }
+
+  .layerRole {
+    color: var(--v2-ink-muted);
+    font-size: var(--v2-text-label);
+  }
+
+  .respList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding-left: 1rem;
+    list-style: disc;
+    color: var(--v2-ink);
+    font-size: var(--v2-text-caption);
+  }
+
+  .respItem {
+    line-height: 1.5;
+  }
+
+  .flowCaption {
+    font-size: var(--v2-text-caption);
+    color: var(--v2-accent);
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--v2-rule);
+  }
+
+  /* Quadro de simulação de largura com transform: scaleX() */
+  .viewportPanel {
+    padding: 1.25rem;
+    background-color: var(--v2-bg);
+    border: 1px solid var(--v2-rule);
+    border-radius: var(--v2-radius);
+  }
+
+  .viewportMeta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+
+  .viewportTitle {
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .viewportColumns {
+    font-size: var(--v2-text-caption);
+    color: var(--v2-accent);
+  }
+
+  .viewportStage {
+    height: 170px;
+    background-color: var(--v2-surface);
+    border: 1px solid var(--v2-rule);
+    border-radius: var(--v2-radius);
+    padding: 1rem;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+
+  .viewportFrame {
+    width: 100%;
+    height: 100%;
+    background-color: var(--v2-bg);
+    border: 1px solid var(--v2-border-ui);
+    border-radius: var(--v2-radius);
+    transform-origin: center center;
+    transition: transform var(--v2-dur-mid) var(--v2-ease-out);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .viewportFrame[data-viewport="390"] {
+    transform: scaleX(0.36);
+  }
+
+  .viewportFrame[data-viewport="768"] {
+    transform: scaleX(0.68);
+  }
+
+  .viewportFrame[data-viewport="1280"] {
+    transform: scaleX(1);
+  }
+
+  .frameChrome {
+    height: 18px;
+    background-color: var(--v2-surface-alt);
+    border-bottom: 1px solid var(--v2-rule);
+    display: flex;
+    align-items: center;
+    padding-inline: 0.5rem;
+  }
+
+  .frameBar {
+    width: 32%;
+    height: 4px;
+    background-color: var(--v2-accent);
+    border-radius: 2px;
+  }
+
+  .frameBody {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  .frameRail {
+    width: 22%;
+    background-color: var(--v2-surface);
+    border-right: 1px solid var(--v2-rule);
+  }
+
+  .viewportFrame[data-viewport="390"] .frameRail,
+  .viewportFrame[data-viewport="768"] .frameRail {
+    display: none;
+  }
+
+  .frameContent {
+    flex: 1;
+    padding: 0.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .frameBlockPrimary {
+    height: 30%;
+    background-color: var(--v2-surface-alt);
+    border-left: 3px solid var(--v2-accent);
+    border-radius: 2px;
+  }
+
+  .frameBlockSecondary {
+    height: 22%;
+    background-color: var(--v2-surface);
+    border: 1px solid var(--v2-rule);
+    border-radius: 2px;
+  }
+
+  .viewportDesc {
+    font-size: var(--v2-text-caption);
+    color: var(--v2-ink-muted);
+    line-height: 1.55;
+  }
+
+  @media (max-width: 960px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .controlBtn,
+    .viewportFrame {
+      transition: none;
+    }
+  }
+}

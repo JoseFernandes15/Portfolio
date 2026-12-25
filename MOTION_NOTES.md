@@ -100,41 +100,44 @@
 
 ## 4. Recomendação Explícita de Módulos para `V1` e `V2`
 
-> **Nota de sincronização**: `DESIGN_V1.md` foi lido e incorporado diretamente na recomendação de V1 abaixo. `DESIGN_V2.md` ainda estava em conclusão por `@diretor-design` no fecho desta ronda, pelo que a recomendação de V2 segue o polo escuro atmosférico / estúdio de engenharia definido no plano da equipa e fica pronta para ajuste fino aos tokens finais de V2.
+> **Sincronização concluída**: recomendações integralmente alinhadas com `DESIGN_V1.md` («Planta & Cantaria»), `DESIGN_V2.md` («Estúdio de Precisão Abissal») e `DECISIONS.md` (orçamentos de bundle `<= 95 KB` JS gzip / `<= 18 KB` CSS gzip, CSP estrita `style-src 'self'`, `overflow-x: clip`, e testes Vitest em `jsdom`).
 
-### 4.1 Recomendação para `versions/v1/src/motion/` (Alinhada com `DESIGN_V1.md`)
+### 4.1 Recomendação para `versions/v1/src/motion/` («Planta & Cantaria» — `DESIGN_V1.md`)
 
-`DESIGN_V1.md` define uma identidade mineral clara (`#F2F4F7` Alabastro Frio, `#FFFFFF` Cal Pura, `#E4E9F0` Granito Lavado, `#121C27` Ardósia Profunda, `#1446A0` Cobalto Cianótipo, zero `box-shadow` difuso) cujo elemento central no scroll em `/` é a **Planta em Camadas: Do Planeamento à Publicação** (`position: sticky`, 4 capítulos, palco SVG com `stroke-dashoffset`, `translate3d`, `scale`, `clip-path` e troca para seleção interativa em `< 960px`):
+`DESIGN_V1.md` define uma identidade mineral clara (`#F2F4F7` Alabastro Frio, `#FFFFFF` Cal Pura, `#E4E9F0` Granito Lavado, `#121C27` Ardósia Profunda, `#465567` Xisto Técnico, `#1446A0` Cobalto Cianótipo, borda UI `#68788C`, zero `box-shadow` difuso) cujo elemento central no scroll em `/` é a **Planta em Camadas: Do Planeamento à Publicação** (`position: sticky`, 4 capítulos reais, palco SVG `viewBox="0 0 600 480"` com `stroke-dashoffset`, `translate3d`, `scale`, `clip-path` e degradação `< 960px` para diagrama compacto `210px` com botões interativos de camada):
 
 1. **Copiar obrigatoriamente (hooks base)**:
    - `math.ts`, `motionContext.tsx`, `supportsScrollDrivenCss.ts`, `usePrefersReducedMotion.ts`, `useInViewport.ts`, `useScrollProgress.ts` (~2,3 kB gzip total).
 2. **Protótipos recomendados para V1**:
-   - **`StickyChapterMorph`** — fornece a espinha dorsal pronta de `useScrollProgress({ mode: "sticky", emitState: false })` + capítulos sincronizados sem re-renders em scroll. Na V1, adaptar os tokens (`--scm-surface: #FFFFFF`, `--scm-ink: #121C27`, `--scm-accent: #1446A0`) e substituir o palco escuro pela Planta em Camadas SVG `600×480` de `DESIGN_V1.md` (com degradação `< 960px` para diagrama compacto + botões de camada via `useInViewport`).
-   - **`BlueprintPathDiagram`** — aproveitar o padrão de `pathLength={100}` + `stroke-dashoffset` via refs + morphing de polígono SVG (recolorido para traço `#121C27` / cobalto `#1446A0` sobre `#FFFFFF` / `#F2F4F7`) quer na Planta em Camadas quer na Oficina Interativa de `/projetos`.
-   - **`ScrollDrivenCssBand`** — ideal para a síntese das 3 áreas de engenharia em `/` e para os blocos de `/competencias`, tirando partido de `@supports (animation-timeline: view())` com zero JS em browsers compatíveis e arestas limpas sem sombras difusas.
-   - **`KineticTypeMask`** *(opcional)* — útil e ultraleve (2,77 kB gzip) caso `@builder-v1` queira uma abertura tipográfica cinética discreta na transição entre o Hero e a secção de percurso.
-3. **O que NÃO levar para V1**: `ScrollReactiveCanvasField` (estética atmosférica escura em Canvas 2D; deve ficar reservada à V2 para manter contraste radical entre as duas versões).
-4. **Custo estimado em V1**: ~**7,2 kB gzip** (JS + CSS dos hooks base + `StickyChapterMorph` + padrão SVG de `BlueprintPathDiagram` + `ScrollDrivenCssBand` deduplicados).
+   - **`StickyChapterMorph`** — fornece a espinha dorsal pronta de `useScrollProgress({ mode: "sticky", emitState: false })` + capítulos sincronizados sem re-renders em scroll. Na V1, aplicar os tokens `--v1-*` (`#FFFFFF`, `#121C27`, `#1446A0`, arestas a `0px` sem `box-shadow` difuso), substituir o palco escuro pelo SVG `600×480` da Planta em Camadas, e desativar `min-height: 250vh` abaixo de `960px` com seletor de botões sincronizado via `useInViewport`.
+   - **`BlueprintPathDiagram`** — aproveitar o padrão de `pathLength={100}` + `stroke-dashoffset` via refs + morphing de polígono SVG (recolorido para traço `1.5px` em `#121C27` e destaque `#1446A0` sobre `#FFFFFF` / `#F2F4F7`), tanto na Planta em Camadas em `/` como na Oficina Interativa de Arquitetura & Leitura Responsiva em `/projetos` (zero `<iframe>`).
+   - **`ScrollDrivenCssBand`** — indicado para a síntese das 3 áreas de engenharia em `/` e para os planos de `/competencias`, tirando partido de `@supports (animation-timeline: view())` com zero JS em browsers compatíveis e separação por contraste de planos (`#F2F4F7` / `#FFFFFF` / `#E4E9F0`).
+   - **`KineticTypeMask`** *(opcional)* — útil e ultraleve (2,77 kB gzip) para uma abertura tipográfica discreta em `Bricolage Grotesque`, caso pretendido.
+3. **O que NÃO levar para V1**: `ScrollReactiveCanvasField` (reservado à estética atmosférica escura da V2 para garantir polaridade radical entre as duas versões).
+4. **Custo estimado em V1**: ~**7,2 kB gzip** (JS + CSS dos hooks base + `StickyChapterMorph` + padrão SVG de `BlueprintPathDiagram` + `ScrollDrivenCssBand` deduplicados) — confortavelmente dentro do teto de `DECISIONS.md §5.4` (`<= 95 KB` JS gzip e `<= 18 KB` CSS gzip).
 
-### 4.2 Recomendação para `versions/v2/src/motion/` (Polo Escuro, Atmosférico, Estúdio de Engenharia)
+### 4.2 Recomendação para `versions/v2/src/motion/` («Estúdio de Precisão Abissal» — `DESIGN_V2.md`)
 
-Para a identidade escura tátil / estúdio de engenharia (azul-petróleo abissal / grafite oceânico + ardósia profunda + marfim mineral + ciano-gelo ou âmbar sóbrio), a prioridade é **profundidade espacial, circuitos vetoriais luminosos e superfície reativa em Canvas 2D**:
+`DESIGN_V2.md` define uma identidade escura de estúdio de engenharia com calha lateral fixa em desktop (`210px` em `>= 1100px`), superfícies foscas (`#0A151B` Petróleo Abissal, `#11222B` Ardósia Marinha, `#1A313E` Chumbo Oceânico, junta `#233C4A`, borda UI `#6D8C9C`), texto em Marfim Mineral (`#ECF0EC`) / Névoa de Zinco (`#9BB1BC`) e acento mate em Âmbar-Latão Sóbrio (`#E0AB5E`, zero `#0B0B0B`/`#111`, zero ciano neon, zero glows). O elemento central no scroll em `/` é a **Topologia de Engenharia 2019–2023+** (`min-height: 270vh` em `>= 960px`, câmara `sticky` `4/5` à esquerda com Canvas 2D + lente `clip-path`, e os 4 marcos cronológicos reais à direita):
 
 1. **Copiar obrigatoriamente (hooks base)**:
    - `math.ts`, `motionContext.tsx`, `supportsScrollDrivenCss.ts`, `usePrefersReducedMotion.ts`, `useInViewport.ts`, `useScrollProgress.ts` (~2,3 kB gzip total).
 2. **Protótipos recomendados para V2**:
-   - **`ScrollReactiveCanvasField`** — encaixe imediato como textura topográfica/vetorial tátil na V2 (ajustando o gradiente de fundo e a cor dos vetores no `drawTopographicField` aos tokens hex finais de `DESIGN_V2.md`). Já inclui cap `DPR <= 2`, `ResizeObserver`, pausa fora da viewport e frame estático em `prefers-reduced-motion`.
-   - **`BlueprintPathDiagram`** — já desenhado em estética blueprint escura (`#0c1726` / `#38bdf8`); encaixa diretamente em `/competencias` ou na secção de arquitetura Full-Stack de V2.
-   - **`StickyChapterMorph`** — recomendado como mecanismo base (`mode: "sticky"`, `emitState: false`, CSS vars) para o elemento central transformável da V2, trocando o palco claro/escuro conforme `DESIGN_V2.md`.
-   - **`ScrollDrivenCssBand`** *(adaptado a tokens escuros `--sdcb-bg`, `--sdcb-surface`, `--sdcb-ink`)* — excelente para revelação progressiva das camadas técnicas sem custo JS no compositor.
-3. **O que evitar duplicar da V1**: não repetir a mesma composição de `KineticTypeMask` nem o desenho técnico sobre fundo claro, mantendo a separação visual máxima entre V1 e V2.
-4. **Custo estimado em V2**: ~**7,8 kB gzip** (JS + CSS dos hooks base + `ScrollReactiveCanvasField` + `BlueprintPathDiagram` + `ScrollDrivenCssBand`/`StickyChapterMorph` deduplicados).
+   - **`ScrollReactiveCanvasField`** — base direta quer para o fundo topográfico calmo do Hero em `/`, quer para a **Câmara Topográfica** da secção `sticky` «Topologia de Engenharia 2019–2023+» (e versão estática subtil na rota `404`). Já inclui `Math.min(dpr, 2)`, `ResizeObserver`, pausa automática fora da viewport e frame estático imediato em `prefers-reduced-motion`. **Atenção crítica de calibração V2**: substituir as cores padrão azuis (`#38bdf8`) pelos tons de baixa luminância de `DESIGN_V2.md` — fundo `#0A151B` / `#11222B`, malha e curvas em `#1A313E` / `#233C4A`, e eixo de destaque em `#E0AB5E` com opacidade máxima `0.34` (preservando contraste `> 13:1` no texto `#ECF0EC` sobreposto). Em `< 960px`, reduzir a altura do Canvas para `160px` com metade da densidade de curvas e seletor manual de etapa (`2019–2020`, `2021`, `2022`, `2023+`).
+   - **`StickyChapterMorph`** — fornece a estrutura validada de `useScrollProgress({ mode: "sticky", emitState: false })` + interpolação de `clip-path` poligonal/octogonal e anéis geométricos (`translate3d` / `rotate` / `scale`) ao longo dos 5 marcos (`0%`, `25%`, `50%`, `75%`, `100%`) dos anos reais `2019–2023+`, colapsando `min-height: 270vh` para `auto` em `< 960px` e `prefers-reduced-motion`.
+   - **`ScrollDrivenCssBand`** — recomendado na transição a `100%` da Topologia para as 3 bandas horizontais de ofício Full-Stack em `/` e nas bandas de `/competencias`, adaptado aos tokens escuros (`--sdcb-bg: #0A151B`, `--sdcb-surface: #11222B`, `--sdcb-ink: #ECF0EC`, `--sdcb-accent: #E0AB5E`) e com `border-radius: 4px` (sem sombras difusas).
+   - **`BlueprintPathDiagram`** *(opcional em `/projetos`)* — o padrão `pathLength={100}` / `stroke-dashoffset` (recolorido para `#E0AB5E` e `#6D8C9C` sobre `#11222B`) serve bem o **Laboratório de Camadas e Viewport** em `/projetos` (alternância `390px` / `768px` / `1280px` sem `<iframe>`).
+3. **O que NÃO levar para V2**: `KineticTypeMask` (mantém a linguagem tipográfica e de movimento da V2 claramente distinta da V1).
+4. **Custo estimado em V2**: ~**7,8 kB gzip** (JS + CSS dos hooks base + `ScrollReactiveCanvasField` + `StickyChapterMorph` + `ScrollDrivenCssBand` deduplicados) — confortavelmente dentro do orçamento de `DECISIONS.md §5.4`.
 
 ---
 
-## 5. Guia Rápido de Integração nas Versões V1 e V2
+## 5. Checklist Técnica de Integração e Compatibilidade (`DECISIONS.md`)
 
-1. Copiar `motion-lab/src/motion/` (ou apenas os ficheiros desejados + os 6 ficheiros base de hooks/utilitários) diretamente para `versions/v1/src/motion/` ou `versions/v2/src/motion/`.
-2. Não é necessário envolver a app em `MotionOverrideProvider` em produção: sem provider, `usePrefersReducedMotion()` lê diretamente o `matchMedia` do sistema operativo.
-3. Personalizar cores, bordas e offset sticky exclusivamente via CSS custom properties no tema da versão (ex.: `--scm-sticky-top`, `--scm-surface`, `--sdcb-bg`, `--bpd-bg`, `--ktm-accent`), preservando o comportamento GPU e o fallback de movimento reduzido intactos.
-4. Garantir que o `body` ou contentor principal usa `overflow-x: clip` (e nunca `overflow: hidden` / `overflow-x: hidden`) em páginas que incluam `StickyChapterMorph`.
+1. **Cópia direta sem dependências externas**: copiar `motion-lab/src/motion/` (ou apenas os 6 ficheiros base + os módulos selecionados) diretamente para `versions/v1/src/motion/` ou `versions/v2/src/motion/`. Zero imports relativos para fora da respetiva versão.
+2. **Compatibilidade com CSP estrita (`style-src 'self'`, `DECISIONS.md §6.2`)**: auditado com `rg` — existem **zero atributos JSX `style={{ ... }}`** em `motion-lab/src/motion/`. Todas as atualizações dinâmicas de scroll utilizam CSSOM (`element.style.setProperty(...)`, `style.strokeDashoffset`) e atributos SVG (`setAttribute("d", ...)`, `setAttribute("transform", ...)`), totalmente compatíveis com `style-src 'self'` sem `'unsafe-inline'`. As versões V1 e V2 devem manter esta mesma disciplina (evitar `style={{ ... }}` inline em JSX nas secções animadas).
+3. **Regra obrigatória de `position: sticky` (`DECISIONS.md §5.2`)**: definir `overflow-x: clip` (e **nunca** `overflow: hidden` nem `overflow-x: hidden`) em `html`, `body` e em qualquer contentor ascendente (incluindo o contentor principal à direita da calha lateral na V2) que envolva secções com `position: sticky`.
+4. **Produção sem `MotionOverrideProvider`**: não é necessário montar `MotionOverrideProvider` em V1 ou V2; na sua ausência, `usePrefersReducedMotion()` lê diretamente `window.matchMedia("(prefers-reduced-motion: reduce)")`.
+5. **Compatibilidade direta com Vitest + `jsdom` (`DECISIONS.md §5.1`)**: todos os hooks protegem acessos a `window.matchMedia`, `IntersectionObserver` e `ResizeObserver`, permitindo testar `useScrollProgress`, `usePrefersReducedMotion` e o cleanup em `<React.StrictMode>` diretamente em `jsdom` sem polyfills obrigatórios.
+6. **Fidelidade factual (`DECISIONS.md §1`)**: os textos de exemplo da sandbox são apenas demonstrativos; em V1 e V2, os capítulos e listas têm de refletir estritamente `CONTENT.md` (nunca listar React, Vite ou Vitest como competências pessoais do autor em `/competencias`).
+

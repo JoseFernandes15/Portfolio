@@ -1,0 +1,113 @@
+@layer components {
+  .chamber {
+    position: relative;
+    min-height: clamp(460px, 72dvh, 680px);
+    padding: var(--v2-chamber-pad-y) var(--v2-chamber-pad-x);
+    display: flex;
+    align-items: center;
+    background-color: var(--v2-bg);
+    overflow: hidden;
+  }
+
+  .canvasLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .content {
+    position: relative;
+    z-index: 1;
+    max-width: 36rem;
+    padding: clamp(1.5rem, 3.2vw, 2.35rem);
+    background-color: var(--v2-surface);
+    border: 1px solid var(--v2-rule);
+    border-left: 3px solid var(--v2-accent);
+    border-radius: var(--v2-radius);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .code {
+    font-family: var(--v2-font-display);
+    font-weight: 800;
+    font-size: clamp(3.5rem, 8vw, 6.2rem);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    color: var(--v2-accent);
+  }
+
+  .title {
+    font-family: var(--v2-font-display);
+    font-weight: 700;
+    font-size: var(--v2-text-section);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+
+  .body {
+    color: var(--v2-ink-muted);
+    max-width: 52ch;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    padding-top: 0.5rem;
+  }
+
+  .primaryButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.72rem 1.35rem;
+    border-radius: var(--v2-radius);
+    background-color: var(--v2-accent);
+    color: var(--v2-bg);
+    font-size: var(--v2-text-label);
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--v2-accent);
+    transition:
+      background-color var(--v2-dur-fast) var(--v2-ease-out),
+      border-color var(--v2-dur-fast) var(--v2-ease-out),
+      box-shadow var(--v2-dur-fast) var(--v2-ease-out);
+  }
+
+  .primaryButton:hover {
+    background-color: var(--v2-accent-hover);
+    border-color: var(--v2-accent-hover);
+    box-shadow: inset 0 0 0 1px var(--v2-bg);
+  }
+
+  .secondaryButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.72rem 1.35rem;
+    border-radius: var(--v2-radius);
+    background-color: transparent;
+    color: var(--v2-ink);
+    font-size: var(--v2-text-label);
+    font-weight: 500;
+    text-decoration: none;
+    border: 1px solid var(--v2-border-ui);
+    transition:
+      border-color var(--v2-dur-fast) var(--v2-ease-out),
+      background-color var(--v2-dur-fast) var(--v2-ease-out);
+  }
+
+  .secondaryButton:hover {
+    border-color: var(--v2-accent);
+    background-color: var(--v2-surface-alt);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .primaryButton,
+    .secondaryButton {
+      transition: none;
+    }
+  }
+}

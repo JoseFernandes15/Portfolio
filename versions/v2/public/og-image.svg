@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#0A151B" />
+  <rect x="0" y="0" width="210" height="630" fill="#11222B" />
+  <line x1="210" y1="0" x2="210" y2="630" stroke="#233C4A" stroke-width="2" />
+  <g fill="none" stroke="#1A313E" stroke-width="2">
+    <path d="M210 120 C 460 80, 740 160, 1200 105" />
+    <path d="M210 215 C 490 170, 760 265, 1200 205" />
+    <path d="M210 310 C 520 270, 780 360, 1200 310" />
+    <path d="M210 415 C 480 380, 790 465, 1200 410" />
+    <path d="M210 520 C 510 490, 820 555, 1200 505" />
+  </g>
+  <rect x="48" y="88" width="4" height="36" fill="#E0AB5E" />
+  <text x="66" y="114" fill="#ECF0EC" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="600">José</text>
+  <text x="66" y="140" fill="#9BB1BC" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="500">Fernandes</text>
+  <text x="290" y="215" fill="#ECF0EC" font-family="system-ui, -apple-system, sans-serif" font-size="78" font-weight="800" letter-spacing="-2">José Pedro</text>
+  <text x="290" y="295" fill="#ECF0EC" font-family="system-ui, -apple-system, sans-serif" font-size="78" font-weight="800" letter-spacing="-2">Fernandes</text>
+  <rect x="290" y="365" width="760" height="168" rx="4" fill="#11222B" stroke="#233C4A" stroke-width="2" />
+  <rect x="290" y="365" width="6" height="168" fill="#E0AB5E" />
+  <text x="330" y="424" fill="#ECF0EC" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="600">Desenvolvedor Full-Stack em Guimarães, Portugal</text>
+  <text x="330" y="468" fill="#9BB1BC" font-family="system-ui, -apple-system, sans-serif" font-size="22">Bases de dados SQL, Desenvolvimento Front-End e Back-End</text>
+  <text x="330" y="506" fill="#E0AB5E" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="600">josefernandes.dev</text>
+</svg>
