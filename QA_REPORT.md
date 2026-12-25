@@ -785,3 +785,76 @@ Total: **20 PNGs** + `qa-results.json`.
 
 - `node scripts/serve-compare.mjs` encerrado via `SIGTERM` + `wait $PID` após cada execução (principal, verificação `.v3-route-enter` / tabs Motion Lab e atualização de `compare-1440.png`).
 - Verificação final `ss -tlnp`: **`ALL_PORTS_4170_4174_FREE`** — todas as portas `4170`, `4171`, `4172`, `4173` e `4174` livres.
+
+---
+
+## Ronda 7 — Verificação Final V3 («Monografia Penha & Pinho») e Motion Lab (`#1–#7`)
+
+**Data:** 2026-12-25  
+**Contexto:** Revalidação completa após a refação dos **7 tickets R6** (`V3-R6-01..06` e `ML-R6-01`). `versions/v1/` e `versions/v2/` permaneceram **congeladas**. Históricos `ronda-1..6/` preservados intactos.  
+**Script executado:** `QA_ROUND=ronda-7 /opt/pyenv/shims/python3 qa-screenshots/qa_r6.py`.
+
+---
+
+### 1. Resumo Executivo (Ronda 6 → Ronda 7)
+
+- **Estado geral:** **V3 pronta para selo final do `@diretor-critico`.** `tsc --noEmit`, `vitest` (**34/34**, 6 suites), `npm run build` (`tsc -b && vite build`) e `wrangler deploy --dry-run` verdes; `0` regressões.
+- **Tickets R6 verificados em runtime e visualmente:**
+  - `V3-R6-01` & `ML-R6-01` (`#7 SplitDepthCurtain`): puxador `.sdc-seam-handle` reposicionado acima do texto (`top: 9%` desktop / `top: 8%` mobile), legendas limpas (**`"Estrutura e Servidor"` / `"Interface e Leitura"`**, zero hexadecimais expostos na UI), `"Laravel (Blade)"` padronizado, e variante SVG vertical empilhada super legível em `v3/projetos-390.png`.
+  - `V3-R6-02` (Copy/Factual & `og-image.png`): `"em acordo com a empresa Casual Design, desenvolvi..."` corrigido em `/projetos`; zero `"APIs RESTful"` na elevação genérica de Back-End em `HeroElevationSvg` e no novo `og-image.png` (`1200×630`, `85,378 B`, inspecionado com `view_file`); zero repetição de `"sem recorrer a iframes"`.
+  - `V3-R6-03` (`768px` & Dobra Dock): `v3/home-768.png` alinhado à esquerda (indentação de ~170 px eliminada); em `v3/home-1440-00.png` e `v3/home-768.png`, o Dock inferior repousa limpo sem sobrepor `"Percurso"` nem `"Qualificação"`; em `v3/home-390.png`, todas as 3 caixas do diagrama (`MySQL, MariaDB, PostgreSQL`) estão totalmente visíveis acima do Dock (apenas `"IPCA"` / `"Qualificação"` espreitam sob o Dock fixo inicial e surgem ao fazer scroll).
+  - `V3-R6-04` (`#6 HorizontalEditorialTrack`): translação ajustada para `p = 0.88` + folga direita em `.het-track` (em `v3/home-1440-50.png`, o progresso interno é `85%`, a ~3% de concluir o curso final — o cartão `2023+` fica completo ao atingir `88%`).
+  - `V3-R6-05` (`competencias-390.png`): `white-space: nowrap` aplicado em `Front-End` / `Back-End` (`Desenvolvimento\nBack-End` sem quebra no hífen).
+  - `V3-R6-06` (`wrangler.jsonc`, `ContactPage`, `404`): `$schema` órfão removido de `wrangler.jsonc`; contador atualizado para `{message.trim().length}`; cartão da `404` perfeitamente centrado (`v3/notfound-1440.png`).
+
+---
+
+### 2. Builds, Vitest, Bundles (`dist/`, `gzip -9`) e Wrangler
+
+| Projeto | `tsc` | `vitest` | `build` | HTML (raw / gz9) | `index-*.js` (raw / gz9) | `vendor-react-*.js` (raw / gz9) | `runtime` | Soma JS Inicial (raw / gz9) | CSS Total (raw / gz9) | Fontes `.woff2` | Total `dist/` (raw / gz9) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **V3** | OK | **34/34** | OK (671 ms) | 4,673 / 1,392 B | **35,262 / 11,047 B** | 255,068 / **80,014 B** | 590 / 357 B | **290,920 / 91,418 B** (`89.28 KiB`) | 38,419 / **9,208 B** (entry `4,973 B`) | **88,876 B** (5 fich.) | **527,923 / 280,551 B** (23 fich.) |
+| **Motion Lab** | OK | n/a | OK (471 ms) | 672 / 437 B | 258,310 / 79,234 B | — | — | 258,310 / 79,234 B (`77.38 KiB`) | 30,525 / 6,150 B | 0 B | **289,813 / 86,048 B** (4 fich.) |
+
+- **`og-image.png` V3:** PNG `1200×630`, **`85,378 B`** (`<= 120 KB`), HTTP `200`, tipografia real `Bitter` / `Instrument Sans`, sem `"APIs RESTful"` genérico e com `"Laravel (Blade)"`.
+- **`wrangler deploy --dry-run` (`4.177.0`, sem deploy real/login):** V3 `exit 0`, `Read 24 files`, Upload `5.11 KiB / gz: 1.79 KiB`, binding `env.ASSETS`.
+- **Estática:** `0` imports cross-folder, `0` `style={{` inline, `0` `data:font/` no CSS, `0` hex nas legendas públicas (`SplitDepthCurtain.tsx` mantém apenas `stroke` SVG interno).
+
+---
+
+### 3. Verificações Live Playwright — Ronda 7 (`4170`, `4173`, `4174`)
+
+| Verificação | Resultado V3 (`4174`) |
+| :--- | :---: |
+| Consola / Runtime / Rede / Externos / Links partidos / Overflow (`1440/1280/768/390`) | **`0` / `0` / `0` / `0` / `0` / `0`** |
+| CSP estrita real (`public/_headers`) | `0` violações, `0` erros, `0` warnings |
+| Preloads `.woff2` (HTTP `200`, `font/woff2`) | 2/2 OK, **`0` *unused preload*** |
+| Assets `.js`/`.png` inexistentes | HTTP `404` (`text/plain`, sem HTML) |
+| Contraste WCAG AA (5 rotas, incl. fora da dobra) | **`0` falhas** (mín. **`6.25:1`**) |
+| Alvos táteis `390×844` (`>= 44×44px`) | **`65/65` (`0` falhas!)** (`/` `23/23`, `/competencias` `12/12`, `/projetos` `15/15`, `/contacto` `15/15`) |
+| Dock inferior acima do rodapé (`scroll 100%`) | `dockTop: 834`, `maxFooterContentBottom: 808`, `footerPaddingBottom: 92px`, **`clearedAboveDock: True`** |
+| 1.º `Tab` & `#back-end` lazy | Skip-link (`#conteudo-principal`); `scrollY: 963, top: 24, inViewport: True` |
+| Transição **`.v3-route-enter`** | Normal: **`v3RouteIn / 0.16s`**; `reduced-motion`: **`none / 0s`** |
+| `reduced-motion` (`#6` + `#7`) | `prefersReduced: true`, `hasStaticLabel: true` (`"Estático"`) |
+| Contacto (`POST /api/contact`) | `2` `[aria-invalid]`, `2` `[role="alert"]`, foco auto vazio → `input[name="email"]`, curto → `textarea[name="message"]`, fallback `mailto:` OK |
+| Glifos PT-PT (`27` caracteres) | `Bitter` e `Instrument Sans` — **`0` suspeitos de fallback** |
+| Motion Lab (`4173`) — 7 protótipos (`#1–#7`) | `0` erros, `0` overflow |
+| Compare (`4170`) — V1 \| V2 \| V3 \| ML | `0` erros, `3/3` path traversal bloqueados (`404`), tabela 10 colunas sem scroll horizontal (`1366/1366px`) |
+
+---
+
+### 4. Lista de Ficheiros em `qa-screenshots/ronda-7/`
+
+Total: **20 PNGs** + `qa-results.json`.
+
+- **Compare (`4170`):** `qa-screenshots/ronda-7/compare-1440.png`
+- **Motion Lab (`4173`):** `motion-lab/home-1440.png`, `motion-lab/home-390.png`
+- **V3 (`4174` — 17 PNGs):** `home-1440-00/25/50/75/100.png`, `home-1440-reduced-motion.png`, `home-1280.png`, `home-768.png`, `home-390.png`, `competencias-1440/390.png`, `projetos-1440/390.png`, `contacto-1440/390.png`, `notfound-1440/390.png`.
+- **Dados brutos:** `qa-screenshots/ronda-7/qa-results.json`.
+
+---
+
+### 5. Encerramento do Servidor e Estado das Portas
+
+- `node scripts/serve-compare.mjs` encerrado via `SIGTERM` + `wait $PID` após a execução da Ronda 7.
+- Verificação final `ss -tlnp`: **`ALL_PORTS_4170_4174_FREE`** — todas as portas `4170`, `4171`, `4172`, `4173` e `4174` livres.
