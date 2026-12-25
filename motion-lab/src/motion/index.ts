@@ -50,3 +50,13 @@ export {
   KineticTypeMask,
   type KineticTypeMaskProps,
 } from "./KineticTypeMask";
+export {
+  HorizontalEditorialTrack,
+  type EditorialSlideItem,
+  type HorizontalEditorialTrackProps,
+} from "./HorizontalEditorialTrack";
+export {
+  SplitDepthCurtain,
+  type SplitPresetId,
+  type SplitDepthCurtainProps,
+} from "./SplitDepthCurtain";

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BlueprintPathDiagram,
+  HorizontalEditorialTrack,
   KineticTypeMask,
   MotionOverrideProvider,
   ScrollDrivenCssBand,
   ScrollReactiveCanvasField,
+  SplitDepthCurtain,
   StickyChapterMorph,
   supportsScrollDrivenCss,
   useSystemPrefersReducedMotion,
@@ -16,7 +18,9 @@ type PrototypeView =
   | "css-band"
   | "blueprint"
   | "canvas"
-  | "kinetic-type";
+  | "kinetic-type"
+  | "horizontal-track"
+  | "split-curtain";
 
 interface PrototypeMeta {
   id: Exclude<PrototypeView, "overview">;
@@ -66,6 +70,22 @@ const PROTOTYPES: readonly PrototypeMeta[] = [
     title: "Máscara tipográfica cinética",
     summary:
       "Revelação escalonada de frases editoriais com clip-path e deslocação lateral contida em overflow: hidden, sem provocar scroll horizontal.",
+  },
+  {
+    id: "horizontal-track",
+    code: "06",
+    label: "HorizontalEditorialTrack",
+    title: "Fólio cronológico horizontal (V3)",
+    summary:
+      "Pista sticky (260vh desktop) com ResizeObserver que traduz scroll vertical em translação horizontal GPU das 5 pranchas cronológicas reais (2019–2023+), colapsando em < 900px e movimento reduzido.",
+  },
+  {
+    id: "split-curtain",
+    code: "07",
+    label: "SplitDepthCurtain",
+    title: "Cortina duotone positivo/negativo (V3)",
+    summary:
+      "Inversão ótica Pedra-Sabão (#EDF1EC) / Pinho (#10261F) com clip-path no scroll, camada negativa aria-hidden e presets interativos (>= 44×44px) com estado estático a 50%.",
   },
 ];
 
@@ -209,6 +229,10 @@ export function App() {
         return <ScrollReactiveCanvasField />;
       case "kinetic-type":
         return <KineticTypeMask />;
+      case "horizontal-track":
+        return <HorizontalEditorialTrack />;
+      case "split-curtain":
+        return <SplitDepthCurtain />;
       default: {
         const _exhaustive: never = meta.id;
         return _exhaustive;
@@ -265,7 +289,7 @@ export function App() {
               Protótipos leves de animação ligada ao scroll
             </h2>
             <p className="lab-intro-desc">
-              Cinco módulos independentes e copiáveis em CSS nativo, SVG, Canvas 2D e hooks
+              Sete módulos independentes e copiáveis em CSS nativo, SVG, Canvas 2D e hooks
               React sem dependências externas de animação. Use a navegação abaixo para testar
               todos em sequência ou isolar um módulo específico.
             </p>
@@ -314,7 +338,9 @@ export function App() {
           ))}
         </nav>
 
-        {activeView !== "overview" && activeView !== "sticky" && (
+        {activeView !== "overview" &&
+          activeView !== "sticky" &&
+          activeView !== "horizontal-track" && (
           <div className="lab-runway" aria-hidden="true">
             Deslize para baixo para observar a entrada do módulo na viewport de 0% a 100%.
           </div>

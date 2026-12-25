@@ -778,3 +778,49 @@ Ambas as versões já cumprem a barra global de `>= 9,0 / 10` na média (V1: **9
 | `@builder-v2` | 0 | 0 | 1 | 2 | **3** |
 | `@motion-lab` | 0 | 0 | 0 | 0 | **0 (APROVADO)** |
 | **Total Ronda 4** | **0** | **0** | **2** | **4** | **6** |
+
+---
+
+## Ronda 5 — Selo de Aprovação Final Definitiva e Autorização de Congelamento (V1 & V2) (`2026-12-25`)
+
+> **Fontes inspecionadas:** `QA_REPORT.md` (`## Ronda 5`), código dos 6 tickets R4 (`Layout.tsx`, `ContactPage.tsx`, `App.tsx`, `NotFoundPage.tsx` e CSS Modules), e inspeção visual direta com `view_file` em `qa-screenshots/ronda-5/{v1,v2}/` (`v1/home-390.png`, `v2/home-390.png`, `v1/contacto-390.png`, `v2/contacto-390.png`, `v1/notfound-1440.png`, `v2/notfound-1440.png`, `v2/notfound-390.png`, `compare-1440.png`).
+
+**VEREDITO FINAL DEFINITIVO (V1 & V2):**
+- **Todos os 6 tickets da Ronda 4 (`V1-R4-01..03`, `V2-R4-01..03`):** **6 / 6 `FECHADO`** (**49 / 49 tickets fechados ao longo das 5 rondas!**).
+- **V1 («Planta & Cantaria» — `versions/v1/`):** **APROVADA DEFINITIVAMENTE — CONGELAMENTO AUTORIZADO** — Média Final **`9,35 / 10`** (`6/6` critérios entre `9,2` e `9,5`; `68/68` alvos táteis `>= 44×44px` em `390×844`; `29/29` Vitest; `0` erros CSP/consola/WCAG AA/overflow).
+- **V2 («Estúdio de Precisão Abissal» — `versions/v2/`):** **APROVADA DEFINITIVAMENTE — CONGELAMENTO AUTORIZADO** — Média Final **`9,40 / 10`** (`6/6` critérios entre `9,3` e `9,5`; `0` controlos dedicados `< 44×44px` em `390×844`; `32/32` Vitest; `0` erros CSP/consola/WCAG AA/overflow).
+
+---
+
+### 1. Verificação Individual dos 6 Tickets da Ronda 4
+
+| Ticket | Responsável | Estado | Evidência Visual & Técnica (`ronda-5/`) |
+| :--- | :--- | :---: | :--- |
+| `V1-R4-01` | `@builder-v1` | **FECHADO** | Auditoria Playwright `390×844`: **`68/68` alvos `>= 44×44px`** (`/` `20/20`, `/competencias` `15/15`, `/projetos` `16/16`, `/contacto` `17/17`, **`0` falhas**). Confirmado visualmente em `v1/contacto-390.png` com ritmo compacto e zero overflow. |
+| `V1-R4-02` | `@builder-v1` | **FECHADO** | `Layout.tsx:17` aplica `.v1-route-stage` (`key={pathname}`, `v1-route-enter`, `0.16s`), desativada (`animationName: "none"`, `0s`) em `prefers-reduced-motion: reduce`; `v1/notfound-1440.png` preenche integralmente (`537/537px`, `flex: 1`) entre cabeçalho e rodapé. |
+| `V1-R4-03` | `@builder-v1` | **FECHADO** | `ContactPage.tsx:118-122` move foco automaticamente para `emailInputRef` (submissão vazia) e `messageInputRef` (mensagem curta), confirmado em Playwright e Vitest (**29/29** testes verdes). |
+| `V2-R4-01` | `@builder-v2` | **FECHADO** | Auditoria Playwright `390×844`: **`52/53` `>= 44×44px`** — **`0` controlos dedicados `< 44×44px`** em `/competencias` (`10/10`), `/projetos` (`12/12`), `/contacto` (`13/13`) e barra/rodapé/etapas de `/` (única exceção: link inline em prosa corrido `geral@josefernandes.dev`, conforme exceção WCAG 2.5.8). Confirmado visualmente em `v2/contacto-390.png`. |
+| `V2-R4-02` | `@builder-v2` | **FECHADO** | `App.tsx:40` aplica `.v2-route-stage` (`key={pathname}`, `v2-route-enter`, `0.16s`, `none`/`0s` em `prefers-reduced-motion`); `NotFoundPage.tsx:36-38` inclui atalho `"Ver competências"` (visível em `v2/notfound-1440.png` e `v2/notfound-390.png`); `v2/home-390.png` respira limpo na dobra sem os 3 px de texto cortado. |
+| `V2-R4-03` | `@builder-v2` | **FECHADO** | `ContactPage.tsx:147-151` move foco automaticamente para `emailInputRef` / `messageInputRef` na submissão inválida, confirmado em Playwright e Vitest (**32/32** testes verdes). |
+
+---
+
+### 2. Tabela de Pontuação Final — Evolução Completa `R1 → R2 → R3 → R4 → R5` (Escala 0–10)
+
+| # | Critério de Avaliação | V1 (`R1 → R2 → R3 → R4 → R5`) | V2 (`R1 → R2 → R3 → R4 → R5`) |
+| :--- | :--- | :---: | :---: |
+| 1 | **Originalidade e anti-cliché** | `7,0` → `8,6` → `9,0` → `9,1` → **9,2** | `7,8` → `9,0` → `9,2` → `9,3` → **9,4** |
+| 2 | **Tipografia e hierarquia** | `6,8` → `8,4` → `9,1` → `9,2` → **9,3** | `6,6` → `8,6` → `9,2` → `9,3` → **9,4** |
+| 3 | **Coreografia de scroll e impacto visual** | `4,5` → `8,2` → `8,8` → `9,1` → **9,2** | `4,8` → `8,5` → `8,9` → `9,2` → **9,3** |
+| 4 | **Consistência entre rotas e micro-interações** | `6,5` → `8,7` → `9,0` → `9,1` → **9,4** | `6,4` → `9,0` → `9,2` → `9,2` → **9,4** |
+| 5 | **Mobile, acessibilidade e higiene React** | `5,8` → `8,5` → `9,0` → `9,2` → **9,5** | `4,4` → `8,7` → `8,9` → `9,1` → **9,4** |
+| 6 | **Copy PT-PT, fidelidade e Cloudflare Workers** | `7,2` → `8,8` → `9,2` → `9,4` → **9,5** | `6,3` → `8,9` → `9,2` → `9,4` → **9,5** |
+| — | **Média Final Definitiva** | `6,30` → `8,53` → `9,02` → `9,18` → **9,35** (`+3,05`) | `6,05` → `8,78` → `9,10` → `9,25` → **9,40** (`+3,35`) |
+
+---
+
+### 3. Selo de Aprovação e Congelamento (`versions/v1/` e `versions/v2/`)
+
+- **Estado de `versions/v1/` («Planta & Cantaria»):** **APROVADA E CONGELADA** (`9,35 / 10`, todos os 6 critérios `>= 9,2`, `0` tickets em aberto, `29/29` Vitest, `510,467 B / 243,258 B gz9`, `wrangler deploy --dry-run` verde).
+- **Estado de `versions/v2/` («Estúdio de Precisão Abissal»):** **APROVADA E CONGELADA** (`9,40 / 10`, todos os 6 critérios `>= 9,3`, `0` tickets em aberto, `32/32` Vitest, `499,281 B / 239,884 B gz9`, `wrangler deploy --dry-run` verde).
+- **Histórico total de rigor:** **49 / 49 tickets abertos e fechados** nas Rondas 1–5 (`V1: 23`, `V2: 22`, `Motion Lab: 4`), sem qualquer regressão ou bloqueador pendente.

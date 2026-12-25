@@ -13,15 +13,15 @@
 
 | Ficheiro | Tamanho Raw | Tamanho Gzip (nível 9 / Vite) | Observações |
 | --- | ---: | ---: | --- |
-| `dist/index.html` | 672 B | 434 B | Entrada PT-PT limpa com `<link rel="icon">`, zero CDNs externos |
+| `dist/index.html` | 672 B | 435 B | Entrada PT-PT limpa com `<link rel="icon">`, zero CDNs externos |
 | `dist/favicon.svg` | 306 B | 228 B | Ícone vetorial local da sandbox (0 erros 404 na consola) |
-| `dist/assets/index-C14ODgFq.css` | 22 144 B (22,14 kB) | 4 848 B (4,87 kB) | CSS da sandbox + 5 protótipos combinados (zero estilos inline JSX) |
-| `dist/assets/index-C3mVUNal.js` | 246 185 B (246,18 kB) | 76 014 B (76,97 kB) | Inclui runtime React 19 + ReactDOM (~68 kB gzip) + sandbox + 5 protótipos |
-| **Total `dist/`** | **269 307 B (269,3 kB)** | **81 524 B (~81,5 kB)** | Sem dependências de animação externas |
+| `dist/assets/index-BKQORSrl.css` | 30 253 B (30,25 kB) | 6 100 B (6,15 kB) | CSS da sandbox + 7 protótipos combinados (zero estilos inline JSX) |
+| `dist/assets/index-KH0YkYmh.js` | 257 007 B (257,00 kB) | 78 997 B (79,99 kB) | Inclui runtime React 19 + ReactDOM (~68 kB gzip) + sandbox + 7 protótipos |
+| **Total `dist/`** | **288 238 B (288,2 kB)** | **85 760 B (~85,8 kB)** | Sem dependências de animação externas |
 
 ### 1.2 Peso Isolado dos Módulos em `src/motion/` (Minificado, excluindo `react`)
 
-> Medido via bundle ESM minificado com `vite.build` (`external: ["react", "react-dom", "react/jsx-runtime"]`). Cada protótipo inclui os hooks partilhados que importa; o **pacote completo** deduplica os hooks partilhados.
+> Medido via bundle ESM minificado com `vite.build` (`external: ["react", "react-dom", "react/jsx-runtime"]`). Cada protótipo inclui os hooks partilhados que importa; o **pacote completo** deduplica os hooks partilhados. Para os protótipos `#6` e `#7` indica-se também o **peso marginal** (excluindo os hooks partilhados já presentes em `versions/v3/src/motion/`).
 
 | Módulo | JS Raw (Gzip) | CSS Raw (Gzip) | Total Raw (Gzip) |
 | --- | ---: | ---: | ---: |
@@ -36,9 +36,11 @@
 | **3. `BlueprintPathDiagram`** | 12 095 B (3 523 B) | 2 126 B (933 B) | **14 221 B (4 456 B)** |
 | **4. `ScrollReactiveCanvasField`** | 8 027 B (2 962 B) | 1 447 B (659 B) | **9 474 B (3 621 B)** |
 | **5. `KineticTypeMask`** | 5 865 B (2 143 B) | 1 687 B (631 B) | **7 552 B (2 774 B)** |
-| **Pacote completo `src/motion/`** | **29 465 B (7 977 B)** | **16 183 B (3 696 B)** | **45 648 B (11 673 B)** |
+| **6. `HorizontalEditorialTrack`** *(isolado / marginal)* | 8 763 B (3 034 B) / 6 383 B (2 346 B) | 4 407 B (1 332 B) | **13 170 B (4 366 B)** / **3 678 B gz marginal** |
+| **7. `SplitDepthCurtain`** *(isolado / marginal)* | 11 105 B (3 870 B) / 8 078 B (2 831 B) | 3 728 B (1 269 B) | **14 833 B (5 139 B)** / **4 100 B gz marginal** |
+| **Pacote completo `src/motion/` (7 protótipos)** | **43 214 B (11 211 B)** | **24 298 B (5 040 B)** | **67 512 B (16 251 B)** |
 
-**Conclusão de orçamento**: toda a biblioteca de 5 protótipos + hooks pesa **11,67 kB gzip** no total — cerca de 3× a 4× mais leve do que incluir Framer Motion ou GSAP + ScrollTrigger, e cada versão (`V1` ou `V2`) pode copiar apenas 2 ou 3 módulos por ~5–7 kB gzip efetivos.
+**Conclusão de orçamento**: toda a biblioteca de 7 protótipos + hooks pesa **16,25 kB gzip** no total — continuando várias vezes mais leve do que Framer Motion ou GSAP + ScrollTrigger, e cada versão (`V1`, `V2` ou `V3`) copia apenas os seus 2–3 módulos por ~7–10 kB gzip efetivos.
 
 ---
 
@@ -97,11 +99,29 @@
 - **Cleanup React StrictMode**: Rigoroso (`useInViewport` + `useScrollProgress` limpos integralmente).
 - **Fallback `prefers-reduced-motion`**: Todas as linhas ficam imediatamente visíveis com `clip-path: inset(0)`, `transform: none` e `opacity: 1`.
 
+### 3.6 `HorizontalEditorialTrack` (#6 — `HorizontalEditorialTrack.tsx` + `HorizontalEditorialTrack.css`)
+
+- **Impacto visual e adequação editorial**: Muito elevado para uma narrativa cronológica de monografia técnica. Traduz o scroll vertical numa pista horizontal contínua das 5 pranchas cronológicas reais (`2019`, `2020`, `2021`, `2022`, `2023+`) com régua de progresso superior em `#8C1D40` e destaque nítido na prancha ativa sem diminuir a opacidade/contraste das restantes.
+- **Fluidez (60fps / propriedades GPU)**: Excelente. `ResizeObserver` calcula `maxShift = Math.max(0, track.scrollWidth - viewport.clientWidth)` fora do ciclo de scroll; `useScrollProgress({ mode: "sticky", disabled: isReduced, paused: isCompact, emitState: false })` atualiza `--het-shift` e `--het-p` diretamente via CSSOM no `rAF`, animando apenas `transform: translate3d(...)` e `scaleX(...)` sem re-renders React a 60 Hz.
+- **Peso no bundle**: 13,17 kB raw / **4,37 kB gzip** isolado (**3,68 kB gzip** marginal excluindo hooks partilhados) — dentro do alvo `<= 4,5 kB` gz de `DESIGN_V3.md §7.1`.
+- **Comportamento mobile (`390px`)**: Testado a `390×844` com `overflowX: false`. Abaixo de `900px` (`data-compact="true"`), colapsa `min-height: 260vh` para `auto`, desativa `sticky` e `translate3d`, exibe uma barra de seleção por ano (`2019`–`2023+`, todos medidos a `44px` de altura mínima) e empilha as 5 pranchas verticalmente.
+- **Cleanup React StrictMode**: Rigoroso (`MediaQueryList`, `ResizeObserver` e `useScrollProgress` desconectados/cancelados no unmount).
+- **Fallback `prefers-reduced-motion`**: Colapsa para `min-height: auto`, remove `sticky` e listeners de scroll, apresenta `"Estático"` no cabeçalho e dispõe as 5 pranchas numa grelha editorial estática limpa (`2` colunas desktop, `1` coluna mobile).
+
+### 3.7 `SplitDepthCurtain` (#7 — `SplitDepthCurtain.tsx` + `SplitDepthCurtain.css`)
+
+- **Impacto visual e adequação editorial**: Altamente distintivo e fiel à polaridade duotone da V3 («Monografia Penha & Pinho»). Sobrepõe o mesmo desenho técnico Full-Stack em Positivo (Pedra-Sabão `#EDF1EC`, traço `#10261F`, acento `#8C1D40`) e Negativo (Pinho `#10261F`, traço `#F8FAF7`, acento `#F2B8C6`), criando inversão ótica contínua guiada pelo scroll ou por presets clicáveis (`Base de Dados` 25%, `Ligação Full-Stack` 50%, `Interface` 75%).
+- **Fluidez (60fps / propriedades GPU)**: Excelente. Utiliza apenas `clip-path: inset(...)` nas duas camadas, `transform: translate3d(...)` na linha de costura `.sdc-seam` e micro-paralaxe oposta `±8px` nos estratos extremos via CSSOM (`emitState: false`, `paused: !isScrollControlled || !inViewport`). Zero atributos JSX `style={{}}`.
+- **Peso no bundle**: 14,83 kB raw / **5,14 kB gzip** isolado (**4,10 kB gzip** marginal excluindo hooks partilhados, ~`3,87 kB` JS + `1,27 kB` CSS isolado).
+- **Comportamento mobile (`390px`)**: Testado a `390×844` com `overflowX: false`. Os 3 botões de preset atingem `>= 44×44px` (`minH: 44px`, `minW: 149px` em `390px`), o SVG `viewBox="0 0 880 340"` adapta-se sem corte, e a explicação técnica em `role="status" aria-live="polite"` mantém medida `<= 62ch`. A camada negativa `.sdc-layer--neg` leva obrigatoriamente `aria-hidden="true"` para não duplicar texto em leitores de ecrã.
+- **Cleanup React StrictMode**: Rigoroso (`useInViewport` + `useScrollProgress` limpos integralmente).
+- **Fallback `prefers-reduced-motion`**: Fixa a costura num corte equilibrado a `50%` (`"Corte estático 50%"`), desliga listeners de scroll e transições CSS (`transition: none !important`), mantendo os 3 presets operacionais com troca instantânea.
+
 ---
 
-## 4. Recomendação Explícita de Módulos para `V1` e `V2`
+## 4. Recomendação Explícita de Módulos para `V1`, `V2` e `V3`
 
-> **Sincronização concluída**: recomendações integralmente alinhadas com `DESIGN_V1.md` («Planta & Cantaria»), `DESIGN_V2.md` («Estúdio de Precisão Abissal») e `DECISIONS.md` (orçamentos de bundle `<= 95 KB` JS gzip / `<= 18 KB` CSS gzip, CSP estrita `style-src 'self'`, `overflow-x: clip`, e testes Vitest em `jsdom`).
+> **Sincronização concluída**: recomendações integralmente alinhadas com `DESIGN_V1.md` («Planta & Cantaria»), `DESIGN_V2.md` («Estúdio de Precisão Abissal»), `DESIGN_V3.md` («Monografia Penha & Pinho») e `DECISIONS.md` (`## Extensão V3`: orçamentos de bundle `<= 95 KB` JS gzip / `<= 18 KB` CSS gzip, CSP estrita `style-src 'self'`, `overflow-x: clip`, alvos táteis `>= 44×44px` e testes Vitest em `jsdom`).
 
 ### 4.1 Recomendação para `versions/v1/src/motion/` («Planta & Cantaria» — `DESIGN_V1.md`)
 
@@ -131,14 +151,28 @@
 3. **O que NÃO levar para V2**: `KineticTypeMask` (mantém a linguagem tipográfica e de movimento da V2 claramente distinta da V1).
 4. **Custo estimado em V2**: ~**7,8 kB gzip** (JS + CSS dos hooks base + `ScrollReactiveCanvasField` + `StickyChapterMorph` + `ScrollDrivenCssBand` deduplicados) — confortavelmente dentro do orçamento de `DECISIONS.md §5.4`.
 
+### 4.3 Recomendação para `versions/v3/src/motion/` («Monografia Penha & Pinho» — `DESIGN_V3.md`)
+
+`DESIGN_V3.md` introduz uma terceira polaridade **Duotone 50/50** (Pedra-Sabão Clara `#EDF1EC` / Papel Cal-Mineral `#F8FAF7` / Pinho Atlântico `#10261F` / Borgonha-Lacre `#8C1D40` / Quartzo-Rosa `#F2B8C6`) com Dock de Índice Inferior fixo (`#10261F`), tipografia `Bitter` + `Instrument Sans` e duas mecânicas de movimento inéditas face a V1 e V2:
+
+1. **Copiar obrigatoriamente (hooks base)**:
+   - `math.ts`, `motionContext.tsx`, `usePrefersReducedMotion.ts`, `useInViewport.ts`, `useScrollProgress.ts` (~2,1 kB gzip total).
+2. **Protótipos recomendados para V3**:
+   - **`HorizontalEditorialTrack` (#6)** — cópia direta para a secção **«Fólio Cronológico 2019–2023+»** em `/`. Já usa a paleta duotone de `DESIGN_V3.md`, `ResizeObserver`, `paused: isCompact`, botões de ano `>= 44×44px` em `< 900px` e grelha estática em `prefers-reduced-motion`. Em V3, ajustar apenas `--het-sticky-top: 2rem` (uma vez que o cabeçalho corrido no topo não é fixo) e aplicar `font-family: var(--v3-font-display)` nos anos/títulos.
+   - **`SplitDepthCurtain` (#7)** — cópia direta para duas instâncias complementares:
+     - Em `/` no modo padrão `mode="scroll"` («Do planeamento até à publicação»), acompanhando a passagem pela viewport com inversão positivo/negativo e presets opcionais.
+     - Em `/projetos` no modo `mode="interactive"` (Explorador Duotone manual), combinado com seletor de larguras `390px` / `768px` / `1280px` sem `<iframe>`.
+3. **O que NÃO levar para V3**: não copiar `StickyChapterMorph` (assinatura de V1), `ScrollReactiveCanvasField` (assinatura de V2) nem `KineticTypeMask`, mantendo o tríptico V1/V2/V3 100% distinto na linguagem de movimento.
+4. **Custo estimado em V3**: ~**9,8 kB gzip** deduplicado (hooks base `~2,1 kB` + `#6 HorizontalEditorialTrack` `3,68 kB` marginal + `#7 SplitDepthCurtain` `4,10 kB` marginal) — folgado face ao orçamento de `DECISIONS.md` (`index-*.js <= 25 KB gz9`, soma inicial `<= 95 KB gz9`, CSS total `<= 18 KB gz9`).
+
 ---
 
 ## 5. Checklist Técnica de Integração e Compatibilidade (`DECISIONS.md`)
 
-1. **Cópia direta sem dependências externas**: copiar `motion-lab/src/motion/` (ou apenas os 6 ficheiros base + os módulos selecionados) diretamente para `versions/v1/src/motion/` ou `versions/v2/src/motion/`. Zero imports relativos para fora da respetiva versão.
-2. **Compatibilidade com CSP estrita (`style-src 'self'`, `DECISIONS.md §6.2`)**: auditado com `rg` — existem **zero atributos JSX `style={{ ... }}`** em `motion-lab/src/motion/`. Todas as atualizações dinâmicas de scroll utilizam CSSOM (`element.style.setProperty(...)`, `style.strokeDashoffset`) e atributos SVG (`setAttribute("d", ...)`, `setAttribute("transform", ...)`), totalmente compatíveis com `style-src 'self'` sem `'unsafe-inline'`. As versões V1 e V2 devem manter esta mesma disciplina (evitar `style={{ ... }}` inline em JSX nas secções animadas).
-3. **Regra obrigatória de `position: sticky` (`DECISIONS.md §5.2`)**: definir `overflow-x: clip` (e **nunca** `overflow: hidden` nem `overflow-x: hidden`) em `html`, `body` e em qualquer contentor ascendente (incluindo o contentor principal à direita da calha lateral na V2) que envolva secções com `position: sticky`.
-4. **Produção sem `MotionOverrideProvider`**: não é necessário montar `MotionOverrideProvider` em V1 ou V2; na sua ausência, `usePrefersReducedMotion()` lê diretamente `window.matchMedia("(prefers-reduced-motion: reduce)")`.
-5. **Compatibilidade direta com Vitest + `jsdom` (`DECISIONS.md §5.1`)**: todos os hooks protegem acessos a `window.matchMedia`, `IntersectionObserver` e `ResizeObserver`, permitindo testar `useScrollProgress`, `usePrefersReducedMotion` e o cleanup em `<React.StrictMode>` diretamente em `jsdom` sem polyfills obrigatórios.
-6. **Fidelidade factual (`DECISIONS.md §1`)**: os textos de exemplo da sandbox são apenas demonstrativos; em V1 e V2, os capítulos e listas têm de refletir estritamente `CONTENT.md` (nunca listar React, Vite ou Vitest como competências pessoais do autor em `/competencias`).
+1. **Cópia direta sem dependências externas**: copiar `motion-lab/src/motion/` (ou apenas os ficheiros base + os módulos selecionados) diretamente para `versions/v1/src/motion/`, `versions/v2/src/motion/` ou `versions/v3/src/motion/`. Zero imports relativos para fora da respetiva versão.
+2. **Compatibilidade com CSP estrita (`style-src 'self'`, `DECISIONS.md §6.2`)**: auditado com `rg` — existem **zero atributos JSX `style={{ ... }}`** em todo o `motion-lab/src/`. Todas as atualizações dinâmicas de scroll utilizam CSSOM (`element.style.setProperty(...)`, `style.strokeDashoffset`) e atributos SVG (`setAttribute("d", ...)`, `setAttribute("transform", ...)`), totalmente compatíveis com `style-src 'self'` sem `'unsafe-inline'`.
+3. **Regra obrigatória de `position: sticky` (`DECISIONS.md §5.2`)**: definir `overflow-x: clip` (e **nunca** `overflow: hidden` nem `overflow-x: hidden`) em `html`, `body` e em qualquer contentor ascendente (incluindo o contentor à direita da calha lateral na V2 e os ancestrais do `.het-viewport` na V3) que envolva secções com `position: sticky`.
+4. **Produção sem `MotionOverrideProvider`**: não é necessário montar `MotionOverrideProvider` em V1, V2 ou V3; na sua ausência, `usePrefersReducedMotion()` lê diretamente `window.matchMedia("(prefers-reduced-motion: reduce)")`.
+5. **Compatibilidade direta com Vitest + `jsdom` (`DECISIONS.md §5.1`)**: todos os hooks protegem acessos a `window.matchMedia`, `IntersectionObserver` e `ResizeObserver`, permitindo testar `useScrollProgress`, `usePrefersReducedMotion`, `#6 HorizontalEditorialTrack` e `#7 SplitDepthCurtain` diretamente em `jsdom` sem polyfills obrigatórios.
+6. **Fidelidade factual (`DECISIONS.md §1`)**: os textos de exemplo da sandbox refletem os factos de `CONTENT.md`; em V1, V2 e V3, manter o mesmo rigor (nunca listar React, Vite ou Vitest como competências pessoais do autor em `/competencias`).
 
