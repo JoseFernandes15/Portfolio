@@ -11,6 +11,7 @@ export interface DocumentMetaOptions {
   path: string;
   noindex?: boolean;
   ogType?: string;
+  imageAlt?: string;
 }
 
 function upsertMeta(attr: "name" | "property", key: string, content: string): void {
@@ -42,6 +43,7 @@ export function useDocumentMeta({
   path,
   noindex = false,
   ogType = "website",
+  imageAlt = DEFAULT_OG_IMAGE_ALT,
 }: DocumentMetaOptions): void {
   useEffect(() => {
     const normalizedPath = path.startsWith("/") ? path : `/${path}`;
@@ -57,13 +59,15 @@ export function useDocumentMeta({
     upsertMeta("property", "og:type", ogType);
     upsertMeta("property", "og:url", canonicalUrl);
     upsertMeta("property", "og:image", DEFAULT_OG_IMAGE);
+    upsertMeta("property", "og:image:type", "image/png");
     upsertMeta("property", "og:image:width", "1200");
     upsertMeta("property", "og:image:height", "630");
-    upsertMeta("property", "og:image:alt", DEFAULT_OG_IMAGE_ALT);
+    upsertMeta("property", "og:image:alt", imageAlt);
 
     upsertMeta("name", "twitter:card", "summary_large_image");
     upsertMeta("name", "twitter:title", title);
     upsertMeta("name", "twitter:description", description);
     upsertMeta("name", "twitter:image", DEFAULT_OG_IMAGE);
-  }, [title, description, path, noindex, ogType]);
+    upsertMeta("name", "twitter:image:alt", imageAlt);
+  }, [title, description, path, noindex, ogType, imageAlt]);
 }

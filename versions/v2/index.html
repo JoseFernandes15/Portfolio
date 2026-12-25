@@ -22,6 +22,7 @@
     />
     <meta property="og:url" content="https://josefernandes.dev/" />
     <meta property="og:image" content="https://josefernandes.dev/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
@@ -35,24 +36,65 @@
       content="Portfólio de José Pedro Sampaio Fernandes, desenvolvedor Full-Stack em Guimarães, Portugal."
     />
     <meta name="twitter:image" content="https://josefernandes.dev/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="José Pedro Fernandes — Desenvolvedor Full-Stack em Guimarães, Portugal"
+    />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "José Pedro Sampaio Fernandes",
-        "alternateName": "José Pedro Fernandes",
-        "jobTitle": "Desenvolvedor Full-Stack",
-        "url": "https://josefernandes.dev",
-        "email": "mailto:geral@josefernandes.dev",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Guimarães",
-          "addressCountry": "PT"
-        },
-        "sameAs": [
-          "https://github.com/JoseFernandes15",
-          "https://github.com/JoseFernandes15/Portfolio",
-          "https://www.linkedin.com/in/jos%C3%A9-pedro-fernandes"
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://josefernandes.dev/#person",
+            "name": "José Pedro Sampaio Fernandes",
+            "alternateName": "José Pedro Fernandes",
+            "jobTitle": "Desenvolvedor Full-Stack",
+            "url": "https://josefernandes.dev",
+            "email": "mailto:geral@josefernandes.dev",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Guimarães",
+              "addressCountry": "PT"
+            },
+            "knowsAbout": [
+              "MySQL",
+              "MariaDB",
+              "PostgreSQL",
+              "HTML",
+              "CSS",
+              "JavaScript",
+              "TypeScript",
+              "Angular",
+              "Laravel (Blade)",
+              "PHP",
+              "Laravel",
+              "Node.js",
+              "ExpressJS",
+              "Jest",
+              "APIs RESTful",
+              "AngularJS",
+              "Figma",
+              "GitHub",
+              "GitLab",
+              "Metodologia ágil Scrum"
+            ],
+            "sameAs": [
+              "https://github.com/JoseFernandes15",
+              "https://www.linkedin.com/in/jos%C3%A9-pedro-fernandes"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://josefernandes.dev/#website",
+            "url": "https://josefernandes.dev/",
+            "name": "José Fernandes — Portfólio",
+            "inLanguage": "pt-PT",
+            "author": {
+              "@id": "https://josefernandes.dev/#person"
+            },
+            "isBasedOn": "https://github.com/JoseFernandes15/Portfolio"
+          }
         ]
       }
     </script>

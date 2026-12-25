@@ -94,26 +94,26 @@ export function StickyChapterMorph({
         }
       }
 
-      // 0% -> 16%: Contorno ortogonal da planta-base e retícula de requisitos
-      const planT = smoothstep(0, 0.14, p);
+      // 0% -> 10%: Contorno ortogonal da planta-base e retícula de requisitos
+      const planT = smoothstep(0, 0.1, p);
       if (outlineRef.current) {
         outlineRef.current.style.strokeDashoffset = `${((1 - planT) * 100).toFixed(2)}`;
       }
-      // Retícula de planeamento visível apenas na fase 0%..16%, desvanece antes da laje de dados
+      // Retícula de planeamento visível apenas na fase inicial, desvanece antes da laje de dados
       if (planReticleRef.current) {
-        const fadeOut = 1 - smoothstep(0.11, 0.18, p);
+        const fadeOut = 1 - smoothstep(0.06, 0.12, p);
         planReticleRef.current.style.opacity = isReduced ? "0" : fadeOut.toFixed(3);
       }
 
-      // 14% -> 25%: Laje Base de Dados (nítida >= 0.95 já aos 25% em home-1440-25.png)
-      const dbT = smoothstep(0.14, 0.25, p);
+      // 8% -> 18%: Laje Base de Dados (opacity: 1 nítida já aos 19% em home-1440-25.png)
+      const dbT = smoothstep(0.08, 0.18, p);
       if (dbSlabRef.current) {
         const y = lerp(14, 0, dbT);
         dbSlabRef.current.style.opacity = dbT <= 0.005 ? "0" : dbT.toFixed(3);
         dbSlabRef.current.style.transform = `translate3d(0px, ${y.toFixed(2)}px, 0px)`;
       }
       if (dbKeysRef.current) {
-        const keyDraw = segmentProgress(p, 0.16, 0.26);
+        const keyDraw = segmentProgress(p, 0.1, 0.18);
         dbKeysRef.current.style.strokeDashoffset = `${((1 - keyDraw) * 100).toFixed(2)}`;
       }
 

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 
 const SITE_ORIGIN = "https://josefernandes.dev";
 const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og-image.png`;
+const DEFAULT_OG_IMAGE_TYPE = "image/png";
 const DEFAULT_OG_IMAGE_ALT =
   "José Pedro Fernandes — Desenvolvedor Full-Stack em Guimarães, Portugal";
 
@@ -12,6 +13,7 @@ export interface DocumentMetaOptions {
   noindex?: boolean;
   ogType?: "website" | "profile";
   ogImage?: string;
+  ogImageType?: string;
   ogImageAlt?: string;
 }
 
@@ -50,6 +52,7 @@ export function useDocumentMeta({
   noindex = false,
   ogType = "website",
   ogImage = DEFAULT_OG_IMAGE,
+  ogImageType = DEFAULT_OG_IMAGE_TYPE,
   ogImageAlt = DEFAULT_OG_IMAGE_ALT,
 }: DocumentMetaOptions): void {
   useEffect(() => {
@@ -70,6 +73,7 @@ export function useDocumentMeta({
     upsertMeta("property", "og:type", ogType);
     upsertMeta("property", "og:url", canonicalUrl);
     upsertMeta("property", "og:image", ogImage);
+    upsertMeta("property", "og:image:type", ogImageType);
     upsertMeta("property", "og:image:width", "1200");
     upsertMeta("property", "og:image:height", "630");
     upsertMeta("property", "og:image:alt", ogImageAlt);
@@ -78,5 +82,15 @@ export function useDocumentMeta({
     upsertMeta("name", "twitter:title", title);
     upsertMeta("name", "twitter:description", description);
     upsertMeta("name", "twitter:image", ogImage);
-  }, [title, description, path, noindex, ogType, ogImage, ogImageAlt]);
+    upsertMeta("name", "twitter:image:alt", ogImageAlt);
+  }, [
+    title,
+    description,
+    path,
+    noindex,
+    ogType,
+    ogImage,
+    ogImageType,
+    ogImageAlt,
+  ]);
 }

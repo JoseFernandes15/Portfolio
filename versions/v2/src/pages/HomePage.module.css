@@ -7,12 +7,18 @@
   /* Câmara Hero Monumental */
   .hero {
     position: relative;
-    min-height: 100dvh;
+    min-height: auto;
     padding: clamp(2.5rem, 6vw, 4.75rem) var(--v2-chamber-pad-x);
     display: flex;
     align-items: stretch;
     background-color: var(--v2-bg);
     overflow: hidden;
+  }
+
+  @media (min-width: 1100px) {
+    .hero {
+      min-height: 100dvh;
+    }
   }
 
   .heroCanvasLayer {
@@ -181,13 +187,18 @@
     gap: 0.85rem;
   }
 
-  @media (max-width: 760px) {
+  @media (max-width: 1099px) {
     .hero {
-      min-height: auto;
-      padding-top: 2.25rem;
-      padding-bottom: 2.75rem;
+      padding-top: clamp(2.25rem, 4.5vw, 3.25rem);
+      padding-bottom: clamp(2.75rem, 5vw, 3.75rem);
     }
 
+    .heroInner {
+      gap: clamp(2.25rem, 5vw, 3.5rem);
+    }
+  }
+
+  @media (max-width: 760px) {
     .heroPanel {
       align-self: stretch;
       width: 100%;
